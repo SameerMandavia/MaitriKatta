@@ -1,0 +1,41 @@
+import { useState } from 'react';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useForm } from '../hooks/useForm.js';
+import { buttonClass } from './ButtonLink.jsx';
+import Field from './Field.jsx';
+
+/** Customers log in with a mobile number, admins with an email address. */
+export default function LoginForm({ loginLabel, loginType }) {
+  const { logIn } = useAuth();
+  const { values, formRef, showErrors, field } = useForm({ login: '', password: '' });
+  const [failure, setFailure] = useState(null);
+  const [sending, setSending] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setFailure(null);
+    const valid = showErrors({
+      ...(!values.login.trim() && { login: `Enter your ${loginLabel.toLowerCase()}.` }),
+      ...(!values.password && { password: 'Enter your password.' }),
+    });
+    if (!valid) return;
+    setSending(true);
+    try {
+      await logIn(values.login.trim(), values.password);
+    } catch (error) {
+      setFailure(error.message);
+      setSending(false);
+    }
+  };
+
+  return (
+    <form ref={formRef} noValidate onSubmit={submit} className="grid gap-5">
+      <Field label={loginLabel} type={loginType} autoComplete="username" maxLength={190} {...field('login')} />
+      <Field label="Password" type="password" autoComplete="current-password" maxLength={200} {...field('password')} />
+      {failure && <p role="alert" className="font-semibold text-chilli">{failure}</p>}
+      <button type="submit" disabled={sending} className={`${buttonClass()} cursor-pointer disabled:cursor-wait disabled:opacity-60`}>
+        {sending ? 'Logging in…' : 'Log in'}
+      </button>
+    </form>
+  );
+}

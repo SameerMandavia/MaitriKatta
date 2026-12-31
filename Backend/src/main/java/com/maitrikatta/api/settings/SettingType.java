@@ -1,0 +1,204 @@
+package com.maitrikatta.api.settings;
+
+import com.maitrikatta.api.common.PhoneNumbers;
+import com.maitrikatta.api.common.TextSanitizer;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.DateTimeException;
+import java.time.DayOfWeek;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.regex.Pattern;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/** How one kind of setting is validated, stored as text, and returned as JSON. */
+interface SettingType {
+
+    /** Validates admin input and returns the text to store. Throws {@link InvalidSetting}. */
+    String toStored(JsonNode input);
+
+    /** Converts stored text to the value sent in API responses. */
+    Object fromStored(String stored);
+
+    class InvalidSetting extends RuntimeException {
+        InvalidSetting(String message) {
+            super(message);
+        }
+    }
+
+    JsonMapper JSON = JsonMapper.builder().build();
+
+    static SettingType text(int minLength, int maxLength) {
+        return of(input -> {
+            require(input.isString(), "Enter text.");
+            String value = TextSanitizer.multiLine(input.stringValue());
+            require(value.length() >= minLength, "This cannot be empty.");
+            require(value.length() <= maxLength, "Use at most " + maxLength + " characters.");
+            return value;
+        }, stored -> stored);
+    }
+
+    static SettingType pattern(String regex, String message) {
+        Pattern pattern = Pattern.compile(regex);
+        return of(input -> {
+            require(input.isString(), message);
+            String value = input.stringValue().strip();
+            require(value.length() <= 300 && pattern.matcher(value).matches(), message);
+            return value;
+        }, stored -> stored);
+    }
+
+    static SettingType bool() {
+        return of(input -> {
+            require(input.isBoolean(), "Choose true or false.");
+            return String.valueOf(input.booleanValue());
+        }, Boolean::valueOf);
+    }
+
+    static SettingType integer(long min, long max) {
+        return of(input -> {
+            require(input.isIntegralNumber() && input.canConvertToLong()
+                            && input.longValue() >= min && input.longValue() <= max,
+                    "Enter a whole number from " + min + " to " + max + ".");
+            return String.valueOf(input.longValue());
+        }, Long::valueOf);
+    }
+
+    static SettingType decimal(String min, String max, int scale) {
+        return of(input -> {
+            String message = "Enter a number from " + min + " to " + max + " with at most " + scale
+                    + " decimal places.";
+            require(input.isNumber(), message);
+            BigDecimal value = input.decimalValue();
+            require(value.compareTo(new BigDecimal(min)) >= 0 && value.compareTo(new BigDecimal(max)) <= 0
+                    && value.stripTrailingZeros().scale() <= scale, message);
+            return value.setScale(scale, RoundingMode.UNNECESSARY).toPlainString();
+        }, BigDecimal::new);
+    }
+
+    static SettingType instant() {
+        return of(input -> {
+            try {
+                return Instant.parse(input.isString() ? input.stringValue() : "").toString();
+            } catch (DateTimeException e) {
+                throw new InvalidSetting("Enter a time such as 2027-01-04T06:30:00Z.");
+            }
+        }, Instant::parse);
+    }
+
+    /** Allows null or an empty string, both stored as an empty string and returned as null. */
+    static SettingType optional(SettingType type) {
+        return of(input -> input.isNull() || (input.isString() && input.stringValue().isBlank())
+                        ? "" : type.toStored(input),
+                stored -> stored.isEmpty() ? null : type.fromStored(stored));
+    }
+
+    static SettingType phone() {
+        return of(input -> PhoneNumbers.normalize(input.isString() ? input.stringValue() : null)
+                        .or(() -> landline(input))
+                        .orElseThrow(() -> new InvalidSetting("Enter a valid Indian phone number.")),
+                stored -> stored);
+    }
+
+    private static Optional<String> landline(JsonNode input) {
+        String digits = input.isString() ? input.stringValue().replaceAll("[\\s()-]", "") : "";
+        // STD code plus number is always 10 digits, written with a leading 0 or +91
+        return digits.matches("(\\+91|0)[1-9]\\d{9}")
+                ? Optional.of("+91" + digits.substring(digits.length() - 10))
+                : Optional.empty();
+    }
+
+    /**
+     * {@code {"MONDAY": [{"open": "11:00", "close": "15:00"}, ...], ...}} with all seven days.
+     * An empty list means closed. A day's last slot may close after midnight, for example 18:00 to 01:00.
+     */
+    static SettingType openingHours() {
+        return of(input -> {
+            require(input.isObject() && input.size() == DayOfWeek.values().length,
+                    "Give opening hours for all seven days.");
+            ObjectNode result = JSON.createObjectNode();
+            for (DayOfWeek day : DayOfWeek.values()) {
+                JsonNode slots = input.get(day.name());
+                require(slots != null && slots.isArray(), "Opening hours for " + day + " are missing.");
+                result.set(day.name(), normalizeSlots(day, slots));
+            }
+            return JSON.writeValueAsString(result);
+        }, JSON::readTree);
+    }
+
+    private static ArrayNode normalizeSlots(DayOfWeek day, JsonNode slots) {
+        ArrayNode result = JSON.createArrayNode();
+        LocalTime previousClose = null;
+        boolean pastMidnight = false;
+        for (JsonNode slot : slots) {
+            LocalTime open = parseTime(day, slot.path("open"));
+            LocalTime close = parseTime(day, slot.path("close"));
+            require(!open.equals(close), day + ": opening and closing times are the same.");
+            require(!pastMidnight && (previousClose == null || !open.isBefore(previousClose)),
+                    day + ": time slots overlap or are out of order.");
+            pastMidnight = close.isBefore(open);
+            previousClose = close;
+            result.addObject().put("open", open.toString()).put("close", close.toString());
+        }
+        return result;
+    }
+
+    private static LocalTime parseTime(DayOfWeek day, JsonNode node) {
+        String message = day + ": use 24-hour times such as 11:00.";
+        require(node.isString() && node.stringValue().matches("\\d{2}:\\d{2}"), message);
+        try {
+            return LocalTime.parse(node.stringValue());
+        } catch (DateTimeException e) {
+            throw new InvalidSetting(message);
+        }
+    }
+
+    /** {@code [{"date": "2027-01-26", "reason": "Republic Day"}, ...]}, stored in date order. */
+    static SettingType closedDays() {
+        return of(input -> {
+            require(input.isArray() && input.size() <= 100, "Give a list of at most 100 closed days.");
+            TreeMap<LocalDate, String> days = new TreeMap<>();
+            for (JsonNode entry : input) {
+                String reason = TextSanitizer.singleLine(entry.path("reason").asString(""));
+                require(reason.length() <= 100, "Use at most 100 characters for a reason.");
+                try {
+                    LocalDate date = LocalDate.parse(entry.path("date").asString(""));
+                    require(days.put(date, reason) == null, date + " is listed twice.");
+                } catch (DateTimeException e) {
+                    throw new InvalidSetting("Use dates such as 2027-01-26.");
+                }
+            }
+            ArrayNode result = JSON.createArrayNode();
+            days.forEach((date, reason) -> result.addObject().put("date", date.toString()).put("reason", reason));
+            return JSON.writeValueAsString(result);
+        }, JSON::readTree);
+    }
+
+    private static void require(boolean condition, String message) {
+        if (!condition) {
+            throw new InvalidSetting(message);
+        }
+    }
+
+    private static SettingType of(Function<JsonNode, String> toStored,
+                                  Function<String, Object> fromStored) {
+        return new SettingType() {
+            @Override
+            public String toStored(JsonNode input) {
+                return toStored.apply(input);
+            }
+
+            @Override
+            public Object fromStored(String stored) {
+                return fromStored.apply(stored);
+            }
+        };
+    }
+}

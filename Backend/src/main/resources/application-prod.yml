@@ -1,0 +1,10 @@
+# Production: runs behind an HTTPS reverse proxy
+server:
+  # Tomcat trusts X-Forwarded-* only from private-network proxies
+  forward-headers-strategy: native
+  shutdown: graceful
+
+logging:
+  structured:
+    format:
+      console: ecs   # one JSON object per line

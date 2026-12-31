@@ -1,0 +1,26 @@
+import { useCart } from '../context/CartContext.jsx';
+import { flyToCart } from '../lib/flyToCart.js';
+import { showToast } from '../lib/toast.js';
+
+/** `getImage` returns the photo that flies into the cart. */
+export default function AddToCartButton({ dish, getImage, label = 'Add', className = '', ...props }) {
+  const { quantities, maxQuantity, add } = useCart();
+  const full = (quantities[dish.id] ?? 0) >= maxQuantity;
+  const text = !dish.inStock ? 'Sold out' : full ? `Limit of ${maxQuantity}` : label;
+  return (
+    <button
+      type="button"
+      aria-label={`${text}: ${dish.name}`}
+      disabled={!dish.inStock || full}
+      onClick={() => {
+        add(dish.id);
+        flyToCart(getImage?.());
+        showToast({ about: 'cart', text: `${dish.name} is in your cart`, imageUrl: dish.imageUrl, link: { to: '/cart', label: 'View cart' } });
+      }}
+      {...props}
+      className={`min-h-12 cursor-pointer rounded-full px-6 py-1 font-display text-lg font-bold transition-transform duration-200 enabled:hover:scale-105 enabled:active:scale-95 disabled:cursor-not-allowed ${className}`}
+    >
+      {text}
+    </button>
+  );
+}

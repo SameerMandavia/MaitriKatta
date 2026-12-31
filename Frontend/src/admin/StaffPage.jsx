@@ -1,0 +1,180 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { DishPlate } from '../components/DishPlate.jsx';
+import ErrorNotice from '../components/ErrorNotice.jsx';
+import Field from '../components/Field.jsx';
+import PageMeta from '../components/PageMeta.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useForm } from '../hooks/useForm.js';
+import { useLive } from '../hooks/useLive.js';
+import { useRequest } from '../hooks/useRequest.js';
+import { api } from '../lib/api.js';
+import { formatDay } from '../lib/format.js';
+import { Body } from './Band.jsx';
+import { LINK, OUTLINE, SAVE, SOLID } from './buttons.js';
+import { Failure, Loading, Message } from './parts.jsx';
+import { SettingsBand } from './SettingsFrame.jsx';
+
+const URL = '/api/admin/staff';
+const GREEN = { bg: '#0f6b4f', ink: '#fff3d6' };
+const PINK = { bg: '#f7a3b5', ink: '#5a0c26' };
+const GREY = { bg: '#6f4a50', ink: '#fff3d6' };
+
+const passwordError = (password) => (password.length < 12 || password.length > 72) && { password: 'Use 12 to 72 characters.' };
+const ownError = (password) => !password && { yourPassword: 'Enter your own password.' };
+
+const OwnPassword = ({ label, field }) => <Field label={label} type="password" autoComplete="current-password" maxLength={200} {...field('yourPassword')} />;
+
+function PasswordForm({ person, isMe, onDone, onClose }) {
+  const { values, formRef, showErrors, field } = useForm({ yourPassword: '', password: '', again: '' });
+  const { busy, failure, run } = useRequest(showErrors);
+  const submit = async (event) => {
+    event.preventDefault();
+    const { yourPassword, password, again } = values;
+    const valid = showErrors({
+      ...ownError(yourPassword),
+      ...passwordError(password),
+      ...(isMe && !passwordError(password) && again !== password && { again: 'This is not the same password.' }),
+    });
+    if (valid && (await run(() => api.put(`${URL}/${person.id}/password`, { password, yourPassword })))) onDone();
+  };
+  return (
+    <form ref={formRef} noValidate onSubmit={submit} aria-label={`New password for ${person.name}`} className="mt-5 grid gap-4 rounded-3xl bg-white p-5 text-maroon-deep">
+      <OwnPassword label={isMe ? 'Your password now' : 'Your own password'} field={field} />
+      {isMe ? (
+        <>
+          <Field label="New password" hint="At least 12 characters." type="password" autoComplete="new-password" maxLength={72} {...field('password')} />
+          <Field label="New password again" type="password" autoComplete="new-password" maxLength={72} {...field('again')} />
+        </>
+      ) : (
+        <Field label="New password" hint={`At least 12 characters. You can read it here, to pass it on to ${person.name}.`} autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={72} {...field('password')} />
+      )}
+      <Failure>{failure}</Failure>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button type="submit" aria-disabled={busy} className={SAVE}>Save password</button>
+        <button type="button" onClick={onClose} className={LINK}>Keep the old one</button>
+      </div>
+    </form>
+  );
+}
+
+function Person({ person, isMe, refresh, say }) {
+  const [open, setOpen] = useState(null); // 'password' or 'off'
+  const { busy, failure, run } = useRequest();
+  const { bg, ink } = !person.enabled ? GREY : isMe ? GREEN : PINK;
+  const setEnabled = async (enabled) => {
+    if (await run(() => api.put(`${URL}/${person.id}/enabled`, { enabled }))) {
+      setOpen(null);
+      say(enabled ? `${person.name} can log in again.` : `${person.name} is logged out and cannot log in any more.`);
+    }
+    await refresh();
+  };
+  return (
+    <li style={{ backgroundColor: bg, color: ink }} className="rounded-[2rem] p-6">
+      <div className="flex items-center gap-4">
+        <DishPlate dish={person} className="size-20 text-4xl!" />
+        <div className="min-w-0">
+          <h2 className="text-3xl leading-none font-extrabold break-words">{person.name}</h2>
+          <p className="break-all">{person.email}</p>
+        </div>
+      </div>
+      <p className="mt-4 font-semibold">{!person.enabled ? 'Switched off, cannot log in' : isMe ? 'This is you' : `Works here since ${formatDay(person.createdAt)}`}</p>
+      {failure && <p role="alert" className="mt-3 rounded-2xl bg-white px-3 py-2 font-semibold text-chilli">{failure}</p>}
+      {open === 'password' && (
+        <PasswordForm person={person} isMe={isMe} onClose={() => setOpen(null)} onDone={() => { setOpen(null); say(isMe ? 'Your password was changed. Other devices are logged out.' : `${person.name} has a new password. Please pass it on in person.`); }} />
+      )}
+      {open === 'off' && (
+        <div className="mt-4">
+          <p className="mb-3">{person.name} is logged out at once, on every device. You can undo this.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <button type="button" autoFocus aria-disabled={busy} onClick={() => setEnabled(false)} className={`${SOLID} text-chilli`}>Yes, switch off</button>
+            <button type="button" onClick={() => setOpen(null)} className={LINK}>Leave it on</button>
+          </div>
+        </div>
+      )}
+      {!open && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+          {person.enabled
+            ? <button type="button" aria-label={isMe ? undefined : `New password for ${person.name}`} onClick={() => setOpen('password')} className={SOLID}>{isMe ? 'Change my password' : 'New password'}</button>
+            : <button type="button" aria-label={`Switch on: ${person.name}`} aria-disabled={busy} onClick={() => setEnabled(true)} className={SOLID}>Switch on</button>}
+          {person.enabled && !isMe && <button type="button" aria-label={`Switch off: ${person.name}`} onClick={() => setOpen('off')} className={LINK}>Switch off</button>}
+          <Link to={`/admin/settings/activity?who=${person.id}`} aria-label={`Activity of ${person.name}`} className={LINK}>Activity</Link>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function AddPerson({ onAdded, onClose }) {
+  const { values, formRef, showErrors, field } = useForm({ name: '', email: '', password: '', yourPassword: '' });
+  const { busy, failure, run } = useRequest(showErrors);
+  const submit = async (event) => {
+    event.preventDefault();
+    const { name, email, password, yourPassword } = values;
+    const valid = showErrors({
+      ...(!name.trim() && { name: 'Enter a name.' }),
+      ...(!/^\S+@\S+\.\S+$/.test(email.trim()) && { email: 'Enter an email address.' }),
+      ...passwordError(password),
+      ...ownError(yourPassword),
+    });
+    if (valid) await run(async () => onAdded(await api.post(URL, { name: name.trim(), email: email.trim(), password, yourPassword })));
+  };
+  return (
+    <form ref={formRef} noValidate onSubmit={submit} aria-labelledby="add" className="mt-8 grid max-w-4xl gap-5 rounded-[2rem] bg-turmeric p-6 sm:grid-cols-2 sm:p-8">
+      <div className="sm:col-span-2">
+        <h2 id="add" className="text-4xl leading-none font-extrabold">New staff account</h2>
+        <p className="mt-2 max-w-2xl">This person can do everything you can: orders, menu, prices, settings, and staff accounts too.</p>
+      </div>
+      <Field label="Name" autoFocus autoComplete="off" maxLength={100} {...field('name')} />
+      <Field label="Email" hint="They log in with this. It cannot be changed later." type="email" autoComplete="off" maxLength={190} {...field('email')} />
+      <Field label="First password" hint="At least 12 characters. Pass it on in person, and ask them to change it." autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={72} {...field('password')} />
+      <OwnPassword label="Your own password" field={field} />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:col-span-2">
+        <button type="submit" aria-disabled={busy} className={SAVE}>Add account</button>
+        <button type="button" onClick={onClose} className={LINK}>Close without adding</button>
+        <Failure>{failure}</Failure>
+      </div>
+    </form>
+  );
+}
+
+export default function StaffPage() {
+  const { user } = useAuth();
+  const { data, error, loading, refresh } = useLive(URL);
+  const [message, setMessage] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const working = data?.filter((person) => person.enabled).length;
+  const isMe = (person) => person.id === user.id;
+  return (
+    <>
+      <PageMeta title="Staff" description="Who can use this dashboard." />
+      <SettingsBand title={!data ? 'Staff' : working === 1 ? 'Only you can log in' : `${working} people can log in`} theme={PINK}>
+        {working === 1 && <p className="mt-3 max-w-2xl text-xl">Add a second account, so that somebody can give you a new password if you ever forget yours.</p>}
+      </SettingsBand>
+      <Body>
+        <Message>{message}</Message>
+        {error && <div className="mb-6"><ErrorNotice message={error.message} onRetry={() => refresh()} /></div>}
+        {loading && <Loading />}
+        {data && (
+          <>
+            <ul aria-label="Staff" className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {data.toSorted((a, b) => isMe(b) - isMe(a) || b.enabled - a.enabled).map((person) => <Person key={person.id} person={person} isMe={isMe(person)} refresh={refresh} say={setMessage} />)}
+            </ul>
+            {adding ? (
+              <AddPerson
+                onClose={() => setAdding(false)}
+                onAdded={async ({ name, email }) => {
+                  setAdding(false);
+                  setMessage(`${name} can now log in with ${email} and the password you chose.`);
+                  await refresh();
+                }}
+              />
+            ) : (
+              <button type="button" onClick={() => { setAdding(true); setMessage(null); }} className={`${OUTLINE} mt-8`}>Add a staff account</button>
+            )}
+          </>
+        )}
+      </Body>
+    </>
+  );
+}

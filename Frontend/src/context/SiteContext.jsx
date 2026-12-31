@@ -1,0 +1,31 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import { useApi } from '../hooks/useApi.js';
+import { api } from '../lib/api.js';
+
+const SiteContext = createContext(null);
+const STATUS_REFRESH_MS = 60_000;
+
+/** Site-wide data: admin-managed settings, and whether the restaurant is open right now. */
+export function SiteProvider({ children }) {
+  const settings = useApi('/api/settings');
+  const [status, setStatus] = useState(null);
+
+  useEffect(() => {
+    // The badge is a nicety: when a check fails it disappears rather than showing something stale
+    const refresh = () => api.get('/api/restaurant/status').then(setStatus, () => setStatus(null));
+    refresh();
+    const timer = setInterval(refresh, STATUS_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <SiteContext value={{ settings: settings.data, error: settings.error, retry: settings.retry, status, setStatus }}>
+      {children}
+    </SiteContext>
+  );
+}
+
+/** `settings` is null while loading and after an error; `status` is null when unknown. `setStatus` is for the pause button. */
+export function useSite() {
+  return useContext(SiteContext);
+}

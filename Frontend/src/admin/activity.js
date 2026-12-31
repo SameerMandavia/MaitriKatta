@@ -1,0 +1,129 @@
+import { STATUS_LABELS } from '../components/orderStatus.jsx';
+import { formatDay, formatPaise, formatStamp } from '../lib/format.js';
+import { DAYS, dayName, describeSlots } from '../lib/openingHours.js';
+import { REASONS } from './stock.js';
+
+/** What the log can be narrowed down to. The server is asked for the actions of a group. */
+export const GROUPS = {
+  orders: { label: 'Orders', theme: { bg: '#c9252d', ink: '#fff3d6' }, actions: ['ORDER_STATUS_CHANGED', 'ORDER_CASH_CHANGED', 'ORDER_CANCELLED'] },
+  menu: {
+    label: 'Menu and stock',
+    theme: { bg: '#f7b51d', ink: '#48111b' },
+    actions: ['CATEGORY_CREATED', 'CATEGORY_UPDATED', 'CATEGORY_DELETED', 'DISH_CREATED', 'DISH_UPDATED', 'DISH_PRICE_CHANGED', 'DISH_DELETED', 'STOCK_CHANGED'],
+  },
+  offers: { label: 'Offers', theme: { bg: '#0f6b4f', ink: '#fff3d6' }, actions: ['PROMO_CODE_CREATED', 'PROMO_CODE_UPDATED', 'OFFER_CREATED', 'OFFER_UPDATED', 'OFFER_DELETED'] },
+  customers: {
+    label: 'Customers',
+    theme: { bg: '#f7a3b5', ink: '#5a0c26' },
+    actions: ['CUSTOMER_PHONE_REVEALED', 'CONTACT_MESSAGE_HANDLED', 'CONTACT_MESSAGE_REOPENED', 'CONTACT_MESSAGE_DELETED', 'REVIEW_STATUS_CHANGED',
+      'TESTIMONIAL_CREATED', 'TESTIMONIAL_UPDATED', 'TESTIMONIAL_DELETED', 'TESTIMONIALS_REORDERED'],
+  },
+  settings: { label: 'Settings', theme: { bg: '#6f4a50', ink: '#fff3d6' }, actions: ['SETTING_UPDATED', 'POLICY_PAGE_UPDATED'] },
+  staff: { label: 'Staff', theme: { bg: '#48111b', ink: '#fff3d6' }, actions: ['ADMIN_CREATED', 'ADMIN_ENABLED', 'ADMIN_DISABLED', 'ADMIN_PASSWORD_CHANGED'] },
+};
+
+export const groupOf = (action) => Object.keys(GROUPS).find((key) => GROUPS[key].actions.includes(action));
+
+const SETTINGS = {
+  restaurantName: 'Restaurant name', announcementText: 'Announcement', restaurantAddress: 'Address', restaurantLatitude: 'Location (latitude)',
+  restaurantLongitude: 'Location (longitude)', restaurantPhone: 'Phone number', fssaiNumber: 'FSSAI number', gstin: 'GSTIN', instagramUrl: 'Instagram link',
+  facebookUrl: 'Facebook link', openingHours: 'Opening hours', closedDays: 'Closed days', freeDeliveryRadiusKm: 'Free delivery distance (km)',
+  deliveryFeePerKmPaise: 'Delivery fee per km', minOrderValuePaise: 'Smallest order', maxDeliveryRadiusKm: 'Farthest delivery (km)',
+  estimatedDeliveryMinutes: 'Delivery time (minutes)', maxQuantityPerItem: 'Most portions of one dish', gstRatePercent: 'GST (%)',
+  cancellationFeePercent: 'Cancellation fee (%)', scheduledOrdersEnabled: 'Orders for later',
+  ordersPausedUntil: 'Pause of new orders',
+};
+/** Settings that are newer than this page still read as words. */
+const settingName = (key) => SETTINGS[key] ?? key.replace(/([A-Z])/g, ' $1').toLowerCase();
+
+const found = (pattern, ...texts) => texts.map((text) => text?.match(pattern)?.[1]).find(Boolean);
+
+/**
+ * Tells what one entry is about, to be read after the name of the person: `before`, then `name`, which links to `to`
+ * when there is a page for it, then `after`.
+ */
+export function describe({ action, entityId: id, actorId, oldValue: old, newValue: now }) {
+  const say = (before, name = '', after = '', to = null) => ({ before, name, after, to });
+  const order = `order ${id}`;
+  const orderPage = `/admin/orders/${id}`;
+  const dish = found(/^Name: (.*)$/m, now, old) ?? found(/^(.*): [^:]*$/, now, old) ?? 'a dish';
+  const category = found(/^(.*) \(position/, now, old) ?? 'a category';
+  const code = found(/^([^:]+):/, now, old);
+  const offer = found(/^Title: (.*)$/m, now, old);
+  switch (action) {
+    case 'ORDER_STATUS_CHANGED': return say('moved', order, `to “${STATUS_LABELS[now] ?? now}”`, orderPage);
+    case 'ORDER_CASH_CHANGED': return say('changed the cash of', order, '', orderPage);
+    case 'ORDER_CANCELLED': return say('cancelled', order, '', orderPage);
+    case 'CATEGORY_CREATED': return say('added the category', category, '', '/admin/menu/categories');
+    case 'CATEGORY_UPDATED': return say('changed the category', category, '', '/admin/menu/categories');
+    case 'CATEGORY_DELETED': return say('deleted the category', category);
+    case 'DISH_CREATED': return say('added the dish', dish, '', `/admin/menu/${id}`);
+    case 'DISH_UPDATED': return say('changed the dish', dish, '', `/admin/menu/${id}`);
+    case 'DISH_PRICE_CHANGED': return say('changed the price of', dish, '', `/admin/menu/${id}`);
+    case 'DISH_DELETED': return say('deleted the dish', dish);
+    case 'STOCK_CHANGED': return say('changed the stock of', found(/^(.*): \d+ \(/s, now) ?? dish, '', `/admin/menu/${id}`);
+    case 'PROMO_CODE_CREATED': return say('added the promo code', code, '', `/admin/offers/codes/${id}`);
+    case 'PROMO_CODE_UPDATED': return say('changed the promo code', code, '', `/admin/offers/codes/${id}`);
+    case 'OFFER_CREATED': return say('added the offer', offer, '', `/admin/offers/${id}`);
+    case 'OFFER_UPDATED': return say('changed the offer', offer, '', `/admin/offers/${id}`);
+    case 'OFFER_DELETED': return say('deleted the offer', offer);
+    case 'CUSTOMER_PHONE_REVEALED': return say('looked at the phone number of', `customer ${id}`, '', `/admin/customers/${id}`);
+    case 'CONTACT_MESSAGE_HANDLED': return say(`marked message ${id} as answered`);
+    case 'CONTACT_MESSAGE_REOPENED': return say(`marked message ${id} as not answered`);
+    case 'CONTACT_MESSAGE_DELETED': return say(`deleted message ${id}`);
+    case 'REVIEW_STATUS_CHANGED': return say(now === 'APPROVED' ? `showed review ${id} on the homepage` : old === 'APPROVED' ? `took review ${id} off the homepage` : `kept review ${id} private`);
+    case 'TESTIMONIAL_CREATED': return say('added a homepage quote by', code);
+    case 'TESTIMONIAL_UPDATED': return say('changed the homepage quote by', code);
+    case 'TESTIMONIAL_DELETED': return say('deleted the homepage quote by', code);
+    case 'TESTIMONIALS_REORDERED': return say('changed the order of the', 'homepage quotes', '', '/admin/reviews/quotes');
+    case 'SETTING_UPDATED':
+      if (id === 'ordersPausedUntil') return say(now ? 'paused new orders' : 'ended the pause of new orders');
+      return say('changed the setting', settingName(id));
+    case 'POLICY_PAGE_UPDATED': return say('edited the policy page', id, '', `/admin/settings/policies/${id}`);
+    case 'ADMIN_CREATED': return say('added the staff account of', now);
+    case 'ADMIN_ENABLED': return say('switched on the account of', now);
+    case 'ADMIN_DISABLED': return say('switched off the account of', now);
+    case 'ADMIN_PASSWORD_CHANGED': return String(actorId) === id ? say('changed their own password') : say('set a new password for', now);
+    default: return say(action.toLowerCase().replaceAll('_', ' '), id);
+  }
+}
+
+function settingLines(key, value) {
+  if (value === null) return [];
+  if (key === 'ordersPausedUntil') return value ? [`Until ${formatStamp(value)}`] : [];
+  if (value === '') return ['Empty'];
+  if (key.endsWith('Paise')) return [formatPaise(Number(value))];
+  if (value === 'true' || value === 'false') return [value === 'true' ? 'Yes' : 'No'];
+  try {
+    if (key === 'openingHours') return DAYS.map((day) => `${dayName(day)}: ${describeSlots(JSON.parse(value)[day])}`);
+    if (key === 'closedDays') {
+      const days = JSON.parse(value).map(({ date, reason }) => `${formatDay(date)}${reason ? `: ${reason}` : ''}`);
+      return days.length ? days : ['None'];
+    }
+  } catch {
+    // Written by another version: shown as it is
+  }
+  return value.split('\n');
+}
+
+const readable = (line) => line
+  .replace(/^Image: \/.*/, 'Image: a photo')
+  .replace(/\((RESTOCK|ADJUSTMENT)\b/, (_, reason) => `(${REASONS[reason].toLowerCase()}`)
+  .replace(/: true$/, ': yes')
+  .replace(/: false$/, ': no')
+  .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/, formatStamp);
+
+/** Entries whose sentence says it all */
+const NO_DETAILS = [...GROUPS.staff.actions, 'ORDER_STATUS_CHANGED', 'REVIEW_STATUS_CHANGED', 'TESTIMONIALS_REORDERED'];
+
+/** The lines that differ, as they were and as they are now. */
+export function changes({ action, entityId, oldValue, newValue }) {
+  if (NO_DETAILS.includes(action)) return { was: [], now: [] };
+  if (action === 'ORDER_CANCELLED') return { was: [], now: [newValue] };
+  const lines = (value) => (action === 'SETTING_UPDATED' ? settingLines(entityId, value) : (value ?? '').split('\n').filter(Boolean));
+  const [was, now] = [lines(oldValue), lines(newValue)];
+  return {
+    was: was.filter((line) => !now.includes(line)).map(readable),
+    now: now.filter((line) => !was.includes(line)).map(readable),
+  };
+}
