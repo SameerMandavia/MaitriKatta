@@ -1,3 +1,4 @@
+import { LogIn } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useForm } from '../hooks/useForm.js';
@@ -40,6 +41,7 @@ export default function LoginForm({ loginLabel, loginType }) {
       )}
       {failure && <p role="alert" className="font-semibold text-chilli">{failure}</p>}
       <button type="submit" disabled={sending} className={`${buttonClass()} cursor-pointer disabled:cursor-wait disabled:opacity-60`}>
+        <LogIn aria-hidden="true" className="size-5 shrink-0" />
         {sending ? 'Logging in…' : 'Log in'}
       </button>
     </form>

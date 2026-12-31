@@ -1,4 +1,4 @@
-import { MapPin, Phone } from 'lucide-react';
+import { MapPin, Navigation, Phone } from 'lucide-react';
 import { useSite } from '../../context/SiteContext.jsx';
 import { formatPhone } from '../../lib/format.js';
 import { buttonClass } from '../ButtonLink.jsx';
@@ -18,7 +18,7 @@ export default function Location() {
       <div className="grid overflow-hidden rounded-[2rem] bg-leaf text-cream md:grid-cols-2">
         <div className="p-6 sm:p-10">
           <address className="space-y-4 text-xl not-italic">
-            <p className="whitespace-pre-line">{settings.restaurantAddress || 'Our address will be here soon.'}</p>
+            <p className="flex gap-2"><MapPin aria-hidden="true" className="mt-1 size-5 shrink-0" /> <span className="min-w-0 whitespace-pre-line">{settings.restaurantAddress || 'Our address will be here soon.'}</span></p>
             {settings.restaurantPhone && (
               <p>
                 <a href={`tel:${settings.restaurantPhone}`} className="inline-flex items-center gap-2 py-1 font-bold underline-offset-4 hover:underline">
@@ -30,6 +30,7 @@ export default function Location() {
           </address>
           {directions && (
             <a href={directions} target="_blank" rel="noreferrer" className={`${buttonClass()} mt-6 bg-cream! text-leaf! hover:bg-white!`}>
+              <Navigation aria-hidden="true" className="size-5 shrink-0" />
               Get directions
             </a>
           )}

@@ -1,3 +1,4 @@
+import { Banknote, Pencil } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import ConsentBox from '../ConsentBox.jsx';
@@ -17,7 +18,7 @@ export default function OrderSummary({ quote, prices, loading, deliveryKnown, sc
       {quote && (
         <div aria-busy={loading} className={loading ? 'opacity-60' : ''}>
           <OrderLines items={quote.items} />
-          <p className="mt-2"><Link to="/cart" className="font-bold underline underline-offset-4">Change dishes</Link></p>
+          <p className="mt-2"><Link to="/cart" className="inline-flex items-center gap-1.5 font-bold underline underline-offset-4"><Pencil aria-hidden="true" className="size-4 shrink-0" /> Change dishes</Link></p>
           <PromoCode applied={promoCode} problem={promoProblem?.message} loading={loading} onApply={onPromoCode} />
           <div className="mt-5 border-t-2 border-maroon-deep/20 pt-5"><Totals prices={prices} totalLabel="To pay in cash" /></div>
           {deliveryKnown && (
@@ -42,10 +43,13 @@ export default function OrderSummary({ quote, prices, loading, deliveryKnown, sc
         </p>
       )}
 
-      <p className="mt-5">
+      <p className="mt-5 flex gap-3">
+        <Banknote aria-hidden="true" className="mt-0.5 size-6 shrink-0" />
+        <span>
         You pay in cash when the food arrives
         {quote && !scheduled && `, usually in about ${quote.estimatedDeliveryMinutes} minutes`}.
         {' '}You can cancel for free until we start preparing your order.
+        </span>
       </p>
       <div className="mt-5">
         <ConsentBox {...consent}>

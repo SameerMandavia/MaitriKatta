@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useRequest } from '../hooks/useRequest.js';
@@ -48,7 +49,7 @@ export default function CancelOrder({ order, refresh, onCancelled }) {
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button ref={buttonRef} type="button" onClick={() => setAsking(true)} className={`${buttonClass('outline')} cursor-pointer`}>Cancel order</button>
+          <button ref={buttonRef} type="button" onClick={() => setAsking(true)} className={`${buttonClass('outline')} cursor-pointer`}><X aria-hidden="true" className="size-5 shrink-0" /> Cancel order</button>
           <p>Free until we start preparing it.</p>
         </div>
       ))}

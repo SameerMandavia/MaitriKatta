@@ -1,3 +1,4 @@
+import { Printer } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
 import { formatDay, formatPaise, formatPhone } from '../lib/format.js';
 import { buttonClass } from './ButtonLink.jsx';
@@ -23,7 +24,7 @@ export default function Bill({ order, children }) {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center gap-3 text-maroon-deep print:hidden">
-        <button type="button" disabled={!settings} onClick={() => window.print()} className={`${buttonClass()} cursor-pointer disabled:opacity-60`}>Print or save as PDF</button>
+        <button type="button" disabled={!settings} onClick={() => window.print()} className={`${buttonClass()} cursor-pointer disabled:opacity-60`}><Printer aria-hidden="true" className="size-5 shrink-0" /> Print or save as PDF</button>
         {children}
       </div>
       {settings && (

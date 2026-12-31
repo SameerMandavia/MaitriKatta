@@ -1,4 +1,4 @@
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { BookOpen, Clock, LayoutDashboard, LogIn, LogOut, Menu, MessageCircle, ReceiptText, ShoppingBag, UserRound, UtensilsCrossed, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -8,19 +8,19 @@ import Logo from './Logo.jsx';
 import OpenStatus from './OpenStatus.jsx';
 
 const LINKS = [
-  { to: '/menu', label: 'Menu' },
-  { to: '/#story', label: 'Our story' },
-  { to: '/#hours', label: 'Opening hours' },
-  { to: '/#contact', label: 'Contact' },
+  { to: '/menu', label: 'Menu', icon: UtensilsCrossed },
+  { to: '/#story', label: 'Our story', icon: BookOpen },
+  { to: '/#hours', label: 'Opening hours', icon: Clock },
+  { to: '/#contact', label: 'Contact', icon: MessageCircle },
 ];
 
 const OWN_LINKS = {
-  ADMIN: [{ to: '/admin', label: 'Dashboard' }],
-  CUSTOMER: [{ to: '/orders', label: 'My orders' }, { to: '/profile', label: 'Profile' }],
+  ADMIN: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard }],
+  CUSTOMER: [{ to: '/orders', label: 'My orders', icon: ReceiptText }, { to: '/profile', label: 'Profile', icon: UserRound }],
 };
 
 const DESKTOP_LINK = 'block cursor-pointer rounded-full px-4 py-2 font-display font-semibold transition-colors duration-200 hover:bg-black/10';
-const MOBILE_LINK = 'block w-full cursor-pointer rounded-2xl px-3 py-3 text-left font-display text-xl font-semibold hover:bg-turmeric-soft';
+const MOBILE_LINK = 'flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 text-left font-display text-xl font-semibold hover:bg-turmeric-soft';
 
 export default function Navbar() {
   const { count } = useCart();
@@ -98,18 +98,19 @@ export default function Navbar() {
       {open && (
         <nav id="mobile-menu" aria-label="Main" className="absolute inset-x-0 top-full bg-white text-ink shadow-soft xl:hidden">
           <ul className="px-4 py-3">
-            {links.map(({ to, label }) => (
+            {links.map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <Link to={to} onClick={close} className={MOBILE_LINK}>
+                  <Icon aria-hidden="true" className="size-6 shrink-0" />
                   {label}
                 </Link>
               </li>
             ))}
             <li>
               {user ? (
-                <button type="button" onClick={() => { close(); logOut(); }} className={MOBILE_LINK}>Log out</button>
+                <button type="button" onClick={() => { close(); logOut(); }} className={MOBILE_LINK}><LogOut aria-hidden="true" className="size-6 shrink-0" /> Log out</button>
               ) : (
-                <Link to="/login" onClick={close} className={MOBILE_LINK}>Log in</Link>
+                <Link to="/login" onClick={close} className={MOBILE_LINK}><LogIn aria-hidden="true" className="size-6 shrink-0" /> Log in</Link>
               )}
             </li>
           </ul>

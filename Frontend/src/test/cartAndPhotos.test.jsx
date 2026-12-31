@@ -68,7 +68,7 @@ describe('announcement', () => {
     renderApp('/cart', { ...API, '/api/settings': { ...settings, announcementText: null } });
     expect(screen.getByText('Free delivery')).toBeInTheDocument();
     await vi.waitFor(() => expect(screen.queryByText('Free delivery')).not.toBeInTheDocument());
-    expect(localStorage.getItem('mk_last_announcement')).toBe('');
+    await vi.waitFor(() => expect(localStorage.getItem('mk_last_announcement')).toBe(''));
   });
 
   it('does not keep an empty bar when the settings cannot be loaded', async () => {

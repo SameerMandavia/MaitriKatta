@@ -267,10 +267,12 @@
 
 @utility track-dot {
   position: absolute;
-  top: -0.75rem;
-  left: calc(50% - 0.75rem);
-  width: 1.5rem;
-  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  top: -1.125rem;
+  left: calc(50% - 1.125rem);
+  width: 2.25rem;
+  height: 2.25rem;
   border: 3px solid currentColor;
   border-radius: 50%;
 }

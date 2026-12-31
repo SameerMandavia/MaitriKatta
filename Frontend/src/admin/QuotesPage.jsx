@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import Dropdown from '../components/Dropdown.jsx';
@@ -88,7 +88,7 @@ function QuoteRow({ quote, index, place, last, move, refresh, countUnsaved }) {
             {reviewId && <button type="button" aria-label={`Take off the homepage: ${what}`} aria-disabled={busy} onClick={() => send(() => api.put(`/api/admin/reviews/${reviewId}/status`, { status: 'HIDDEN' }))} className={LINK}>Take off the homepage</button>}
             {!reviewId && mode === 'delete' && (
               <>
-                <button type="button" autoFocus aria-disabled={busy} onClick={() => send(() => api.delete(`${URL}/${id}`))} className={LINK}>Yes, delete it</button>
+                <button type="button" autoFocus aria-disabled={busy} onClick={() => send(() => api.delete(`${URL}/${id}`))} className={LINK}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Yes, delete it</button>
                 <button type="button" onClick={() => setMode(null)} className={LINK}>Keep it</button>
               </>
             )}

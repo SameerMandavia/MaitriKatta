@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import More from '../components/More.jsx';
@@ -31,7 +32,7 @@ function Problem({ problem, refresh }) {
       </p>
       <More label="Details for the developer"><pre className="mt-2 max-h-72 overflow-auto rounded-2xl bg-white p-4 text-base leading-snug whitespace-pre-wrap text-maroon-deep wrap-anywhere">{problem.details}</pre></More>
       {failure && <p role="alert" className="mt-3 rounded-2xl bg-white px-3 py-2 font-semibold text-chilli">{failure}</p>}
-      <button type="button" aria-disabled={busy} onClick={solve} className={`${SOLID} mt-4`}>It is solved</button>
+      <button type="button" aria-disabled={busy} onClick={solve} className={`${SOLID} mt-4`}><Check aria-hidden="true" className="size-5 shrink-0" /> It is solved</button>
     </li>
   );
 }

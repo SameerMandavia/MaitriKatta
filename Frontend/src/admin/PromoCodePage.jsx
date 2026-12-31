@@ -1,3 +1,4 @@
+import { Save } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ConsentBox from '../components/ConsentBox.jsx';
@@ -113,7 +114,7 @@ function PromoEditor({ promo: loaded }) {
             <Field label="Last day" hint="Empty if it never ends." type="date" {...field('lastDay')} />
             <div className="sm:col-span-2"><ConsentBox {...checkbox('active')}>Customers can use it</ConsentBox></div>
             <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-              <button type="submit" aria-disabled={busy} className={SAVE}>{busy ? 'Saving…' : promo ? 'Save promo code' : 'Add promo code'}</button>
+              <button type="submit" aria-disabled={busy} className={SAVE}><Save aria-hidden="true" className="size-5 shrink-0" /> {busy ? 'Saving…' : promo ? 'Save promo code' : 'Add promo code'}</button>
               <p role="status" className="font-semibold">{saved && 'Saved.'}</p>
               <Failure>{failure}</Failure>
             </div>

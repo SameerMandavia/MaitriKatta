@@ -1,8 +1,10 @@
 import { formatPaise } from '../lib/format.js';
+import { STATUS_ICONS } from '../components/orderStatus.jsx';
 import { SOLID } from './buttons.js';
 
 /** The one thing to do next with an order. Renders nothing when it is finished. */
 export default function NextStepButton({ order, actions, className = '' }) {
+  const next = { PLACED: 'PREPARING', PREPARING: 'OUT_FOR_DELIVERY', OUT_FOR_DELIVERY: 'DELIVERED' }[order.status];
   const steps = {
     PLACED: ['Start preparing', () => actions.moveTo('PREPARING')],
     PREPARING: ['Send out', () => actions.moveTo('OUT_FOR_DELIVERY')],
@@ -14,6 +16,7 @@ export default function NextStepButton({ order, actions, className = '' }) {
   const step = steps[order.status];
   if (!step) return null;
   const [label, onClick] = step;
+  const Icon = STATUS_ICONS[next];
   return (
     <button
       type="button"
@@ -22,6 +25,7 @@ export default function NextStepButton({ order, actions, className = '' }) {
       onClick={onClick}
       className={`${SOLID} ${className}`}
     >
+      <Icon aria-hidden="true" className="size-5 shrink-0" />
       {label}
     </button>
   );

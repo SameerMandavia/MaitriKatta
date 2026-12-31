@@ -1,4 +1,4 @@
-import { MapPin, Plus } from 'lucide-react';
+import { LogOut, MapPin, Pencil, Plus, ReceiptText, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AddressFields from '../components/AddressFields.jsx';
@@ -111,13 +111,13 @@ function AddressCard({ saved, index, onEdit, onPrefer, onDelete }) {
         {asking ? (
           <>
             <p className="w-full font-semibold">Delete this address?</p>
-            <button type="button" aria-disabled={busy} autoFocus onClick={() => run(onDelete)} className={LINK}>Yes, delete</button>
+            <button type="button" aria-disabled={busy} autoFocus onClick={() => run(onDelete)} className={LINK}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Yes, delete</button>
             <button type="button" onClick={() => setAsking(false)} className={LINK}>Keep it</button>
           </>
         ) : (
           <>
-            <button type="button" onClick={onEdit} aria-label={`Change ${name}`} className={LINK}>Change</button>
-            <button type="button" onClick={() => setAsking(true)} aria-label={`Delete ${name}`} className={LINK}>Delete</button>
+            <button type="button" onClick={onEdit} aria-label={`Change ${name}`} className={LINK}><Pencil aria-hidden="true" className="size-5 shrink-0" /> Change</button>
+            <button type="button" onClick={() => setAsking(true)} aria-label={`Delete ${name}`} className={LINK}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Delete</button>
             {!saved.preferred && <button type="button" aria-disabled={busy} onClick={() => run(onPrefer)} aria-label={`Use first: ${name}`} className={LINK}>Use first</button>}
           </>
         )}
@@ -209,7 +209,7 @@ function DeleteAccount() {
           </div>
         </form>
       ) : (
-        <button type="button" onClick={() => setOpen(true)} className={`${LINK} mt-2 text-chilli`}>Delete my account…</button>
+        <button type="button" onClick={() => setOpen(true)} className={`${LINK} mt-2 text-chilli`}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Delete my account…</button>
       )}
     </section>
   );
@@ -223,8 +223,8 @@ export default function ProfilePage() {
       <PageMeta title="Profile" description="Your details and saved addresses." hidden />
       <PageHeader title={`Hello, ${user.name.split(' ')[0]}`}>
         <div className="mt-6 flex flex-wrap gap-3">
-          <ButtonLink to="/orders" variant="light">My orders</ButtonLink>
-          <button type="button" onClick={logOut} className={OUTLINE}>Log out</button>
+          <ButtonLink to="/orders" variant="light"><ReceiptText aria-hidden="true" className="size-5 shrink-0" /> My orders</ButtonLink>
+          <button type="button" onClick={logOut} className={OUTLINE}><LogOut aria-hidden="true" className="size-5 shrink-0" /> Log out</button>
         </div>
       </PageHeader>
       <div className="mx-auto max-w-7xl px-4 py-10 text-maroon-deep sm:px-6">

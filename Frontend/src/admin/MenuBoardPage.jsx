@@ -1,4 +1,4 @@
-import { Eye, EyeOff, PackagePlus, Plus } from 'lucide-react';
+import { Eye, EyeOff, History, LayoutList, PackagePlus, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import ButtonLink from '../components/ButtonLink.jsx';
@@ -127,8 +127,8 @@ export default function MenuBoardPage() {
           <h1 className="text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">{title}</h1>
           <div className="flex flex-wrap gap-3">
             <ButtonLink to="/admin/menu/new" variant="light"><Plus aria-hidden="true" /> Add a dish</ButtonLink>
-            <ButtonLink to="/admin/menu/categories" variant="outline">Categories</ButtonLink>
-            <ButtonLink to="/admin/menu/stock" variant="outline">Stock history</ButtonLink>
+            <ButtonLink to="/admin/menu/categories" variant="outline"><LayoutList aria-hidden="true" className="size-5 shrink-0" /> Categories</ButtonLink>
+            <ButtonLink to="/admin/menu/stock" variant="outline"><History aria-hidden="true" className="size-5 shrink-0" /> Stock history</ButtonLink>
           </div>
         </div>
         <div role="search" className="mt-7 grid items-end gap-5 lg:grid-cols-[1fr_24rem]">

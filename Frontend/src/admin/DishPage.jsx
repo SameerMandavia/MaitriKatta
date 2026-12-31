@@ -1,3 +1,4 @@
+import { PackagePlus, Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { buttonClass } from '../components/ButtonLink.jsx';
@@ -76,7 +77,7 @@ function StockPanel({ dish, onChanged, onDirty }) {
         <form ref={arrived.formRef} noValidate onSubmit={add} className="grid gap-3 rounded-3xl bg-white p-4">
           <Field label="New portions arrived" inputMode="numeric" autoComplete="off" maxLength={6} {...arrived.field('change')} />
           <Failure>{adding.failure}</Failure>
-          <button type="submit" aria-disabled={adding.busy} className={SAVE}>Add to stock</button>
+          <button type="submit" aria-disabled={adding.busy} className={SAVE}><PackagePlus aria-hidden="true" className="size-5 shrink-0" /> Add to stock</button>
         </form>
         <form ref={counted.formRef} noValidate onSubmit={correct} className="grid gap-3 rounded-3xl bg-white p-4">
           <Field label="Wrong count? Portions you really have" inputMode="numeric" autoComplete="off" maxLength={6} {...counted.field('actual')} />
@@ -182,7 +183,7 @@ function DishEditor({ dish, categories, onChanged }) {
                 <ConsentBox {...checkbox('popular')}>Popular: show it on the homepage</ConsentBox>
               </div>
               <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-                <button type="submit" aria-disabled={busy} className={SAVE}>{busy ? 'Saving…' : isNew ? 'Add dish' : 'Save dish'}</button>
+                <button type="submit" aria-disabled={busy} className={SAVE}><Save aria-hidden="true" className="size-5 shrink-0" /> {busy ? 'Saving…' : isNew ? 'Add dish' : 'Save dish'}</button>
                 <p role="status" className="font-semibold">{saved && 'Saved.'}</p>
                 <Failure>{failure}</Failure>
               </div>

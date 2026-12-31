@@ -11,7 +11,7 @@ import { DishPlate } from '../components/DishPlate.jsx';
 import NextStepButton from './NextStepButton.jsx';
 import { OPEN_STATUSES as COLUMNS, useOpenOrders } from './OpenOrders.jsx';
 import PausePanel, { usePause } from './PauseOrders.jsx';
-import { STATUS_LABELS, STATUS_THEMES, statusStyle } from '../components/orderStatus.jsx';
+import { STATUS_ICONS, STATUS_LABELS, STATUS_THEMES, statusStyle } from '../components/orderStatus.jsx';
 import { useOrderActions } from './useOrderActions.js';
 import { usePushAlerts } from './usePushAlerts.js';
 
@@ -226,10 +226,11 @@ export default function LiveOrdersPage() {
           <div ref={boardRef} aria-busy={loading} className="grid items-start gap-x-6 gap-y-10 lg:grid-cols-3">
             {COLUMNS.map((status) => {
               const column = inColumn(status);
+              const Icon = STATUS_ICONS[status];
               return (
                 <section key={status} aria-labelledby={`column-${status}`} className={shown === status ? '' : 'max-lg:hidden'}>
                   <h2 id={`column-${status}`} className="max-lg:sr-only flex items-center justify-between border-b-3 border-dashed border-maroon-deep/40 pb-2 text-3xl leading-none font-extrabold">
-                    {STATUS_LABELS[status]}{' '}
+                    <span className="flex items-center gap-2.5"><Icon aria-hidden="true" className="size-7 shrink-0" /> {STATUS_LABELS[status]}</span>{' '}
                     {!loading && <span key={column.length} style={statusStyle(status)} className="bump grid h-11 min-w-11 place-items-center rounded-full px-2 text-2xl">{column.length}</span>}
                   </h2>
                   {loading && <div className="mt-12 h-64 animate-pulse rounded-[2rem] bg-turmeric-soft" />}

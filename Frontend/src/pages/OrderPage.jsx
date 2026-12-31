@@ -1,4 +1,4 @@
-import { Phone, ReceiptText } from 'lucide-react';
+import { Banknote, ListOrdered, Phone, ReceiptText, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import ButtonLink from '../components/ButtonLink.jsx';
@@ -88,9 +88,9 @@ export default function OrderPage() {
               <OrderDishes order={order} title="What you ordered" />
               <div className="mt-6 flex flex-wrap gap-3">
                 {finished && <OrderAgain order={order} />}
-                <ButtonLink to="/orders" variant={finished ? 'outline' : 'primary'}>My orders</ButtonLink>
+                <ButtonLink to="/orders" variant={finished ? 'outline' : 'primary'}><ListOrdered aria-hidden="true" className="size-5 shrink-0" /> My orders</ButtonLink>
                 {order.status === 'DELIVERED' && <ButtonLink to={`/orders/${orderNumber}/bill`} variant="outline"><ReceiptText aria-hidden="true" className="size-5" /> Bill</ButtonLink>}
-                <ButtonLink to="/menu" variant="outline">Back to the menu</ButtonLink>
+                <ButtonLink to="/menu" variant="outline"><UtensilsCrossed aria-hidden="true" className="size-5 shrink-0" /> Back to the menu</ButtonLink>
               </div>
             </div>
             <div className="grid gap-5">
@@ -98,7 +98,7 @@ export default function OrderPage() {
                 <h2 id="summary" className="mb-4 text-3xl leading-none font-extrabold">Bill</h2>
                 <Totals prices={order} totalLabel={finished ? 'Total' : 'To pay in cash'} />
                 {order.status !== 'CANCELLED' && (
-                  <p className="mt-3 font-semibold">{collected ? 'Paid in cash. Thank you!' : 'Please keep the cash ready for the rider.'}</p>
+                  <p className="mt-3 flex gap-2 font-semibold"><Banknote aria-hidden="true" className="mt-0.5 size-6 shrink-0" /> {collected ? 'Paid in cash. Thank you!' : 'Please keep the cash ready for the rider.'}</p>
                 )}
               </section>
               <section aria-labelledby="deliver-to" className="rounded-[2rem] bg-turmeric-soft p-6">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { formatClock } from '../lib/format.js';
 import { STEPS, TRACKING } from '../lib/tracking.js';
 import { DishPlate } from './DishPlate.jsx';
+import { STATUS_ICONS } from './orderStatus.jsx';
 
 /** A plate that rolls along the rim of the turntable, from placed to delivered. */
 export default function OrderTrack({ order }) {
@@ -22,9 +23,12 @@ export default function OrderTrack({ order }) {
       <ol aria-label="Progress">
         {STEPS.map((status, index) => {
           const time = order.statusHistory.find((entry) => entry.status === status)?.at;
+          const Icon = STATUS_ICONS[status];
           return (
             <li key={status} aria-current={index === step ? 'step' : undefined} style={{ '--stop': index }} className="track-stop">
-              <span aria-hidden="true" className={`track-dot ${index <= at ? 'bg-current' : 'dish-colours'}`} />
+              <span aria-hidden="true" className={`track-dot ${index <= at ? 'bg-current' : 'dish-colours'}`}>
+                <Icon className={`size-5 ${index <= at ? 'text-(--dish-bg)' : ''}`} />
+              </span>
               <p className="font-display text-base leading-tight font-bold sm:text-2xl">{TRACKING[status].label}</p>
               {time && <p className="text-base leading-tight">{formatClock(time)}</p>}
             </li>

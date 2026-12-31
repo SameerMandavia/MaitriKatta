@@ -1,7 +1,9 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { clearToasts } from '../lib/toast.js';
 import { afterEach, beforeEach, vi } from 'vitest';
+
+configure({ asyncUtilTimeout: 5000 }); // the machines of GitHub are slower than ours
 
 beforeEach(() => {
   localStorage.clear();

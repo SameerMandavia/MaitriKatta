@@ -1,4 +1,4 @@
-import { Phone, Printer, ReceiptText } from 'lucide-react';
+import { Banknote, Check, Phone, Printer, ReceiptText, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ButtonLink, { buttonClass } from '../components/ButtonLink.jsx';
@@ -15,7 +15,8 @@ import { Band, Body } from './Band.jsx';
 import { LINK, OUTLINE, SOLID } from './buttons.js';
 import { DishPlate } from '../components/DishPlate.jsx';
 import NextStepButton from './NextStepButton.jsx';
-import { STATUS_LABELS, STATUS_THEMES } from '../components/orderStatus.jsx';
+import { BackLink } from './parts.jsx';
+import { STATUS_ICONS, STATUS_LABELS, STATUS_THEMES } from '../components/orderStatus.jsx';
 import { useOrderActions } from './useOrderActions.js';
 
 function CancelForm({ order, actions, onClose }) {
@@ -49,7 +50,7 @@ function CancelForm({ order, actions, onClose }) {
   );
 }
 
-const BACK = <p className="mb-3"><Link to="/admin/orders" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Back to live orders</Link></p>;
+const BACK = <BackLink to="/admin/orders">Back to live orders</BackLink>;
 
 /** The way of an order from placed to delivered. A plate stands at the step it has reached. */
 function Journey({ order, history }) {
@@ -60,11 +61,12 @@ function Journey({ order, history }) {
       {steps.map((status, index) => {
         const entry = history.find((one) => one.status === status);
         const here = status === order.status;
+        const Icon = STATUS_ICONS[status];
         return (
           <li key={status} aria-current={here ? 'step' : undefined} className={`relative flex items-center gap-4 sm:block ${entry ? '' : 'opacity-80'}`}>
             {index < steps.length - 1 && <span aria-hidden="true" className="absolute top-1/2 left-8 h-full border-l-3 border-dashed border-current opacity-50 sm:top-8 sm:h-0 sm:w-full sm:border-t-3 sm:border-l-0" />}
             <span aria-hidden="true" className="relative grid size-16 shrink-0 place-items-center">
-              {here ? <DishPlate key={status} dish={order.items[0]} className="plate-in size-16" /> : <span className={`size-6 rounded-full border-3 ${entry ? 'border-white bg-white' : 'dish-colours border-current'}`} />}
+              {here ? <DishPlate key={status} dish={order.items[0]} className="plate-in size-16" /> : <span className={`grid size-11 place-items-center rounded-full border-3 ${entry ? 'border-white bg-white text-maroon-deep' : 'dish-colours border-current'}`}><Icon className="size-6" /></span>}
             </span>
             <div className="sm:mt-2 sm:pr-4">
               <p className="font-display text-xl leading-tight font-bold">{status === 'PLACED' ? 'Placed' : STATUS_LABELS[status]}</p>
@@ -97,14 +99,14 @@ function OrderDetail({ data, refresh }) {
         <div className="mt-8 flex flex-wrap gap-3">
           <NextStepButton order={order} actions={actions} />
           {onItsWay && !collected && (
-            <button type="button" aria-disabled={actions.busy} onClick={() => actions.moveTo('DELIVERED')} className={OUTLINE}>Delivered, cash still due</button>
+            <button type="button" aria-disabled={actions.busy} onClick={() => actions.moveTo('DELIVERED')} className={OUTLINE}><Check aria-hidden="true" className="size-5 shrink-0" /> Delivered, cash still due</button>
           )}
           {order.status === 'DELIVERED' && !collected && (
-            <button type="button" aria-disabled={actions.busy} onClick={() => actions.setCash(true)} className={SOLID}>Cash collected</button>
+            <button type="button" aria-disabled={actions.busy} onClick={() => actions.setCash(true)} className={SOLID}><Banknote aria-hidden="true" className="size-5 shrink-0" /> Cash collected</button>
           )}
           <ButtonLink to={`/admin/orders/${order.orderNumber}/ticket`} variant="outline"><Printer aria-hidden="true" className="size-5" /> Ticket</ButtonLink>
           {order.status === 'DELIVERED' && <ButtonLink to={`/admin/orders/${order.orderNumber}/bill`} variant="outline"><ReceiptText aria-hidden="true" className="size-5" /> Bill</ButtonLink>}
-          {!finished && !cancelling && <button type="button" onClick={() => setCancelling(true)} className={OUTLINE}>Cancel order</button>}
+          {!finished && !cancelling && <button type="button" onClick={() => setCancelling(true)} className={OUTLINE}><X aria-hidden="true" className="size-5 shrink-0" /> Cancel order</button>}
         </div>
         {actions.error && <p role="alert" className="mt-4 max-w-xl rounded-2xl bg-white px-4 py-2 font-semibold text-chilli">{actions.error}</p>}
         {!finished && cancelling && <CancelForm order={order} actions={actions} onClose={() => setCancelling(false)} />}
@@ -126,7 +128,7 @@ function OrderDetail({ data, refresh }) {
               <p className="break-words">{order.deliveryAddress}</p>
               {/* Deleted accounts leave no phone number */}
               {order.customerPhone && <a href={`tel:${order.customerPhone}`} className={`${SOLID} mt-4 whitespace-nowrap`}><Phone aria-hidden="true" className="size-5" /> {formatPhone(order.customerPhone)}</a>}
-              {order.customerPhone && customerId && <p className="mt-3"><Link to={`/admin/customers/${customerId}`} className={LINK}>All orders of this customer</Link></p>}
+              {order.customerPhone && customerId && <p className="mt-3"><Link to={`/admin/customers/${customerId}`} className={LINK}><ReceiptText aria-hidden="true" className="size-5 shrink-0" /> All orders of this customer</Link></p>}
             </section>
             <section aria-labelledby="cash" className="rounded-[2rem] bg-turmeric p-6">
               <h2 id="cash" className="mb-3 text-3xl leading-none font-extrabold">Cash</h2>

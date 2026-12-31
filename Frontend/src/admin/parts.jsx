@@ -1,4 +1,4 @@
-import { Camera } from 'lucide-react';
+import { ArrowLeft, Camera, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClass } from '../components/ButtonLink.jsx';
@@ -8,7 +8,7 @@ import { OUTLINE, SAVE } from './buttons.js';
 export const Title = ({ children }) => <h1 className="text-5xl leading-none font-extrabold tracking-tight break-words sm:text-7xl">{children}</h1>;
 
 export const BackLink = ({ to, children }) => (
-  <p className="mb-3"><Link to={to} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">{children}</Link></p>
+  <p className="mb-3"><Link to={to} className="inline-flex min-h-11 items-center gap-1.5 font-bold underline underline-offset-4"><ArrowLeft aria-hidden="true" className="size-5 shrink-0" /> {children}</Link></p>
 );
 
 export const Failure = ({ children }) => children && <p role="alert" className="font-semibold text-chilli">{children}</p>;
@@ -37,11 +37,11 @@ export function DeleteBox({ title, note, name, onDelete }) {
       <div className="mt-3 flex flex-wrap gap-3">
         {asking ? (
           <>
-            <button type="button" autoFocus aria-disabled={busy} onClick={() => run(onDelete)} className={`${SAVE} bg-chilli!`}>Yes, delete {name}</button>
+            <button type="button" autoFocus aria-disabled={busy} onClick={() => run(onDelete)} className={`${SAVE} bg-chilli!`}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Yes, delete {name}</button>
             <button type="button" onClick={() => setAsking(false)} className={OUTLINE}>Keep it</button>
           </>
         ) : (
-          <button type="button" onClick={() => setAsking(true)} className={`${OUTLINE} text-chilli`}>Delete…</button>
+          <button type="button" onClick={() => setAsking(true)} className={`${OUTLINE} text-chilli`}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Delete…</button>
         )}
       </div>
     </section>

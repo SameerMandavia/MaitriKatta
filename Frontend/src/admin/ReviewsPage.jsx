@@ -1,3 +1,4 @@
+import { Check, EyeOff, House, Quote } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ButtonLink from '../components/ButtonLink.jsx';
@@ -43,10 +44,11 @@ function ReviewTile({ review, refresh }) {
       {failure && <p role="alert" className="mb-3 rounded-2xl bg-white px-3 py-2 font-semibold text-chilli">{failure}</p>}
       <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2">
         {review.status !== 'APPROVED' && review.comment && (
-          <button type="button" aria-disabled={busy} onClick={() => setStatus('APPROVED')} className={SOLID}>Show on homepage</button>
+          <button type="button" aria-disabled={busy} onClick={() => setStatus('APPROVED')} className={SOLID}><House aria-hidden="true" className="size-5 shrink-0" /> Show on homepage</button>
         )}
         {review.status !== 'HIDDEN' && (
           <button type="button" aria-disabled={busy} onClick={() => setStatus('HIDDEN')} className={review.comment ? LINK : SOLID}>
+            {review.comment ? <EyeOff aria-hidden="true" className="size-5 shrink-0" /> : <Check aria-hidden="true" className="size-5 shrink-0" />}
             {review.status === 'APPROVED' ? 'Take off the homepage' : review.comment ? 'Keep it private' : 'Mark as read'}
           </button>
         )}
@@ -83,7 +85,7 @@ export default function ReviewsPage() {
               </p>
             )}
           </div>
-          <ButtonLink to="/admin/reviews/quotes" variant="light">Homepage quotes</ButtonLink>
+          <ButtonLink to="/admin/reviews/quotes" variant="light"><Quote aria-hidden="true" className="size-5 shrink-0" /> Homepage quotes</ButtonLink>
         </div>
         <div className="mt-7">
           <Pills label="Reviews" options={FILTERS} value={status} onChange={(next) => { setPage(0); setParams({ status: next }, { replace: true }); }} />

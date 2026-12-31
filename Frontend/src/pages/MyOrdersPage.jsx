@@ -1,3 +1,4 @@
+import { UtensilsCrossed } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ButtonLink from '../components/ButtonLink.jsx';
 import { DishPlate } from '../components/DishPlate.jsx';
@@ -56,7 +57,7 @@ export default function MyOrdersPage() {
         {data?.totalItems === 0 && (
           <div className="grid justify-items-center gap-6 py-6 text-center">
             <p className="grid aspect-square w-64 place-items-center rounded-full border-4 border-dashed border-maroon-deep/40 p-8 font-display text-3xl leading-tight font-extrabold">Your first plate is waiting</p>
-            <ButtonLink to="/menu">See the menu</ButtonLink>
+            <ButtonLink to="/menu"><UtensilsCrossed aria-hidden="true" className="size-5 shrink-0" /> See the menu</ButtonLink>
           </div>
         )}
         {active.length > 0 && (

@@ -1,3 +1,4 @@
+import { Save, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import ConsentBox from '../components/ConsentBox.jsx';
@@ -108,7 +109,7 @@ function OfferEditor({ offer: loaded }) {
               <Field label="Last day" type="date" clearable={false} min={values.from} {...field('to')} />
               <div className="sm:col-span-2"><ConsentBox {...checkbox('active')}>Show it on the homepage on these days</ConsentBox></div>
               <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-                <button type="submit" aria-disabled={busy} className={SAVE}>{busy ? 'Saving…' : offer ? 'Save offer' : 'Add offer'}</button>
+                <button type="submit" aria-disabled={busy} className={SAVE}><Save aria-hidden="true" className="size-5 shrink-0" /> {busy ? 'Saving…' : offer ? 'Save offer' : 'Add offer'}</button>
                 <p role="status" className="font-semibold">{saved && 'Saved.'}</p>
                 <Failure>{failure}</Failure>
               </div>
@@ -133,7 +134,7 @@ function OfferEditor({ offer: loaded }) {
               <PhotoButton hasPhoto={imageUrl} onChange={(event) => { setSaved(false); photo.choose(event); }} />
               {photo.url && <p className="font-semibold">Photo not saved yet</p>}
               {offer?.imageUrl && !photo.url && (
-                <button type="button" aria-disabled={removing.busy} onClick={() => removing.run(async () => setOffer(await api.delete(`${URL}/${offer.id}/image`)))} className={LINK}>Remove photo</button>
+                <button type="button" aria-disabled={removing.busy} onClick={() => removing.run(async () => setOffer(await api.delete(`${URL}/${offer.id}/image`)))} className={LINK}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Remove photo</button>
               )}
             </div>
             <Failure>{photo.error ?? removing.failure}</Failure>

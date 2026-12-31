@@ -169,6 +169,7 @@ describe('codes by text message', () => {
       ...withCodes, '/api/auth/me': loggedOut, 'POST /api/auth/codes': reply(204, null), 'POST /api/auth/password-reset': customer,
     });
     await userEvent.click(await screen.findByRole('link', { name: 'Forgot your password?' }));
+    await screen.findByRole('heading', { level: 1, name: 'Forgot your password?' }); // the login page has a mobile number too
     await userEvent.type(await screen.findByLabelText('Mobile number'), '9800000001');
     await click('Text me a code');
     await userEvent.type(await screen.findByLabelText('Code from the message'), '123456');

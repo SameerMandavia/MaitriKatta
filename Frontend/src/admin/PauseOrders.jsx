@@ -1,3 +1,4 @@
+import { Play } from 'lucide-react';
 import { useState } from 'react';
 import { onShortBreak } from '../components/OpenStatus.jsx';
 import { useSite } from '../context/SiteContext.jsx';
@@ -74,7 +75,7 @@ function Panel({ control }) {
                 : 'No next opening is planned. Check your opening hours.'}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <button type="button" aria-disabled={busy} onClick={resume} className={SOLID}>Take orders again now</button>
+              <button type="button" aria-disabled={busy} onClick={resume} className={SOLID}><Play aria-hidden="true" className="size-5 shrink-0" /> Take orders again now</button>
               {short && <button type="button" aria-disabled={busy} onClick={() => pause('HALF_HOUR')} className={OUTLINE}>30 minutes from now</button>}
               {short && <button type="button" aria-disabled={busy} onClick={() => pause('TODAY')} className={OUTLINE}>Close for today</button>}
             </div>

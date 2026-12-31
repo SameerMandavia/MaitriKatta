@@ -1,6 +1,5 @@
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { buttonClass } from '../components/ButtonLink.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import Field from '../components/Field.jsx';
@@ -13,6 +12,7 @@ import { api } from '../lib/api.js';
 import { dishTheme } from '../lib/dishThemes.js';
 import { Band, Body } from './Band.jsx';
 import { ARROW, LINK } from './buttons.js';
+import { BackLink } from './parts.jsx';
 import { STOCK_STATES } from './stock.js';
 
 const URL = '/api/admin/categories';
@@ -122,7 +122,7 @@ export default function CategoriesPage() {
     <>
       <PageMeta title="Categories" description="The parts of the menu." />
       <Band theme={STOCK_STATES.LOW.theme}>
-        <p className="mb-3"><Link to="/admin/menu" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Back to the menu</Link></p>
+        <BackLink to="/admin/menu">Back to the menu</BackLink>
         <h1 className="text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">Categories</h1>
         <p className="mt-3 text-xl">Customers see them in this order.</p>
       </Band>

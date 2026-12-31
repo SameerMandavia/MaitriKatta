@@ -1,3 +1,4 @@
+import { History, KeyRound, Power, PowerOff, ShieldCheck, ShieldOff, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DishPlate } from '../components/DishPlate.jsx';
@@ -95,7 +96,7 @@ function Person({ person, isMe, refresh, say }) {
         <div className="mt-4">
           <p className="mb-3">{person.name} is logged out at once, on every device. You can undo this.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <button type="button" autoFocus aria-disabled={busy} onClick={() => setEnabled(false)} className={`${SOLID} text-chilli`}>Yes, switch off</button>
+            <button type="button" autoFocus aria-disabled={busy} onClick={() => setEnabled(false)} className={`${SOLID} text-chilli`}><PowerOff aria-hidden="true" className="size-5 shrink-0" /> Yes, switch off</button>
             <button type="button" onClick={() => setOpen(null)} className={LINK}>Leave it on</button>
           </div>
         </div>
@@ -103,12 +104,12 @@ function Person({ person, isMe, refresh, say }) {
       {!open && (
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           {person.enabled
-            ? <button type="button" aria-label={isMe ? undefined : `New password for ${person.name}`} onClick={() => setOpen('password')} className={SOLID}>{isMe ? 'Change my password' : 'New password'}</button>
-            : <button type="button" aria-label={`Switch on: ${person.name}`} aria-disabled={busy} onClick={() => setEnabled(true)} className={SOLID}>Switch on</button>}
-          {isMe && !person.twoStep && <button type="button" onClick={() => setOpen('two-step')} className={LINK}>Add a second step</button>}
-          {person.enabled && person.twoStep && <button type="button" aria-label={isMe ? undefined : `Remove second step: ${person.name}`} onClick={() => setOpen('two-step-off')} className={LINK}>Remove second step</button>}
-          {person.enabled && !isMe && <button type="button" aria-label={`Switch off: ${person.name}`} onClick={() => setOpen('off')} className={LINK}>Switch off</button>}
-          <Link to={`/admin/settings/activity?who=${person.id}`} aria-label={`Activity of ${person.name}`} className={LINK}>Activity</Link>
+            ? <button type="button" aria-label={isMe ? undefined : `New password for ${person.name}`} onClick={() => setOpen('password')} className={SOLID}><KeyRound aria-hidden="true" className="size-5 shrink-0" /> {isMe ? 'Change my password' : 'New password'}</button>
+            : <button type="button" aria-label={`Switch on: ${person.name}`} aria-disabled={busy} onClick={() => setEnabled(true)} className={SOLID}><Power aria-hidden="true" className="size-5 shrink-0" /> Switch on</button>}
+          {isMe && !person.twoStep && <button type="button" onClick={() => setOpen('two-step')} className={LINK}><ShieldCheck aria-hidden="true" className="size-5 shrink-0" /> Add a second step</button>}
+          {person.enabled && person.twoStep && <button type="button" aria-label={isMe ? undefined : `Remove second step: ${person.name}`} onClick={() => setOpen('two-step-off')} className={LINK}><ShieldOff aria-hidden="true" className="size-5 shrink-0" /> Remove second step</button>}
+          {person.enabled && !isMe && <button type="button" aria-label={`Switch off: ${person.name}`} onClick={() => setOpen('off')} className={LINK}><PowerOff aria-hidden="true" className="size-5 shrink-0" /> Switch off</button>}
+          <Link to={`/admin/settings/activity?who=${person.id}`} aria-label={`Activity of ${person.name}`} className={LINK}><History aria-hidden="true" className="size-5 shrink-0" /> Activity</Link>
         </div>
       )}
     </li>
@@ -180,7 +181,7 @@ export default function StaffPage() {
                 }}
               />
             ) : (
-              <button type="button" onClick={() => { setAdding(true); setMessage(null); }} className={`${OUTLINE} mt-8`}>Add a staff account</button>
+              <button type="button" onClick={() => { setAdding(true); setMessage(null); }} className={`${OUTLINE} mt-8`}><UserPlus aria-hidden="true" className="size-5 shrink-0" /> Add a staff account</button>
             )}
           </>
         )}

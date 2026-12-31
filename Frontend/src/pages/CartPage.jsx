@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Plus, ShoppingBag, Trash2, UtensilsCrossed } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import ButtonLink from '../components/ButtonLink.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
@@ -22,7 +22,7 @@ function EmptyCart() {
       </div>
       <h2 className="text-4xl leading-none font-extrabold">Nothing on your plate yet</h2>
       <p className="mt-3 mb-6 text-xl">Add a dish or two and they will wait for you here.</p>
-      <ButtonLink to="/menu">View Menu</ButtonLink>
+      <ButtonLink to="/menu"><UtensilsCrossed aria-hidden="true" className="size-5 shrink-0" /> View Menu</ButtonLink>
     </div>
   );
 }
@@ -112,8 +112,8 @@ function CartContents({ dishes }) {
           </p>
         )}
         <div className="mt-6 grid gap-3">
-          {missing === 0 && !soldOut && (!status || status.open || later) && goneIds.length === 0 && <ButtonLink to="/checkout">Go to checkout</ButtonLink>}
-          <ButtonLink to="/menu" variant="outline">Add more dishes</ButtonLink>
+          {missing === 0 && !soldOut && (!status || status.open || later) && goneIds.length === 0 && <ButtonLink to="/checkout"><ShoppingBag aria-hidden="true" className="size-5 shrink-0" /> Go to checkout</ButtonLink>}
+          <ButtonLink to="/menu" variant="outline"><Plus aria-hidden="true" className="size-5 shrink-0" /> Add more dishes</ButtonLink>
         </div>
       </section>
     </div>

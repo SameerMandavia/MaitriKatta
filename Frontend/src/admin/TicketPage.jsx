@@ -1,3 +1,4 @@
+import { Printer } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import ButtonLink, { buttonClass } from '../components/ButtonLink.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
@@ -15,7 +16,7 @@ export default function TicketPage() {
     <Body>
       <PageMeta title={`Ticket ${orderNumber}`} description="Kitchen ticket." />
       <div className="mb-6 flex flex-wrap gap-3 print:hidden">
-        <button type="button" disabled={!order} onClick={() => window.print()} className={`${buttonClass()} cursor-pointer disabled:opacity-60`}>Print</button>
+        <button type="button" disabled={!order} onClick={() => window.print()} className={`${buttonClass()} cursor-pointer disabled:opacity-60`}><Printer aria-hidden="true" className="size-5 shrink-0" /> Print</button>
         <ButtonLink to={`/admin/orders/${orderNumber}`} variant="outline">Back to the order</ButtonLink>
       </div>
       {loading && <div aria-busy="true" aria-label="Loading" />}

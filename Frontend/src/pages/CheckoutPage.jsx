@@ -1,3 +1,4 @@
+import { MapPin, StickyNote, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import AddressFields from '../components/AddressFields.jsx';
@@ -21,10 +22,10 @@ import { checkoutKey, forgetCheckoutKey } from '../lib/checkoutKey.js';
 import { formatDateTime, formatPaise } from '../lib/format.js';
 import { isIndianMobile, PHONE_ERROR } from '../lib/validation.js';
 
-function Group({ title, children }) {
+function Group({ title, icon: Icon, children }) {
   return (
     <fieldset className="mb-10">
-      <legend className="mb-4 font-display text-3xl leading-none font-extrabold">{title}</legend>
+      <legend className="mb-4 flex items-center gap-3 font-display text-3xl leading-none font-extrabold"><Icon aria-hidden="true" className="size-7 shrink-0" /> {title}</legend>
       <div className="grid gap-5 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
@@ -168,7 +169,7 @@ function CheckoutForm({ addresses, onPlaced }) {
             </p>
           )}
         </div>
-        <Group title="Where should we bring it?">
+        <Group title="Where should we bring it?" icon={MapPin}>
           {addresses.length > 0 && <AddressChoice addresses={addresses} chosen={chosen} onChange={choose} />}
           {chosen === null && (
             <>
@@ -179,11 +180,11 @@ function CheckoutForm({ addresses, onPlaced }) {
             </>
           )}
         </Group>
-        <Group title="Who is it for?">
+        <Group title="Who is it for?" icon={UserRound}>
           <Field label="Name" autoComplete="name" maxLength={100} {...field('name')} />
           <Field label="Mobile number" type="tel" autoComplete="tel" maxLength={20} {...field('phone')} />
         </Group>
-        <Group title="Anything else?">
+        <Group title="Anything else?" icon={StickyNote}>
           {slots?.length > 0 && (
             <div className="sm:col-span-2">
               <Field label="Delivery time" as={Dropdown} options={[['', 'As soon as possible'], ...slots.map((slot) => [slot, formatDateTime(slot)])]} {...field('scheduledFor')} />

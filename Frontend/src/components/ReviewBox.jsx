@@ -1,3 +1,4 @@
+import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
@@ -57,7 +58,7 @@ export default function ReviewBox({ order, refresh }) {
         <div role="status">
           <Stars rating={review.rating} className="size-9" />
           {review.comment && <p className="mt-2 max-w-2xl font-display text-2xl leading-snug font-medium break-words whitespace-pre-line">“{review.comment}”</p>}
-          <button type="button" onClick={() => setEditing(true)} className="mt-3 cursor-pointer py-1 font-bold underline underline-offset-4">Change my rating</button>
+          <button type="button" onClick={() => setEditing(true)} className="mt-3 inline-flex cursor-pointer items-center gap-1.5 py-1 font-bold underline underline-offset-4"><Pencil aria-hidden="true" className="size-4 shrink-0" /> Change my rating</button>
         </div>
       ) : (
         <ReviewForm

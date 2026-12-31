@@ -1,4 +1,4 @@
-import { Phone } from 'lucide-react';
+import { Check, Phone, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ErrorNotice from '../components/ErrorNotice.jsx';
@@ -36,16 +36,17 @@ function MessageTile({ message, refresh }) {
       <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2">
         {deleting ? (
           <>
-            <button type="button" autoFocus aria-disabled={busy} onClick={() => send(() => api.delete(path))} className={`${SOLID} text-chilli`}>Yes, delete it</button>
+            <button type="button" autoFocus aria-disabled={busy} onClick={() => send(() => api.delete(path))} className={`${SOLID} text-chilli`}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Yes, delete it</button>
             <button type="button" onClick={() => setDeleting(false)} className={LINK}>Keep it</button>
           </>
         ) : (
           <>
             <a href={`tel:${message.phone}`} className={`${SOLID} whitespace-nowrap`}><Phone aria-hidden="true" className="size-5" /> {formatPhone(message.phone)}</a>
             <button type="button" aria-disabled={busy} onClick={() => send(() => api.put(`${path}/handled`, { handled: !message.handledAt }))} className={LINK}>
+              {message.handledAt ? <Undo2 aria-hidden="true" className="size-5 shrink-0" /> : <Check aria-hidden="true" className="size-5 shrink-0" />}
               {message.handledAt ? 'Not answered yet' : 'Mark as answered'}
             </button>
-            <button type="button" aria-label={`Delete the message from ${message.name}`} onClick={() => setDeleting(true)} className={LINK}>Delete</button>
+            <button type="button" aria-label={`Delete the message from ${message.name}`} onClick={() => setDeleting(true)} className={LINK}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Delete</button>
           </>
         )}
       </div>

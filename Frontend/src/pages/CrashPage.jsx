@@ -1,3 +1,4 @@
+import { RotateCw } from 'lucide-react';
 import { useEffect } from 'react';
 import { useRouteError } from 'react-router-dom';
 import { buttonClass } from '../components/ButtonLink.jsx';
@@ -32,7 +33,7 @@ export default function CrashPage() {
     <main>
       <PageMeta title="Something went wrong" description="This page did not load." hidden />
       <PlatePage className="min-h-dvh" title="Oops, we dropped a plate" text="This page did not load. Your cart is safe. Load the page again, and call us if it keeps happening.">
-        <button type="button" onClick={() => window.location.reload()} className={`${buttonClass()} cursor-pointer`}>Load the page again</button>
+        <button type="button" onClick={() => window.location.reload()} className={`${buttonClass()} cursor-pointer`}><RotateCw aria-hidden="true" className="size-5 shrink-0" /> Load the page again</button>
         {/* A real page load, because the router may be what failed */}
         <a href="/" className={buttonClass('outline')}>Homepage</a>
       </PlatePage>

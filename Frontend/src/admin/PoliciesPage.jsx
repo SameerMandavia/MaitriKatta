@@ -1,3 +1,4 @@
+import { Check, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageMeta from '../components/PageMeta.jsx';
 import { GREEN, YELLOW } from '../lib/colours.js';
@@ -18,7 +19,7 @@ function Policies({ policies }) {
           {policies.map(({ slug, title, needsReview }) => (
             <li key={slug} style={needsReview ? { backgroundColor: YELLOW.bg, color: YELLOW.ink } : { backgroundColor: GREEN.bg, color: GREEN.ink }} className="rounded-[2rem] p-6">
               <h2 className="text-3xl leading-none font-extrabold"><Link to={`/admin/settings/policies/${slug}`} className="underline underline-offset-4">{title}</Link></h2>
-              <p className="mt-2">{needsReview ? 'Needs checking' : 'Checked'}</p>
+              <p className="mt-2 flex items-center gap-2">{needsReview ? <TriangleAlert aria-hidden="true" className="size-5 shrink-0" /> : <Check aria-hidden="true" className="size-5 shrink-0" />} {needsReview ? 'Needs checking' : 'Checked'}</p>
             </li>
           ))}
         </ul>
