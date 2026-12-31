@@ -30,11 +30,17 @@ describe('cancelling an order', () => {
     await click('Cancel order');
     expect(screen.getByRole('heading', { name: 'Cancel this order?' })).toHaveFocus();
     await click('Keep my order');
+    expect(screen.getByRole('button', { name: 'Cancel order' })).toHaveFocus();
+    await click('Cancel order');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('heading', { name: 'Cancel this order?' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel order' })).toHaveFocus();
     expect(requests(fetchMock, 'POST')).toEqual([]);
     await click('Cancel order');
     await click('Yes, cancel it');
     expect(await screen.findByText('You cancelled this order. There is nothing to pay.')).toBeInTheDocument();
     expect(requests(fetchMock, 'POST')).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Cancel order' })).not.toBeInTheDocument();
   });
 
@@ -49,6 +55,7 @@ describe('cancelling an order', () => {
     await click('Yes, cancel it');
     expect(await screen.findByRole('heading', { name: 'Your food is being cooked' })).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('We have already started on this order.');
+    expect(screen.getByRole('alert')).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Cancel order' })).not.toBeInTheDocument();
   });
 

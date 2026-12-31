@@ -228,8 +228,42 @@ describe('checkout', () => {
 
   it('does not offer to order while there is a problem', async () => {
     renderApp('/checkout', { ...API, 'POST /api/checkout/quote': (body) => ({ ...answerQuote(body), problems: [{ code: 'CLOSED', message: 'The restaurant is closed.', dishId: null }] }) });
-    expect(await screen.findByText('The restaurant is closed.')).toBeInTheDocument();
+    expect(await screen.findByText(/^The restaurant is closed\./)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Place order/ })).not.toBeInTheDocument();
+  });
+
+  const closedQuote = (body) => ({
+    ...answerQuote(body), nextOpening: '2027-01-04T05:30:00Z', problems: body.scheduledFor ? [] : [{ code: 'CLOSED', message: 'The restaurant is closed.', dishId: null }],
+  });
+
+  it('says on the button when it opens, instead of asking for an address in vain', async () => {
+    let open = false;
+    const closedStatus = { open: false, nextOpening: '2027-01-04T05:30:00Z', scheduledOrdersEnabled: false };
+    renderApp('/checkout', { ...API, '/api/restaurant/status': closedStatus, 'POST /api/checkout/quote': (body) => (open ? answerQuote(body) : closedQuote(body)) });
+    const button = await screen.findByRole('button', { name: 'Opens Monday, 11:00 am' });
+    expect(screen.queryByRole('button', { name: 'Check delivery fee' })).not.toBeInTheDocument();
+    open = true;
+    await userEvent.click(button);
+    expect(await screen.findByRole('button', { name: 'Check delivery fee' })).toBeInTheDocument();
+  });
+
+  it('leads to the delivery times while closed, when those are offered', async () => {
+    renderApp('/checkout', {
+      ...API, 'POST /api/checkout/quote': closedQuote, '/api/settings': { ...settings, scheduledOrdersEnabled: true }, '/api/restaurant/delivery-slots': ['2027-01-04T06:30:00Z'],
+    });
+    await click('Choose a delivery time');
+    const times = screen.getByRole('combobox', { name: 'Delivery time' });
+    expect(times).toHaveFocus();
+    await userEvent.click(times);
+    await userEvent.click(screen.getByRole('option', { name: /Monday/ }));
+    expect(await screen.findByRole('button', { name: 'Check delivery fee' })).toBeInTheDocument();
+  });
+
+  it('does not lead from the cart to checkout while closed', async () => {
+    cart({ 1: 1 });
+    renderApp('/cart', { ...API, '/api/restaurant/status': { open: false, nextOpening: '2027-01-04T05:30:00Z', scheduledOrdersEnabled: false } });
+    expect(await screen.findByText(/Your cart is kept until then/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Go to checkout' })).not.toBeInTheDocument();
   });
 
   it('offers delivery times only when scheduling is on', async () => {

@@ -1,8 +1,10 @@
-/* Lets the installed dashboard open without a connection. Orders and other data are never stored. */
+/* Lets the installed dashboard open without a connection, and shows alerts. Orders and other data are never stored. */
 const CACHE = 'dashboard-1';
 const SHELL = '/admin';
 const PLATE = '/images/empty-plate.svg'; // on the page that says there is no connection
 const MOST_FILES = 150;
+const API = new URL(self.location).searchParams.get('api');
+const LIVE = '/admin/orders';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([SHELL, PLATE].map((path) => new Request(path, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -48,4 +50,45 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') event.respondWith(openPage(event));
   else if (url.pathname.startsWith('/assets/') || url.pathname === PLATE) event.respondWith(openFile(event));
+});
+
+const rupees = (paise) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: paise % 100 ? 2 : 0 }).format(paise / 100);
+
+/** A push is empty, so that the push service learns nothing. What happened comes from our own server. */
+async function alertAboutOrder() {
+  let title = 'News about an order';
+  let body = 'Open the dashboard to see it.'; // also for when this device is logged out or has no connection
+  let url = LIVE;
+  try {
+    const response = await fetch(`${API}/api/admin/push/news`, { credentials: 'include', signal: AbortSignal.timeout(8000) });
+    const { latest, waiting } = response.ok ? await response.json() : {};
+    if (latest) {
+      const what = `${latest.dishes} ${latest.dishes === 1 ? 'dish' : 'dishes'}, ${rupees(latest.totalPaise)}`;
+      title = latest.kind === 'CANCELLED' ? 'Order cancelled by the customer' : `New order: ${what}`;
+      body = latest.kind === 'CANCELLED' ? `${latest.orderNumber}, ${what}` : latest.orderNumber;
+      if (waiting > 1) body += `\n${waiting} new orders are waiting`;
+      url = `${LIVE}/${latest.orderNumber}`;
+    }
+  } catch {
+    // The general text is shown
+  }
+  await self.registration.showNotification(title, {
+    body, tag: url, renotify: true, data: url, icon: '/icons/icon-192.png', vibrate: [300, 150, 300, 150, 300],
+  });
+}
+
+self.addEventListener('push', (event) => event.waitUntil(alertAboutOrder()));
+
+async function openOrder(url) {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const dashboard = windows.find((client) => new URL(client.url).pathname.startsWith(SHELL));
+  if (!dashboard) return self.clients.openWindow(url);
+  await dashboard.focus();
+  dashboard.postMessage({ open: url }); // the page goes there itself, and asks first about unsaved changes
+  return undefined;
+}
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(openOrder(event.notification.data));
 });

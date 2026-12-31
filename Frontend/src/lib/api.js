@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+export const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 
 /** Every failed request becomes one of these. `message` is safe to show to the user. */
 export class ApiError extends Error {

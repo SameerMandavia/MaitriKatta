@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -50,14 +51,15 @@ public class OrderService {
     private final OrderCancellation cancellation;
     private final SettingsService settings;
     private final Geocoder geocoder;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
     private final TransactionTemplate transaction;
     private final TransactionTemplate readOnly;
 
     OrderService(OrderRepository orders, ReviewRepository reviews, TestimonialService testimonials,
                  UserRepository users, DishRepository dishes, PromoCodeService promoCodes, StockService stock,
-                 OrderCancellation cancellation, SettingsService settings, Geocoder geocoder, Clock clock,
-                 PlatformTransactionManager transactionManager) {
+                 OrderCancellation cancellation, SettingsService settings, Geocoder geocoder,
+                 ApplicationEventPublisher events, Clock clock, PlatformTransactionManager transactionManager) {
         this.orders = orders;
         this.reviews = reviews;
         this.testimonials = testimonials;
@@ -68,6 +70,7 @@ public class OrderService {
         this.cancellation = cancellation;
         this.settings = settings;
         this.geocoder = geocoder;
+        this.events = events;
         this.clock = clock;
         this.transaction = new TransactionTemplate(transactionManager);
         this.readOnly = new TransactionTemplate(transactionManager);
@@ -135,7 +138,9 @@ public class OrderService {
         if (quote.promoCode() != null) {
             promoCodes.redeem(promo.orElseThrow(), order.getId(), userId, quote.discountPaise());
         }
-        return new Placement(OrderMapper.toResponse(order), true);
+        OrderResponse response = OrderMapper.toResponse(order);
+        events.publishEvent(OrderAlert.of(OrderAlert.Kind.PLACED, response));
+        return new Placement(response, true);
     }
 
     @Transactional(readOnly = true)
@@ -156,6 +161,7 @@ public class OrderService {
         CustomerOrder order = lockOwn(userId, orderNumber);
         if (order.getStatus() == OrderStatus.PLACED) {
             cancellation.cancel(order, null, true, userId);
+            events.publishEvent(OrderAlert.of(OrderAlert.Kind.CANCELLED, OrderMapper.toResponse(order)));
         } else if (order.getStatus() != OrderStatus.CANCELLED) {
             throw new ApiException(HttpStatus.CONFLICT, "ORDER_IN_PROGRESS", order.getStatus() == OrderStatus.DELIVERED
                     ? "This order has already been delivered."

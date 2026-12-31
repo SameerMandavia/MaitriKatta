@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom';
 import { buttonClass } from '../components/ButtonLink.jsx';
 import { DishPhotosProvider } from '../components/DishPlate.jsx';
 import LoginForm from '../components/LoginForm.jsx';
@@ -13,6 +13,7 @@ import Toasts, { OfflineBar } from '../components/Toasts.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { OpenOrdersProvider, useOpenOrders } from './OpenOrders.jsx';
 import { useInstall } from './useInstall.js';
+import { stopAlerts } from './usePushAlerts.js';
 
 const LINKS = [
   { to: '/admin/overview', label: 'Overview' },
@@ -80,8 +81,19 @@ export default function AdminLayout() {
 function Frame({ isAdmin }) {
   const { logOut } = useAuth();
   const install = useInstall();
+  const leave = () => {
+    stopAlerts().catch(() => {}); // a device where nobody is logged in should stay quiet
+    logOut();
+  };
   const navRef = useRef(null);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    // An alert was tapped while the dashboard was open
+    const follow = ({ data }) => data?.open?.startsWith('/admin/') && navigate(data.open);
+    navigator.serviceWorker?.addEventListener('message', follow);
+    return () => navigator.serviceWorker?.removeEventListener('message', follow);
+  }, [navigate]);
   useEffect(() => {
     // The links do not all fit on a phone, so bring the current one into view
     const nav = navRef.current;
@@ -111,7 +123,7 @@ function Frame({ isAdmin }) {
                 </ul>
               </nav>
               {install && <button type="button" onClick={install} className="ml-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-current px-4 font-display font-semibold hover:bg-black/10"><Download aria-hidden="true" className="size-5" /> <span className="lg:max-2xl:sr-only">Install app</span></button>}
-              <button type="button" onClick={logOut} className={`${install ? '' : 'ml-auto'} cursor-pointer rounded-full px-2 py-2 whitespace-nowrap sm:px-4 font-display font-semibold hover:bg-black/10`}>
+              <button type="button" onClick={leave} className={`${install ? '' : 'ml-auto'} cursor-pointer rounded-full px-2 py-2 whitespace-nowrap sm:px-4 font-display font-semibold hover:bg-black/10`}>
                 Log out
               </button>
             </>

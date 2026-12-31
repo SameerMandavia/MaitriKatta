@@ -69,6 +69,7 @@ With no profile the app uses the secure settings, so browser logins over plain H
 | `PUT /api/admin/orders/{orderNumber}/cash` | Admin. Marks the cash as collected or not |
 | `POST /api/admin/orders/{orderNumber}/cancel` | Admin. Needs a `reason`, which the customer sees. Before delivery only |
 | `PUT`, `DELETE` on `/api/admin/ordering-pause` | Admin. `{"length":"HALF_HOUR"}` or `"TODAY"` stops new orders, `DELETE` accepts them again |
+| `GET`, `POST /api/admin/push`, `GET /api/admin/push/news` | Admin. Alerts on this device, and what the last one is about |
 | `GET`, `POST`, `PUT` on `/api/admin/promo-codes`, and `PATCH .../{id}/active` | Admin |
 | `GET`, `POST`, `PUT`, `DELETE` on `/api/admin/offers`, and `POST`, `DELETE .../{id}/image` | Admin |
 | `GET /api/admin/reviews`, `/api/admin/reviews/summary` | Admin. Filter: `status` |

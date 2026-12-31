@@ -17,7 +17,7 @@ import { loadMenu, photoOf } from '../lib/menu.js';
 function EmptyCart() {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-4 py-14 text-center text-maroon-deep">
-      <div aria-hidden="true" className="plate mb-8 grid w-56 place-items-center bg-turmeric-soft">
+      <div aria-hidden="true" className="plate mb-8 grid w-56 max-w-full place-items-center bg-turmeric-soft">
         <div className="size-32 rounded-full border-4 border-white" />
       </div>
       <h2 className="text-4xl leading-none font-extrabold">Nothing on your plate yet</h2>
@@ -62,6 +62,7 @@ function CartContents({ dishes }) {
   const subtotal = lines.reduce((sum, dish) => sum + dish.pricePaise * quantities[dish.id], 0);
   const minimum = settings?.minOrderValuePaise ?? 0;
   const missing = Math.max(0, minimum - subtotal);
+  const later = status?.scheduledOrdersEnabled;
   const soldOut = lines.some((dish) => !dish.inStock);
 
   return (
@@ -106,10 +107,12 @@ function CartContents({ dishes }) {
           </div>
         )}
         {status && !status.open && (
-          <p className="mt-4"><OpenStatus detailed />{status.scheduledOrdersEnabled && '. You can choose a later delivery time at checkout.'}</p>
+          <p className="mt-4 rounded-3xl bg-white p-4 leading-snug">
+            <OpenStatus detailed />. {later ? 'You can choose a later delivery time at checkout.' : 'Your cart is kept until then.'}
+          </p>
         )}
         <div className="mt-6 grid gap-3">
-          {missing === 0 && !soldOut && goneIds.length === 0 && <ButtonLink to="/checkout">Go to checkout</ButtonLink>}
+          {missing === 0 && !soldOut && (!status || status.open || later) && goneIds.length === 0 && <ButtonLink to="/checkout">Go to checkout</ButtonLink>}
           <ButtonLink to="/menu" variant="outline">Add more dishes</ButtonLink>
         </div>
       </section>

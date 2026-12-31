@@ -53,7 +53,7 @@ export default function AnnouncementBar() {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss announcement"
-          className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-white/10"
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-white/10"
         >
           <X aria-hidden="true" className="size-5" />
         </button>

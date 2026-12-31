@@ -19,6 +19,7 @@ public record AppProperties(
         @Valid @NotNull Cors cors,
         @Valid @NotNull Uploads uploads,
         @Valid @NotNull Geocoding geocoding,
+        @Valid @NotNull Push push,
         @NotBlank String contentSecurityPolicy,
         @NotNull AdminSeed adminSeed) {
 
@@ -37,6 +38,14 @@ public record AppProperties(
     }
 
     public record Geocoding(@NotBlank String provider, @NotBlank String nominatimUrl, @NotBlank String userAgent) {
+    }
+
+    /** VAPID keys. Alerts are off while they are empty. */
+    public record Push(@NotNull String publicKey, @NotNull String privateKey, @NotNull String contact) {
+
+        public boolean isOn() {
+            return !publicKey.isBlank() || !privateKey.isBlank();
+        }
     }
 
     public record AdminSeed(String name, String email, String password) {

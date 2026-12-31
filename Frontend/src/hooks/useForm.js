@@ -1,8 +1,12 @@
 import { useRef, useState } from 'react';
 
-/** Values and errors of a form whose field names match `initial`. Attach `formRef` to the <form>. */
+/**
+ * Values and errors of a form whose field names match `initial`. Attach `formRef` to the <form>. `dirty` tells whether
+ * something differs from the last time `markSaved` was called, or else from the start.
+ */
 export function useForm(initial) {
   const [values, setValues] = useState(initial);
+  const [saved, setSaved] = useState(initial);
   const [errors, setErrors] = useState({});
   const formRef = useRef(null);
 
@@ -35,8 +39,10 @@ export function useForm(initial) {
 
   const reset = () => {
     setValues(initial);
+    setSaved(initial);
     setErrors({});
   };
 
-  return { values, formRef, showErrors, field, checkbox, reset };
+  const dirty = Object.keys(saved).some((name) => values[name] !== saved[name]);
+  return { values, formRef, showErrors, field, checkbox, reset, dirty, markSaved: () => setSaved(values) };
 }

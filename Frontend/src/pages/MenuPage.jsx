@@ -27,7 +27,7 @@ function DishCard({ dish, colour }) {
   return (
     // On phones the plate is on the right, with the button on its rim
     <li
-      className="group grid grid-cols-[1fr_auto] grid-rows-[1fr_auto] gap-x-3 rounded-[2rem] p-4 sm:grid-cols-[7.5rem_1fr] sm:gap-x-4"
+      className="group grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[1fr_auto] gap-x-3 rounded-[2rem] p-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-x-4"
       style={{ backgroundColor: `color-mix(in srgb, ${colour} 16%, white)` }}
     >
       <Photo
@@ -38,7 +38,7 @@ function DishCard({ dish, colour }) {
         className={`plate size-24 justify-self-center bg-white transition-transform duration-700 ease-bounce group-hover:scale-110 group-hover:rotate-45 max-sm:col-start-2 max-sm:row-start-1 sm:row-span-2 sm:size-30 ${dish.inStock ? '' : 'grayscale'}`}
       />
       <div className="min-w-0 max-sm:col-start-1 max-sm:row-start-1">
-        <h3 className="flex items-start justify-between gap-2 text-xl leading-tight font-bold">
+        <h3 className="flex items-start justify-between gap-2 text-xl leading-tight font-bold wrap-anywhere">
           {dish.name}
           <VegMark veg={dish.veg} />
         </h3>

@@ -1,4 +1,4 @@
-import { Bell, BellOff, Pause, StickyNote, X } from 'lucide-react';
+import { Bell, BellOff, BellRing, Pause, Smartphone, StickyNote, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ErrorNotice from '../components/ErrorNotice.jsx';
@@ -13,6 +13,7 @@ import { OPEN_STATUSES as COLUMNS, useOpenOrders } from './OpenOrders.jsx';
 import PausePanel, { usePause } from './PauseOrders.jsx';
 import { STATUS_LABELS, STATUS_THEMES, statusStyle } from '../components/orderStatus.jsx';
 import { useOrderActions } from './useOrderActions.js';
+import { usePushAlerts } from './usePushAlerts.js';
 
 const EMPTY = {
   PLACED: 'New orders land here.',
@@ -100,7 +101,7 @@ function OrderCard({ order, isNew, refresh }) {
       </div>
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3">
         <h3 className="text-xl font-bold">
-          <Link to={`/admin/orders/${order.orderNumber}`} className="underline underline-offset-4">{order.orderNumber}</Link>
+          <Link to={`/admin/orders/${order.orderNumber}`} className="-my-1.5 inline-flex min-h-11 items-center underline underline-offset-4">{order.orderNumber}</Link>
         </h3>
         <p className="min-w-0 break-words">{order.customerName}</p>
       </div>
@@ -142,12 +143,13 @@ function useCancelledByCustomer(orders) {
 }
 
 export default function LiveOrdersPage() {
-  const { data, error, loading, refresh, waiting, fresh, sound, toggleSound } = useOpenOrders();
+  const { data, error, loading, refresh, waiting, fresh, sound, toggleSound, ringing } = useOpenOrders();
   const boardRef = useRef(null);
   useGlide(boardRef);
   const orders = data?.items;
   const [cancelled, dismiss] = useCancelledByCustomer(orders);
   const control = usePause();
+  const alerts = usePushAlerts();
   const [title, mood] = headline(orders);
   const cashOut = orders?.filter((order) => order.status === 'OUT_FOR_DELIVERY' && order.codPaymentStatus === 'PENDING')
     .reduce((sum, order) => sum + order.totalPaise, 0);
@@ -171,8 +173,16 @@ export default function LiveOrdersPage() {
               {sound ? <Bell aria-hidden="true" /> : <BellOff aria-hidden="true" />}
               {sound ? 'Sound is on' : 'Turn on sound for new orders'}
             </button>
+            {alerts.available && (
+              <button type="button" aria-pressed={alerts.on} aria-disabled={alerts.busy} onClick={alerts.toggle} className={TOP_BUTTON}>
+                <Smartphone aria-hidden="true" />
+                {alerts.busy ? 'One moment…' : alerts.on ? 'Alerts are on, also when closed' : 'Alert me when this is closed'}
+              </button>
+            )}
           </div>
         </div>
+        {ringing && <p className="mt-4 flex items-center gap-2 text-xl font-semibold"><BellRing aria-hidden="true" className="shrink-0" /> Tap anywhere to stop the sound.</p>}
+        {alerts.problem && <p role="alert" className="mt-4 w-fit max-w-xl rounded-2xl bg-white px-4 py-2 font-semibold text-chilli">{alerts.problem}</p>}
         <PausePanel control={control} />
         <ToCook dishes={dishesToCook(orders)} />
       </Band>

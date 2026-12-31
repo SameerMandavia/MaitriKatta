@@ -89,7 +89,7 @@ function AddressChoice({ addresses, chosen, onChange }) {
 function CheckoutForm({ addresses, onPlaced }) {
   const { quantities } = useCart();
   const { user, sessionEnded } = useAuth();
-  const { settings } = useSite();
+  const { settings, status } = useSite();
   const { values, formRef, showErrors, field, checkbox } = useForm({
     name: user.name,
     phone: user.phone ?? '',
@@ -130,10 +130,17 @@ function CheckoutForm({ addresses, onPlaced }) {
     ? quote
     : { ...quote, distanceKm: null, deliveryFeePaise: null, totalPaise: quote.totalPaise - (quote.deliveryFeePaise ?? 0) });
   const promoProblem = quote?.problems.find(({ code }) => code === 'PROMO_INVALID');
+  // Nothing in the form can solve this one, except a later delivery time where those are offered
+  const closed = quote?.problems.find(({ code }) => ['CLOSED', 'PAUSED'].includes(code));
   const problems = (quote?.problems ?? []).filter(
-    ({ code }) => code !== 'PROMO_INVALID' && (addressChecked || !['ADDRESS_NOT_FOUND', 'OUT_OF_RANGE'].includes(code)),
+    ({ code }) => !['PROMO_INVALID', closed?.code].includes(code) && (addressChecked || !['ADDRESS_NOT_FOUND', 'OUT_OF_RANGE'].includes(code)),
   );
   const ready = deliveryKnown && quote.problems.length === 0 && !quoteError;
+
+  const isClosed = Boolean(closed);
+  useEffect(() => {
+    if (isClosed && status?.open) refresh(); // it opened while this page was open
+  }, [isClosed, status?.open, refresh]);
 
   const choose = (id) => {
     setChosen(id);
@@ -150,6 +157,11 @@ function CheckoutForm({ addresses, onPlaced }) {
     event.preventDefault();
     if (placing || loading) return;
     setFailure(null);
+    if (closed) {
+      if (slots?.length > 0) showErrors({ scheduledFor: 'Choose a delivery time.' });
+      else refresh(); // it may have opened a moment ago
+      return;
+    }
     if (!ready) {
       checkAddress();
       return;
@@ -194,6 +206,7 @@ function CheckoutForm({ addresses, onPlaced }) {
   const buttonText = () => {
     if (placing) return 'Placing your order…';
     if (loading) return 'Checking…';
+    if (closed) return slots?.length > 0 ? 'Choose a delivery time' : quote.nextOpening ? `Opens ${formatDateTime(quote.nextOpening)}` : 'Closed for now';
     return ready ? `Place order, ${formatPaise(quote.totalPaise)} in cash` : 'Check delivery fee';
   };
 
@@ -202,9 +215,16 @@ function CheckoutForm({ addresses, onPlaced }) {
       ref={formRef}
       noValidate
       onSubmit={submit}
-      className="mx-auto grid max-w-7xl gap-10 px-4 py-10 text-maroon-deep sm:px-6 lg:grid-cols-[1fr_26rem] lg:gap-14"
+      className="mx-auto grid max-w-7xl gap-10 px-4 py-10 text-maroon-deep sm:px-6 lg:grid-cols-[1fr_26rem] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-5"
     >
-      <div>
+      <div className="lg:row-span-2">
+        <div role="status">
+          {closed && (
+            <p className="mb-8 rounded-3xl bg-turmeric-soft p-5 text-xl leading-snug font-semibold">
+              {closed.message} {slots?.length > 0 ? 'You can choose a later delivery time below.' : 'Your cart is kept until then.'}
+            </p>
+          )}
+        </div>
         <Group title="Where should we bring it?">
           {addresses.length > 0 && <AddressChoice addresses={addresses} chosen={chosen} onChange={choose} />}
           {chosen === null && (
@@ -268,17 +288,24 @@ function CheckoutForm({ addresses, onPlaced }) {
           {quote && !values.scheduledFor && `, usually in about ${quote.estimatedDeliveryMinutes} minutes`}.
           {' '}You can cancel for free until we start preparing your order.
         </p>
-        <div className="my-5">
+        <div className="mt-5">
           <ConsentBox {...checkbox('consent')}>
             I accept the <Link to="/policies/terms" target="_blank">Terms & Conditions</Link>, the{' '}
             <Link to="/policies/privacy" target="_blank">Privacy Policy</Link> and the{' '}
             <Link to="/policies/cancellation-refund" target="_blank">Cancellation & Refund Policy</Link>.
           </ConsentBox>
         </div>
-        <button type="submit" aria-disabled={placing || loading} className={`${buttonClass()} w-full cursor-pointer aria-disabled:cursor-wait aria-disabled:opacity-70`}>
+      </section>
+
+      {/* On phones and tablets the next step stays in reach at the bottom */}
+      <div data-next-step className="sticky bottom-0 z-30 -mx-4 -mt-5 flex items-center gap-4 border-t-2 border-maroon-deep/15 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:m-0 lg:self-start lg:border-0 lg:p-0">
+        {prices && !ready && !closed && (
+          <p className="shrink-0 leading-tight lg:hidden"><strong className="block font-display text-2xl leading-none font-extrabold">{formatPaise(prices.totalPaise)}</strong> before delivery</p>
+        )}
+        <button type="submit" aria-disabled={placing || loading} className={`${buttonClass()} min-w-0 flex-1 cursor-pointer leading-tight aria-disabled:cursor-default aria-disabled:opacity-70`}>
           {buttonText()}
         </button>
-      </section>
+      </div>
     </form>
   );
 }

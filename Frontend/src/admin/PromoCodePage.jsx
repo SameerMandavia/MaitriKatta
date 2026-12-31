@@ -6,6 +6,7 @@ import Field from '../components/Field.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { useForm } from '../hooks/useForm.js';
 import { useRequest } from '../hooks/useRequest.js';
+import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
 import { endOfDay, isDay } from '../lib/indiaDays.js';
 import { paise, rupees } from '../lib/money.js';
@@ -41,7 +42,7 @@ function PromoEditor({ promo: loaded }) {
   const navigate = useNavigate();
   const [promo, setPromo] = useState(loaded);
   const [saved, setSaved] = useState(false);
-  const { values, formRef, showErrors, field, checkbox } = useForm({
+  const { values, formRef, showErrors, field, checkbox, dirty, markSaved } = useForm({
     code: promo?.code ?? '',
     discountType: promo?.discountType ?? 'PERCENT',
     amount: !promo ? '' : promo.discountType === 'PERCENT' ? String(Number(promo.percentOff)) : rupees(promo.flatOffPaise),
@@ -51,6 +52,7 @@ function PromoEditor({ promo: loaded }) {
     active: promo?.active ?? true,
   });
   const { busy, failure, run } = useRequest((errors) => showErrors(toFormErrors(errors)));
+  const leave = useUnsaved(dirty);
 
   const isPercent = values.discountType === 'PERCENT';
   const body = {
@@ -71,9 +73,11 @@ function PromoEditor({ promo: loaded }) {
     await run(async () => {
       if (promo) {
         setPromo(await api.put(`${URL}/${promo.id}`, body));
+        markSaved();
         setSaved(true);
       } else {
         const { code } = await api.post(URL, body);
+        leave();
         navigate('/admin/offers', { state: { message: `The promo code ${code} was added.` } });
       }
     });

@@ -8,7 +8,7 @@ import { OUTLINE, SAVE } from './buttons.js';
 export const Title = ({ children }) => <h1 className="text-5xl leading-none font-extrabold tracking-tight break-words sm:text-7xl">{children}</h1>;
 
 export const BackLink = ({ to, children }) => (
-  <p className="mb-3"><Link to={to} className="inline-block py-1 font-bold underline underline-offset-4">{children}</Link></p>
+  <p className="mb-3"><Link to={to} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">{children}</Link></p>
 );
 
 export const Failure = ({ children }) => children && <p role="alert" className="font-semibold text-chilli">{children}</p>;

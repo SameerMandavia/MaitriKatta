@@ -1,4 +1,5 @@
 import { Phone, ReceiptText } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import ButtonLink from '../components/ButtonLink.jsx';
 import CancelOrder from '../components/CancelOrder.jsx';
@@ -54,6 +55,12 @@ export default function OrderPage() {
   const { orderNumber } = useParams();
   const justPlaced = useLocation().state?.justPlaced;
   const { data: order, error, loading, refresh } = useLive(`/api/orders/${encodeURIComponent(orderNumber)}`, isFinished);
+  const titleRef = useRef(null);
+  const cancelledHere = useRef(false);
+  useEffect(() => {
+    // The button that was pressed is gone, so go on from what replaced it
+    if (order?.status === 'CANCELLED' && cancelledHere.current) titleRef.current?.focus();
+  }, [order?.status]);
   useDishColours(TRACKING[order?.status ?? 'PLACED'].theme);
   if (error?.status === 404) return <NotFoundPage />;
 
@@ -64,11 +71,11 @@ export default function OrderPage() {
     <>
       <PageMeta title={order ? `${headline}, ${orderNumber}` : `Order ${orderNumber}`} description="Your order." hidden />
       <div className="overflow-hidden">
-        <PageHeader title={headline}>
+        <PageHeader title={headline} titleRef={titleRef}>
           <p role="status" className="sr-only">{order && headline}</p>
           {order && <Status order={order} />}
           {order && order.status !== 'CANCELLED' && <OrderTrack order={order} />}
-          {order && !finished && <CancelOrder order={order} refresh={refresh} />}
+          {order && !finished && <CancelOrder order={order} refresh={refresh} onCancelled={() => { cancelledHere.current = true; }} />}
           {loading && <div aria-busy="true" aria-label="Loading" className="h-64" />}
         </PageHeader>
       </div>
@@ -103,7 +110,7 @@ export default function OrderPage() {
               <div className="px-6">
                 <p>Order <strong className="whitespace-nowrap">{orderNumber}</strong>, placed {formatStamp(order.placedAt)}.</p>
                 {!finished && <CallUs>Need to change something? Call</CallUs>}
-                <Link to="/policies/cancellation-refund" className="inline-block py-1 font-bold underline underline-offset-4">Cancellation policy</Link>
+                <Link to="/policies/cancellation-refund" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Cancellation policy</Link>
               </div>
             </div>
           </div>

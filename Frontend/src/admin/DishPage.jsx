@@ -12,6 +12,7 @@ import { useApi } from '../hooks/useApi.js';
 import { useForm } from '../hooks/useForm.js';
 import { usePhoto } from '../hooks/usePhoto.js';
 import { useRequest } from '../hooks/useRequest.js';
+import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
 import { formatPaise } from '../lib/format.js';
 import { photoOf } from '../lib/menu.js';
@@ -91,7 +92,7 @@ function DishEditor({ dish, categories, onChanged }) {
   const [params] = useSearchParams();
   const photoProblem = useLocation().state?.photoProblem;
   const isNew = !dish;
-  const { values, formRef, showErrors, field, checkbox } = useForm({
+  const { values, formRef, showErrors, field, checkbox, dirty, markSaved } = useForm({
     name: dish?.name ?? '',
     categoryId: String(dish?.category.id ?? params.get('category') ?? ''),
     price: dish ? rupees(dish.pricePaise) : '',
@@ -104,6 +105,7 @@ function DishEditor({ dish, categories, onChanged }) {
   });
   const { busy, failure, run } = useRequest((errors) => showErrors(toFormErrors(errors)));
   const photo = usePhoto(photoProblem);
+  const leave = useUnsaved(dirty || Boolean(photo.url));
   const [saved, setSaved] = useState(false);
   const [stockChanges, setStockChanges] = useState(0);
 
@@ -127,11 +129,13 @@ function DishEditor({ dish, categories, onChanged }) {
         const created = await api.post('/api/admin/dishes', body);
         const problem = await photo.upload(`/api/admin/dishes/${created.id}/image`);
         // The dish exists now. Staying here would create it a second time
+        leave();
         if (problem) navigate(`/admin/menu/${created.id}`, { replace: true, state: { photoProblem: problem } });
         else navigate('/admin/menu', { state: { message: `${created.name} was added.` } });
         return;
       }
       onChanged(await api.put(`/api/admin/dishes/${dish.id}`, body));
+      markSaved();
       setSaved(!(await photo.upload(`/api/admin/dishes/${dish.id}/image`, onChanged)));
     });
   };
@@ -187,6 +191,7 @@ function DishEditor({ dish, categories, onChanged }) {
                 name={dish.name}
                 onDelete={async () => {
                   await api.delete(`/api/admin/dishes/${dish.id}`);
+                  leave();
                   navigate('/admin/menu', { state: { message: `${dish.name} was deleted.` } });
                 }}
               />

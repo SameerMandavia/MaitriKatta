@@ -18,7 +18,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** The menu dish costs ₹150. Settings are the defaults: ₹199 minimum, 1 km free, then ₹10 per km up to 5 km. */
-abstract class OrderingTest extends IntegrationTest {
+public abstract class OrderingTest extends IntegrationTest {
 
     protected static final Instant MONDAY_NOON = Instant.parse("2027-01-04T06:30:00Z");
 

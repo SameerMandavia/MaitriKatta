@@ -3,7 +3,7 @@ import { useSite } from '../context/SiteContext.jsx';
 import { formatPhone } from '../lib/format.js';
 import Logo from './Logo.jsx';
 
-const LINK = 'inline-block py-1 underline-offset-4 hover:underline';
+const LINK = 'inline-flex min-h-11 items-center underline-offset-4 hover:underline';
 
 export default function Footer() {
   const { settings } = useSite();

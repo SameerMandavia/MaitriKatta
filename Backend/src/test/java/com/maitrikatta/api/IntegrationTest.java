@@ -40,6 +40,8 @@ import org.testcontainers.mysql.MySQLContainer;
         "app.uploads.dir=target/test-uploads",
         "app.uploads.public-url=http://api.test/uploads",
         "app.geocoding.provider=fake",
+        "app.push.public-key=",
+        "app.push.private-key=",
         "app.admin-seed.name=Test Admin",
         "app.admin-seed.email=" + IntegrationTest.ADMIN_EMAIL,
         "app.admin-seed.password=" + IntegrationTest.ADMIN_PASSWORD})

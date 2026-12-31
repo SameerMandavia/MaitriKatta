@@ -49,7 +49,7 @@ function CancelForm({ order, actions, onClose }) {
   );
 }
 
-const BACK = <p className="mb-3"><Link to="/admin/orders" className="inline-block py-1 font-bold underline underline-offset-4">Back to live orders</Link></p>;
+const BACK = <p className="mb-3"><Link to="/admin/orders" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Back to live orders</Link></p>;
 
 /** The way of an order from placed to delivered. A plate stands at the step it has reached. */
 function Journey({ order, history }) {

@@ -50,9 +50,13 @@ Checklist, on each phone:
 2. Open it from the home screen. It opens on Live orders without an address bar.
 3. Turn on the sound and place an order from another device. Within 15 seconds there is a sound, and on every page but
    Live orders a message with an **Open** button.
+   The sound repeats until somebody touches the screen.
 4. Close the app, open it again and tap anywhere. The next order rings without turning the sound on again.
-5. Switch on flight mode and open the app. It says that it is offline.
+5. Tap **Alert me when this is closed** and allow notifications. Close the app, lock the phone and place an order. A
+   notification appears, and tapping it opens the order. On an iPhone this needs iOS 16.4 and the installed app.
+6. Switch on flight mode and open the app. It says that it is offline.
 
-New orders only ring while the dashboard is open. Alerts to a closed app need push notifications, which are not built yet.
+The button for alerts appears once the server has its `PUSH_` settings (see `../Backend/.env.example`). Logging out ends
+the alerts on that device.
 
 The offers and testimonials sections stay hidden until there is something to show.

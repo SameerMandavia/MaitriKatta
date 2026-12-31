@@ -122,7 +122,7 @@ export default function CategoriesPage() {
     <>
       <PageMeta title="Categories" description="The parts of the menu." />
       <Band theme={STOCK_STATES.LOW.theme}>
-        <p className="mb-3"><Link to="/admin/menu" className="inline-block py-1 font-bold underline underline-offset-4">Back to the menu</Link></p>
+        <p className="mb-3"><Link to="/admin/menu" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Back to the menu</Link></p>
         <h1 className="text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">Categories</h1>
         <p className="mt-3 text-xl">Customers see them in this order.</p>
       </Band>

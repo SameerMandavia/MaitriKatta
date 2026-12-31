@@ -8,6 +8,7 @@ import { allowSound, playNewOrderSound } from './newOrderSound.js';
 export const OPEN_STATUSES = ['PLACED', 'PREPARING', 'OUT_FOR_DELIVERY'];
 const PATH = `/api/admin/orders?${OPEN_STATUSES.map((status) => `status=${status}`).join('&')}&sort=id,asc&size=100`;
 const SOUND_KEY = 'mk_order_sound';
+const RING_AGAIN_MS = 8_000;
 
 const OpenOrders = createContext(null);
 
@@ -48,11 +49,31 @@ function useSound() {
   return [on, toggle];
 }
 
+/** Rings for a new order until somebody touches the dashboard. Returns whether it is ringing, and how to start it. */
+function useRinging() {
+  const [ringing, setRinging] = useState(false);
+  useEffect(() => {
+    if (!ringing) return undefined;
+    playNewOrderSound();
+    const timer = setInterval(playNewOrderSound, RING_AGAIN_MS);
+    const stop = () => setRinging(false);
+    document.addEventListener('pointerdown', stop, true);
+    document.addEventListener('keydown', stop, true);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('pointerdown', stop, true);
+      document.removeEventListener('keydown', stop, true);
+    };
+  }, [ringing]);
+  return [ringing, setRinging];
+}
+
 /** Follows the orders in progress on every page of the dashboard, and tells about new ones by sound and message. */
 export function OpenOrdersProvider({ children }) {
   const live = useLive(PATH);
   const orders = live.data?.items;
   const [sound, toggleSound] = useSound();
+  const [ringing, setRinging] = useRinging();
   const { pathname } = useLocation();
   const seen = useRef(null);
   const [fresh, setFresh] = useState([]);
@@ -71,7 +92,7 @@ export function OpenOrdersProvider({ children }) {
     seen.current = new Set([...(seen.current ?? []), ...placed.map((order) => order.orderNumber)]);
     if (arrived.length === 0) return;
     setFresh((old) => [...old, ...arrived.map((order) => order.orderNumber)]);
-    if (soundRef.current) playNewOrderSound();
+    if (soundRef.current) setRinging(true);
     if (quiet.current) return;
     const [{ orderNumber, totalPaise, items }] = arrived;
     const dishes = items.reduce((sum, { quantity }) => sum + quantity, 0);
@@ -80,10 +101,13 @@ export function OpenOrdersProvider({ children }) {
         ? { about: 'new-order', stay: true, text: `New order: ${dishes} ${dishes === 1 ? 'dish' : 'dishes'}, ${formatPaise(totalPaise)}`, link: { to: `/admin/orders/${orderNumber}`, label: 'Open' } }
         : { about: 'new-order', stay: true, text: `${arrived.length} new orders`, link: { to: '/admin/orders', label: 'Open' } },
     );
-  }, [orders]);
+  }, [orders, setRinging]);
 
   const waiting = orders?.filter((order) => order.status === 'PLACED').length ?? 0;
-  return <OpenOrders value={{ ...live, waiting, fresh: waiting ? fresh : [], sound, toggleSound }}>{children}</OpenOrders>;
+  useEffect(() => {
+    if (waiting === 0) setRinging(false); // taken care of on another device
+  }, [waiting, setRinging]);
+  return <OpenOrders value={{ ...live, waiting, fresh: waiting ? fresh : [], sound, toggleSound, ringing }}>{children}</OpenOrders>;
 }
 
 export const useOpenOrders = () => useContext(OpenOrders);

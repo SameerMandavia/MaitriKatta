@@ -8,6 +8,7 @@ import PageMeta from '../components/PageMeta.jsx';
 import { useForm } from '../hooks/useForm.js';
 import { usePhoto } from '../hooks/usePhoto.js';
 import { useRequest } from '../hooks/useRequest.js';
+import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
 import { endOfDay, indiaDay, isDay, startOfDay } from '../lib/indiaDays.js';
 import { paise, rupees } from '../lib/money.js';
@@ -39,7 +40,7 @@ function OfferEditor({ offer: loaded }) {
   const photo = usePhoto(useLocation().state?.photoProblem);
   const [offer, setOffer] = useState(loaded);
   const [saved, setSaved] = useState(false);
-  const { values, formRef, showErrors, field, checkbox } = useForm({
+  const { values, formRef, showErrors, field, checkbox, dirty, markSaved } = useForm({
     title: offer?.title ?? '',
     description: offer?.description ?? '',
     big: offer?.pricePaise ? 'price' : !offer || offer.discountText ? 'text' : 'none',
@@ -51,6 +52,7 @@ function OfferEditor({ offer: loaded }) {
   });
   const { busy, failure, run } = useRequest((errors) => showErrors(toFormErrors(errors)));
   const removing = useRequest();
+  const leave = useUnsaved(dirty || Boolean(photo.url));
 
   const body = {
     title: values.title,
@@ -69,12 +71,14 @@ function OfferEditor({ offer: loaded }) {
     await run(async () => {
       if (offer) {
         setOffer(await api.put(`${URL}/${offer.id}`, body));
+        markSaved();
         setSaved(!(await photo.upload(`${URL}/${offer.id}/image`, setOffer)));
         return;
       }
       const created = await api.post(URL, body);
       const problem = await photo.upload(`${URL}/${created.id}/image`);
       // The offer exists now. Staying here would create it a second time
+      leave();
       if (problem) navigate(`/admin/offers/${created.id}`, { replace: true, state: { photoProblem: problem } });
       else navigate('/admin/offers', { state: { message: `“${created.title}” was added.` } });
     });
@@ -116,6 +120,7 @@ function OfferEditor({ offer: loaded }) {
                 name={offer.title}
                 onDelete={async () => {
                   await api.delete(`${URL}/${offer.id}`);
+                  leave();
                   navigate('/admin/offers', { state: { message: `“${offer.title}” was deleted.` } });
                 }}
               />

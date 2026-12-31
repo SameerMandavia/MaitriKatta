@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import Dropdown from '../components/Dropdown.jsx';
 import Field from '../components/Field.jsx';
@@ -9,6 +9,7 @@ import { useForm } from '../hooks/useForm.js';
 import { useGlide } from '../hooks/useGlide.js';
 import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
+import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
 import { dishTheme } from '../lib/dishThemes.js';
 import { Band, Body } from './Band.jsx';
@@ -19,11 +20,17 @@ import { BackLink, Failure, Loading, Title } from './parts.jsx';
 const URL = '/api/admin/testimonials';
 const ON_HOMEPAGE = 6; // as many as the homepage asks for
 
-function QuoteForm({ quote, button, onSave, onClose }) {
-  const { values, formRef, showErrors, field, reset } = useForm({
+/** `countUnsaved` gets 1 when something was typed, and -1 when that is saved or thrown away. */
+function QuoteForm({ quote, button, onSave, onClose, countUnsaved }) {
+  const { values, formRef, showErrors, field, reset, dirty } = useForm({
     content: quote?.content ?? '', authorName: quote?.authorName ?? '', rating: String(quote?.rating ?? ''),
   });
   const { busy, failure, run } = useRequest(showErrors);
+  useEffect(() => {
+    if (!dirty) return undefined;
+    countUnsaved(1);
+    return () => countUnsaved(-1);
+  }, [dirty, countUnsaved]);
   const submit = async (event) => {
     event.preventDefault();
     const ok = showErrors({
@@ -49,7 +56,7 @@ function QuoteForm({ quote, button, onSave, onClose }) {
 }
 
 /** `place` counts the visible quotes, from 0. */
-function QuoteRow({ quote, index, place, last, move, refresh }) {
+function QuoteRow({ quote, index, place, last, move, refresh, countUnsaved }) {
   const [mode, setMode] = useState(null); // "edit" or "delete"
   const { busy, failure, run } = useRequest();
   const { id, reviewId, authorName, content, rating, visible } = quote;
@@ -63,7 +70,7 @@ function QuoteRow({ quote, index, place, last, move, refresh }) {
   return (
     <li data-glide={id} style={{ backgroundColor: bg, color: ink }} className="relative rounded-[2rem] p-5">
       {mode === 'edit' ? (
-        <div className="rounded-3xl bg-white p-4 text-maroon-deep"><QuoteForm quote={quote} button="Save quote" onSave={save} onClose={() => setMode(null)} /></div>
+        <div className="rounded-3xl bg-white p-4 text-maroon-deep"><QuoteForm quote={quote} button="Save quote" onSave={save} onClose={() => setMode(null)} countUnsaved={countUnsaved} /></div>
       ) : (
         <>
           <div className="flex items-start gap-3">
@@ -103,6 +110,8 @@ export default function QuotesPage() {
   const { data, error, loading, refresh } = useLive(URL);
   const [moved, setMoved] = useState(null); // the new order, shown while it is being saved
   const { busy, failure, run } = useRequest();
+  const [unsavedForms, countUnsaved] = useReducer((forms, step) => forms + step, 0);
+  useUnsaved(unsavedForms > 0);
   const listRef = useRef(null);
   useGlide(listRef);
   useEffect(() => setMoved(null), [data]);
@@ -142,6 +151,7 @@ export default function QuotesPage() {
                   last={index === quotes.length - 1}
                   move={move}
                   refresh={refresh}
+                  countUnsaved={countUnsaved}
                 />
               ))}
             </ol>
@@ -150,7 +160,7 @@ export default function QuotesPage() {
             <section aria-labelledby="add" className="rounded-[2rem] bg-turmeric-soft p-6">
               <h2 id="add" className="text-3xl leading-none font-extrabold">Add a quote</h2>
               <p className="mt-2 mb-4">Only real words, from someone who said you may use them.</p>
-              <QuoteForm button="Add quote" onSave={async (body) => { await api.post(URL, body); await refresh(); }} />
+              <QuoteForm button="Add quote" countUnsaved={countUnsaved} onSave={async (body) => { await api.post(URL, body); await refresh(); }} />
             </section>
           )}
         </div>

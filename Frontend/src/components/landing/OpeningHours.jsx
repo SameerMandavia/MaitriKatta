@@ -36,7 +36,7 @@ export default function OpeningHours() {
           <tbody>
             {DAYS.map((day) => (
               <tr key={day} aria-current={day === today ? 'date' : undefined} className={day === today ? 'bg-white font-bold' : 'border-b border-maroon-deep/20'}>
-                <th scope="row" className="rounded-l-2xl py-2.5 pr-4 pl-4 align-top font-[inherit]">
+                <th scope="row" className="rounded-l-2xl py-2.5 pr-4 pl-4 align-top font-[inherit] wrap-anywhere">
                   {dayName(day)}
                   {day === today && <span className="font-normal"> (today)</span>}
                 </th>

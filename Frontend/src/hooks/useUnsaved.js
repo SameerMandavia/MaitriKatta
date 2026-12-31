@@ -1,10 +1,14 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useBlocker } from 'react-router-dom';
 import { ask } from '../lib/ask.js';
 
-/** Asks before leaving the page while `unsaved` is true. */
+/**
+ * Asks before leaving the page while `unsaved` is true. Use it once per page. Returns a function to call before the page
+ * itself moves on, such as after saving.
+ */
 export function useUnsaved(unsaved) {
-  const blocker = useBlocker(unsaved);
+  const finished = useRef(false);
+  const blocker = useBlocker(useCallback(() => unsaved && !finished.current, [unsaved]));
   useEffect(() => {
     if (blocker.state !== 'blocked') return undefined;
     let current = true;
@@ -22,4 +26,5 @@ export function useUnsaved(unsaved) {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [unsaved]);
+  return () => { finished.current = true; };
 }

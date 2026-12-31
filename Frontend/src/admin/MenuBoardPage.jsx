@@ -18,7 +18,7 @@ import Pills from './Pills.jsx';
 import { portions, STOCK_STATES, stockState } from './stock.js';
 
 const never = () => false;
-const LINK = 'inline-flex cursor-pointer items-center gap-1.5 py-1 font-display font-bold underline underline-offset-4';
+const LINK = 'inline-flex min-h-11 cursor-pointer items-center gap-1.5 py-1 font-display font-bold underline underline-offset-4';
 const QUICK = [10, 20, 50];
 
 /** The most urgent thing about the stock. Hidden dishes do not count. */
@@ -76,7 +76,7 @@ function DishTile({ dish, refresh }) {
         </p>
       </div>
       <h3 className="mt-3 text-2xl leading-tight font-bold">
-        <Link to={`/admin/menu/${dish.id}`} className="underline underline-offset-4">{dish.name}</Link>
+        <Link to={`/admin/menu/${dish.id}`} className="-my-1 inline-block py-2 underline underline-offset-4">{dish.name}</Link>
       </h3>
       <p className="mt-1 flex items-center gap-2 text-xl font-semibold"><VegMark veg={dish.veg} /> {formatPaise(dish.pricePaise)}{dish.popular && ', popular'}</p>
       {failure && <p role="alert" className="mt-3 rounded-2xl bg-white px-3 py-2 font-semibold text-chilli">{failure}</p>}
