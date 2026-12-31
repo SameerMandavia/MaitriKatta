@@ -48,9 +48,9 @@ describe('menu board', () => {
     expect(sent(fetchMock, 'POST', '/api/admin/dishes/2/stock')).toEqual([{ type: 'RESTOCK', change: 20 }]);
   });
 
-  it('hides a dish', async () => {
+  it('takes a dish off the menu', async () => {
     const fetchMock = renderApp('/admin/menu', { ...API, '/api/admin/dishes': page(dish(1, 'Paneer Tikka', 20)), 'PATCH /api/admin/dishes/1/active': {} });
-    await click('Hide: Paneer Tikka');
+    await click('On the menu: Paneer Tikka', 'switch');
     expect(sent(fetchMock, 'PATCH', '/api/admin/dishes/1/active')).toEqual([{ active: false }]);
   });
 });
@@ -103,6 +103,7 @@ describe('one dish', () => {
   it('turns a new count into a difference and needs a reason', async () => {
     const fetchMock = renderApp('/admin/menu/1', { ...API, '/api/admin/dishes/1': dish(1, 'Paneer Tikka', 20), 'POST /api/admin/dishes/1/stock': dish(1, 'Paneer Tikka', 3) });
     const stock = within(await screen.findByRole('region', { name: 'Stock' }));
+    await userEvent.click(screen.getByText('Wrong count? Correct it'));
     await type(/Portions you really have/, '3');
     await click('Correct the count');
     expect(screen.getByRole('textbox', { name: 'Why is it different?' })).toHaveAccessibleDescription(/Say why/);
@@ -134,7 +135,8 @@ describe('categories', () => {
     await waitFor(() => expect(sent(fetchMock, 'PUT', '/api/admin/categories/1')).toEqual([{ name: 'Starters', active: true, displayOrder: 2 }]));
     expect(sent(fetchMock, 'PUT', '/api/admin/categories/2')).toEqual([{ name: 'Breads', active: true, displayOrder: 1 }]);
     expect(within(screen.getByRole('list', { name: 'Categories' })).getAllByRole('heading').map((one) => one.textContent)).toEqual(['Breads', 'Starters']);
-    await click('Delete: Starters');
+    await click('More for Starters');
+    await click('Delete');
     await click('Yes, delete Starters');
     expect(await screen.findByRole('alert')).toHaveTextContent('Move or delete the dishes');
   });

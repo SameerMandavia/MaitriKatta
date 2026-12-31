@@ -5,17 +5,16 @@ import ConsentBox from '../components/ConsentBox.jsx';
 import Field from '../components/Field.jsx';
 import TimeField from '../components/TimeField.jsx';
 import { useUnsaved } from '../hooks/useUnsaved.js';
-import { GREEN, RED } from '../lib/colours.js';
 import { formatDate } from '../lib/format.js';
 import { indiaDay, isDay } from '../lib/indiaDays.js';
 import { dayName, DAYS, describeSlots, todayInIndia, upcomingClosedDays } from '../lib/openingHours.js';
-import { Body } from './Band.jsx';
 import { LINK } from './buttons.js';
-import { SaveBar, SettingsBand, SettingsPage } from './SettingsFrame.jsx';
+import { Panel, SaveBar, SettingsPage } from './SettingsFrame.jsx';
+import Switch from './Switch.jsx';
 import { useSaveSettings } from './useSettingsForm.js';
 
 const ALL_DAY = [{ open: '11:00', close: '23:00' }];
-const TIME = 'w-40 rounded-2xl border-2 border-ink-soft/60 bg-white px-4 py-2 text-ink aria-invalid:border-chilli';
+const TIME = 'w-36 max-sm:w-33 max-sm:px-3 rounded-2xl border-2 border-ink-soft/60 bg-white px-4 py-2 text-ink aria-invalid:border-chilli';
 
 /** What is wrong with a day's times, or null. Closing earlier than opening means after midnight. */
 function problemOf(slots) {
@@ -34,15 +33,10 @@ function DayRow({ day, slots, onChange }) {
     <TimeField aria-label={`${name}, ${label}`} aria-invalid={Boolean(problem)} aria-describedby={problem ? problemId : undefined} value={slots[index][part]} onChange={(event) => set(index, part, event.target.value)} className={TIME} />
   );
   return (
-    <li className="grid items-start gap-x-6 gap-y-2 py-4 sm:grid-cols-[11rem_1fr]">
-      <div className="sm:pt-2">
-        <label className="flex w-fit cursor-pointer items-center gap-3 font-display text-xl font-bold">
-          <input type="checkbox" checked={slots.length > 0} onChange={(event) => onChange(event.target.checked ? ALL_DAY : [])} />
-          {name}
-        </label>
-      </div>
+    <li className="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[11rem_1fr]">
+      <Switch on={slots.length > 0} onChange={(open) => onChange(open ? ALL_DAY : [])}>{name}</Switch>
       {slots.length === 0 ? (
-        <p className="sm:pt-2">Closed</p>
+        <p className="flex min-h-11 items-center text-ink-soft">Closed</p>
       ) : (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {slots.map((slot, i) => (
@@ -112,29 +106,23 @@ function HoursForm({ settings }) {
   const slots = closedToday ? [] : openingHours[today];
   const title = slots.length === 0 ? 'Closed today' : 'Open today';
   return (
-    <>
-      <SettingsBand title={title} theme={slots.length ? GREEN : RED}>
-        {slots.length > 0 && !problemOf(slots) && <p className="mt-3 text-2xl">{describeSlots(slots)}</p>}
-      </SettingsBand>
-      <Body>
         <form noValidate onSubmit={submit}>
-          <div className="grid items-start gap-12 xl:grid-cols-[1fr_30rem]">
-            <section aria-labelledby="week">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 id="week" className="text-4xl leading-none font-extrabold">Every week</h2>
+          <div className="grid items-start gap-5 min-[100rem]:grid-cols-[minmax(0,1fr)_26rem]">
+            <Panel title="Every week">
+              <div className="-mt-3 flex flex-wrap items-center justify-between gap-x-3">
+                <p>{title}{slots.length > 0 && !problemOf(slots) && `, ${describeSlots(slots)}`}</p>
                 <button type="button" onClick={() => change({ openingHours: Object.fromEntries(DAYS.map((day) => [day, openingHours.MONDAY])) })} className={LINK}>Use Monday’s hours for every day</button>
               </div>
-              <ul className="mt-3 divide-y-3 divide-dashed divide-maroon-deep/20">
+              <ul className="mt-2 divide-y divide-maroon-deep/12">
                 {DAYS.map((day) => <DayRow key={day} day={day} slots={openingHours[day]} onChange={(next) => setDay(day, next)} />)}
               </ul>
-            </section>
-            <div className="grid gap-8">
-              <section aria-labelledby="closed" className="rounded-[2rem] bg-turmeric-soft p-6">
-                <h2 id="closed" className="text-3xl leading-none font-extrabold">Days you are closed</h2>
-                <p className="mt-2">Holidays and days off. Visitors see them next to your opening hours.</p>
+            </Panel>
+            <div className="grid gap-5">
+              <Panel title="Days you are closed">
+                <p className="-mt-3">Holidays and days off. Visitors see them next to your opening hours.</p>
                 <ul className="my-4 grid gap-2">
                   {closedDays.map((one) => (
-                    <li key={one.date} className="flex items-center gap-3 rounded-2xl bg-white py-1 pr-1 pl-4">
+                    <li key={one.date} className="flex items-center gap-3 rounded-2xl bg-linen py-1 pr-1 pl-4">
                       <span className="min-w-0 flex-1 break-words"><strong>{formatDate(one.date)}</strong> {one.date.slice(0, 4)}{one.reason && `, ${one.reason}`}</span>
                       <button type="button" aria-label={`Remove ${formatDate(one.date)}`} onClick={() => change({ closedDays: closedDays.filter((other) => other !== one) })} className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-black/8"><X aria-hidden="true" className="size-5" /></button>
                     </li>
@@ -152,19 +140,16 @@ function HoursForm({ settings }) {
                   <Field label="Reason (optional)" hint="Such as Diwali." maxLength={100} value={reason} onChange={(event) => setReason(event.target.value)} />
                   <button type="button" onClick={withTypedDay} className={`${buttonClass('outline')} w-fit cursor-pointer`}><Plus aria-hidden="true" /> Add this day</button>
                 </div>
-              </section>
-              <section aria-labelledby="later">
-                <h2 id="later" className="mb-3 text-3xl leading-none font-extrabold">Orders for later</h2>
+              </Panel>
+              <Panel title="Orders for later">
                 <ConsentBox checked={values.scheduledOrdersEnabled} onChange={(event) => change({ scheduledOrdersEnabled: event.target.checked })}>
                   Let customers choose a delivery time up to 3 days ahead, also while you are closed
                 </ConsentBox>
-              </section>
+              </Panel>
             </div>
           </div>
           <SaveBar dirty={dirty} busy={busy} failure={problem ?? failure} saved={savedValues !== first} />
         </form>
-      </Body>
-    </>
   );
 }
 

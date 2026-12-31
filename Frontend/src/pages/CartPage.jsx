@@ -12,7 +12,7 @@ import { useCart } from '../context/CartContext.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { formatPaise } from '../lib/format.js';
-import { loadMenu, photoOf } from '../lib/menu.js';
+import { loadAll, photoOf } from '../lib/menu.js';
 
 function EmptyCart() {
   return (
@@ -123,7 +123,7 @@ function CartContents({ dishes }) {
 export default function CartPage() {
   const { count, maxQuantity } = useCart();
   const again = useLocation().state?.again;
-  const { data, error, loading, retry } = useApi(count > 0 ? '/api/dishes' : null, loadMenu);
+  const { data, error, loading, retry } = useApi(count > 0 ? '/api/dishes' : null, loadAll);
   return (
     <>
       <PageMeta title="Your cart" description="The dishes you have chosen." hidden />

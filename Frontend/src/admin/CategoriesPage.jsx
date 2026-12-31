@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { buttonClass } from '../components/ButtonLink.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
@@ -9,11 +9,11 @@ import { useGlide } from '../hooks/useGlide.js';
 import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
-import { dishTheme } from '../lib/dishThemes.js';
-import { Band, Body } from './Band.jsx';
-import { ARROW, LINK } from './buttons.js';
-import { BackLink } from './parts.jsx';
-import { STOCK_STATES } from './stock.js';
+import { ARROW, CARD, LINK, OUTLINE, SAVE } from './buttons.js';
+import { MenuTabs } from './Tabs.jsx';
+import { Loading } from './parts.jsx';
+import RowMenu, { ITEM } from './RowMenu.jsx';
+import Top from './Top.jsx';
 
 const URL = '/api/admin/categories';
 const nameError = (name) => (name.trim() ? {} : { name: 'Enter a name.' });
@@ -42,7 +42,6 @@ function NameForm({ label, initial = '', button, onSave, onClose }) {
 function CategoryRow({ category, index, last, move, refresh }) {
   const [mode, setMode] = useState(null); // "rename" or "delete"
   const { busy, failure, run } = useRequest();
-  const { bg, ink } = category.active ? dishTheme(index) : STOCK_STATES.HIDDEN.theme;
   const { id, name, displayOrder, active } = category;
   const save = async (changes) => {
     await api.put(`${URL}/${id}`, { name, displayOrder, active, ...changes });
@@ -50,45 +49,43 @@ function CategoryRow({ category, index, last, move, refresh }) {
   };
   const close = () => setMode(null);
   return (
-    <li data-glide={id} style={{ backgroundColor: bg, color: ink }} className="relative rounded-[2rem] p-5">
-      <div className="flex items-center gap-4">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-3xl leading-none font-extrabold break-words">{name}</h2>
-          {!active && <p className="mt-1 font-semibold">Hidden, with all of its dishes</p>}
+    <li data-glide={id} className="relative bg-white px-4 py-3 sm:px-5">
+      <div className="flex items-center gap-1">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+          <h2 className="text-xl leading-tight font-bold break-words">{name}</h2>
+          {!active && <p className="text-ink-soft">Hidden, with all of its dishes</p>}
         </div>
         <button type="button" disabled={index === 0} aria-label={`Move ${name} up`} onClick={() => move(index, -1)} className={ARROW}><ArrowUp aria-hidden="true" /></button>
         <button type="button" disabled={last} aria-label={`Move ${name} down`} onClick={() => move(index, 1)} className={ARROW}><ArrowDown aria-hidden="true" /></button>
-      </div>
-      {failure && <p role="alert" className="mt-3 rounded-2xl bg-white px-4 py-2 font-semibold text-chilli">{failure}</p>}
-      {mode === 'rename' ? (
-        <div className="mt-4 rounded-3xl bg-white p-4 text-maroon-deep">
-          <NameForm label="New name" initial={name} button="Save name" onSave={(value) => save({ name: value })} onClose={close} />
-        </div>
-      ) : (
-        <div className="mt-2 flex flex-wrap gap-x-5">
-          {mode === 'delete' ? (
+        <RowMenu name={name} id={`category-${id}`}>
+          {(choose) => (
             <>
-              <button
-                type="button"
-                autoFocus
-                aria-disabled={busy}
-                onClick={async () => {
-                  await run(async () => { await api.delete(`${URL}/${id}`); await refresh(); });
-                  close();
-                }}
-                className={LINK}
-              >
-                Yes, delete {name}
-              </button>
-              <button type="button" onClick={close} className={LINK}>Keep it</button>
-            </>
-          ) : (
-            <>
-              <button type="button" aria-label={`Rename: ${name}`} onClick={() => setMode('rename')} className={LINK}>Rename</button>
-              <button type="button" aria-label={`${active ? 'Hide' : 'Show'}: ${name}`} aria-disabled={busy} onClick={() => run(() => save({ active: !active }))} className={LINK}>{active ? 'Hide' : 'Show'}</button>
-              <button type="button" aria-label={`Delete: ${name}`} onClick={() => setMode('delete')} className={LINK}>Delete</button>
+              <button type="button" onClick={choose(() => setMode('rename'))} className={ITEM}><Pencil aria-hidden="true" className="size-5 shrink-0" /> Rename</button>
+              <button type="button" onClick={choose(() => run(() => save({ active: !active })))} className={ITEM}>{active ? <EyeOff aria-hidden="true" className="size-5 shrink-0" /> : <Eye aria-hidden="true" className="size-5 shrink-0" />} {active ? 'Hide from the menu' : 'Show on the menu'}</button>
+              <button type="button" onClick={choose(() => setMode('delete'))} className={`${ITEM} text-chilli`}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Delete</button>
             </>
           )}
+        </RowMenu>
+      </div>
+      {failure && <p role="alert" className="font-semibold text-chilli">{failure}</p>}
+      {mode === 'rename' && (
+        <div className="mt-3 max-w-xl pb-2"><NameForm label="New name" initial={name} button="Save name" onSave={(value) => save({ name: value })} onClose={close} /></div>
+      )}
+      {mode === 'delete' && (
+        <div className="mt-2 flex flex-wrap gap-3 pb-2">
+          <button
+            type="button"
+            autoFocus
+            aria-disabled={busy}
+            onClick={async () => {
+              await run(async () => { await api.delete(`${URL}/${id}`); await refresh(); });
+              close();
+            }}
+            className={`${SAVE} bg-chilli!`}
+          >
+            Yes, delete {name}
+          </button>
+          <button type="button" onClick={close} className={OUTLINE}>Keep it</button>
         </div>
       )}
     </li>
@@ -121,24 +118,20 @@ export default function CategoriesPage() {
   return (
     <>
       <PageMeta title="Categories" description="The parts of the menu." />
-      <Band theme={STOCK_STATES.LOW.theme}>
-        <BackLink to="/admin/menu">Back to the menu</BackLink>
-        <h1 className="text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">Categories</h1>
-        <p className="mt-3 text-xl">Customers see them in this order.</p>
-      </Band>
-      <Body>
+      <Top title="Categories" text="Customers see them in this order.">
+        <MenuTabs />
         {(error || failure) && <div className="mb-6"><ErrorNotice message={failure ?? error.message} onRetry={() => refresh()} /></div>}
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_24rem]">
-          {loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-[2rem] bg-turmeric-soft" />}
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          {loading && <Loading />}
           {data && (
-            <ol ref={listRef} aria-label="Categories" className="grid gap-4">
+            <ol ref={listRef} aria-label="Categories" className={`${CARD} divide-y divide-maroon-deep/12 overflow-hidden`}>
               {categories.map((category, index) => (
                 <CategoryRow key={category.id} category={category} index={index} last={index === categories.length - 1} move={move} refresh={refresh} />
               ))}
             </ol>
           )}
           {data && (
-            <section aria-label="Add a category" className="rounded-[2rem] bg-turmeric-soft p-6">
+            <section aria-label="Add a category" className={`${CARD} p-5 sm:p-6`}>
               <NameForm
                 label="New category"
                 button="Add category"
@@ -150,7 +143,7 @@ export default function CategoriesPage() {
             </section>
           )}
         </div>
-      </Body>
+      </Top>
     </>
   );
 }

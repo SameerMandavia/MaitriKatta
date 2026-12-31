@@ -103,24 +103,24 @@ describe('pausing new orders', () => {
       'PUT /api/admin/ordering-pause': { ...open, open: false, nextOpening: until, pausedUntil: until },
       'DELETE /api/admin/ordering-pause': open,
     });
-    await click('Pause new orders');
-    await click(/^30 min/);
+    await click('Taking orders');
+    await click('Pause for 30 minutes');
     const panel = within(await screen.findByRole('region', { name: 'New orders are paused' }));
     expect(panel.getByText('30')).toBeInTheDocument();
     expect(requests(fetchMock, 'PUT')).toEqual([['/api/admin/ordering-pause', { length: 'HALF_HOUR' }]]);
     await click('Take orders again now');
-    expect(await screen.findByRole('button', { name: 'Pause new orders' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Taking orders' })).toBeInTheDocument();
     expect(requests(fetchMock, 'DELETE')).toHaveLength(1);
   });
 
   it('closes for the rest of the day, or says why not', async () => {
     let answer = reply(409, { code: 'ALREADY_CLOSED', message: 'The restaurant does not open again today.' });
     renderApp('/admin/orders', { ...API, '/api/restaurant/status': open, 'PUT /api/admin/ordering-pause': () => answer });
-    await click('Pause new orders');
-    await click(/^Today/);
+    await click('Taking orders');
+    await click('Close for today');
     expect(await screen.findByRole('alert')).toHaveTextContent('does not open again today');
     answer = { ...open, open: false, nextOpening: '2027-01-05T05:30:00Z', pausedUntil: '2027-01-04T17:30:00Z' };
-    await click(/^Today/);
+    await click('Close for today');
     expect(await screen.findByText(/order again from Tuesday.* 11:00 am/)).toBeInTheDocument();
   });
 

@@ -1,6 +1,6 @@
 import { Banknote, Check, Phone, Printer, ReceiptText, X } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import ButtonLink, { buttonClass } from '../components/ButtonLink.jsx';
 import ConsentBox from '../components/ConsentBox.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
@@ -11,12 +11,13 @@ import { Stars } from '../components/Stars.jsx';
 import Totals from '../components/Totals.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { formatDateTime, formatPhone, formatStamp } from '../lib/format.js';
-import { Band, Body } from './Band.jsx';
-import { LINK, OUTLINE, SOLID } from './buttons.js';
+import { Body } from './Band.jsx';
+import { CARD, LINK, OUTLINE, SAVE } from './buttons.js';
 import { DishPlate } from '../components/DishPlate.jsx';
 import NextStepButton from './NextStepButton.jsx';
 import { BackLink } from './parts.jsx';
-import { STATUS_ICONS, STATUS_LABELS, STATUS_THEMES } from '../components/orderStatus.jsx';
+import { STATUS_ICONS, STATUS_LABELS, StatusBadge } from '../components/orderStatus.jsx';
+import Top from './Top.jsx';
 import { useOrderActions } from './useOrderActions.js';
 
 function CancelForm({ order, actions, onClose }) {
@@ -29,7 +30,7 @@ function CancelForm({ order, actions, onClose }) {
     if (reason.trim() && (await actions.cancel(reason, returnToStock))) onClose();
   };
   return (
-    <form noValidate onSubmit={submit} className="mt-6 max-w-xl space-y-4 rounded-[2rem] bg-white p-6 text-maroon-deep">
+    <form noValidate onSubmit={submit} className="mt-6 max-w-xl space-y-4 rounded-3xl bg-linen p-6">
       <h2 className="text-2xl leading-none font-extrabold">Cancel this order</h2>
       <Field
         label="Reason (the customer will see this)"
@@ -57,7 +58,7 @@ function Journey({ order, history }) {
   const reached = history.map((entry) => entry.status);
   const steps = order.status === 'CANCELLED' ? reached : ['PLACED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
   return (
-    <ol aria-label="History" className="mt-9 grid gap-y-4 sm:auto-cols-fr sm:grid-flow-col">
+    <ol aria-label="History" className="grid gap-y-4 sm:auto-cols-fr sm:grid-flow-col">
       {steps.map((status, index) => {
         const entry = history.find((one) => one.status === status);
         const here = status === order.status;
@@ -66,7 +67,7 @@ function Journey({ order, history }) {
           <li key={status} aria-current={here ? 'step' : undefined} className={`relative flex items-center gap-4 sm:block ${entry ? '' : 'opacity-80'}`}>
             {index < steps.length - 1 && <span aria-hidden="true" className="absolute top-1/2 left-8 h-full border-l-3 border-dashed border-current opacity-50 sm:top-8 sm:h-0 sm:w-full sm:border-t-3 sm:border-l-0" />}
             <span aria-hidden="true" className="relative grid size-16 shrink-0 place-items-center">
-              {here ? <DishPlate key={status} dish={order.items[0]} className="plate-in size-16" /> : <span className={`grid size-11 place-items-center rounded-full border-3 ${entry ? 'border-white bg-white text-maroon-deep' : 'dish-colours border-current'}`}><Icon className="size-6" /></span>}
+              {here ? <DishPlate key={status} dish={order.items[0]} className="plate-in size-16" /> : <span className={`grid size-11 place-items-center rounded-full border-3 ${entry ? 'border-maroon-deep bg-maroon-deep text-cream' : 'border-current bg-white'}`}><Icon className="size-6" /></span>}
             </span>
             <div className="sm:mt-2 sm:pr-4">
               <p className="font-display text-xl leading-tight font-bold">{status === 'PLACED' ? 'Placed' : STATUS_LABELS[status]}</p>
@@ -82,27 +83,34 @@ function Journey({ order, history }) {
 function OrderDetail({ data, refresh }) {
   const { order, customerId, cashCollectedAt, history } = data;
   const actions = useOrderActions(order.orderNumber, refresh);
-  const [cancelling, setCancelling] = useState(false);
+  const [cancelling, setCancelling] = useState(Boolean(useLocation().state?.cancel));
   const onItsWay = order.status === 'OUT_FOR_DELIVERY';
   const finished = ['DELIVERED', 'CANCELLED'].includes(order.status);
   const collected = order.codPaymentStatus === 'COLLECTED';
 
   return (
     <>
-      <Band theme={STATUS_THEMES[order.status]}>
-        {BACK}
-        <h1 className="text-5xl leading-none font-extrabold tracking-tight break-words sm:text-7xl">{order.orderNumber}</h1>
-        {order.scheduledFor && <p className="mt-2 text-xl font-bold">Wanted {formatDateTime(order.scheduledFor)}</p>}
-        {order.cancelledByCustomer && <p className="mt-2 text-xl font-semibold">Cancelled by the customer</p>}
-        {order.cancelReason && <p className="mt-2 text-xl font-semibold break-words">Cancelled: {order.cancelReason}</p>}
+      <Top
+        back={BACK}
+        title={order.orderNumber}
+        text={(
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <StatusBadge status={order.status} />
+            {order.scheduledFor && <p className="font-bold">Wanted {formatDateTime(order.scheduledFor)}</p>}
+            {order.cancelledByCustomer && <p className="font-semibold">Cancelled by the customer</p>}
+            {order.cancelReason && <p className="min-w-0 font-semibold break-words">Cancelled: {order.cancelReason}</p>}
+          </div>
+        )}
+      >
+        <section aria-label="Progress" className={`${CARD} p-5 sm:p-6`}>
         <Journey order={order} history={history} />
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-3 border-t border-maroon-deep/12 pt-5">
           <NextStepButton order={order} actions={actions} />
           {onItsWay && !collected && (
             <button type="button" aria-disabled={actions.busy} onClick={() => actions.moveTo('DELIVERED')} className={OUTLINE}><Check aria-hidden="true" className="size-5 shrink-0" /> Delivered, cash still due</button>
           )}
           {order.status === 'DELIVERED' && !collected && (
-            <button type="button" aria-disabled={actions.busy} onClick={() => actions.setCash(true)} className={SOLID}><Banknote aria-hidden="true" className="size-5 shrink-0" /> Cash collected</button>
+            <button type="button" aria-disabled={actions.busy} onClick={() => actions.setCash(true)} className={SAVE}><Banknote aria-hidden="true" className="size-5 shrink-0" /> Cash collected</button>
           )}
           <ButtonLink to={`/admin/orders/${order.orderNumber}/ticket`} variant="outline"><Printer aria-hidden="true" className="size-5" /> Ticket</ButtonLink>
           {order.status === 'DELIVERED' && <ButtonLink to={`/admin/orders/${order.orderNumber}/bill`} variant="outline"><ReceiptText aria-hidden="true" className="size-5" /> Bill</ButtonLink>}
@@ -110,28 +118,27 @@ function OrderDetail({ data, refresh }) {
         </div>
         {actions.error && <p role="alert" className="mt-4 max-w-xl rounded-2xl bg-white px-4 py-2 font-semibold text-chilli">{actions.error}</p>}
         {!finished && cancelling && <CancelForm order={order} actions={actions} onClose={() => setCancelling(false)} />}
-      </Band>
-      <Body>
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_28rem]">
-          <OrderDishes order={order} title="Dishes" />
+        </section>
+        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className={`${CARD} p-5 sm:p-6`}><OrderDishes order={order} title="Dishes" titleSize="text-2xl" /></div>
           <div className="grid gap-5">
             {order.review && (
-              <section aria-labelledby="review" className="rounded-[2rem] bg-leaf p-6 text-cream">
-                <h2 id="review" className="mb-2 text-3xl leading-none font-extrabold">Customer’s rating</h2>
+              <section aria-labelledby="review" className="rounded-3xl bg-leaf p-5 text-cream">
+                <h2 id="review" className="mb-2 text-2xl leading-tight font-extrabold">Customer’s rating</h2>
                 <Stars rating={order.review.rating} className="size-7" />
                 {order.review.comment && <p className="mt-1 text-xl leading-snug break-words whitespace-pre-line">“{order.review.comment}”</p>}
               </section>
             )}
-            <section aria-labelledby="deliver-to" className="rounded-[2rem] bg-rose p-6 text-wine">
-              <h2 id="deliver-to" className="mb-2 text-3xl leading-none font-extrabold">Deliver to</h2>
+            <section aria-labelledby="deliver-to" className={`${CARD} p-5 sm:p-6`}>
+              <h2 id="deliver-to" className="mb-2 text-2xl leading-tight font-extrabold">Deliver to</h2>
               <p className="text-xl font-semibold break-words">{order.customerName}</p>
               <p className="break-words">{order.deliveryAddress}</p>
               {/* Deleted accounts leave no phone number */}
-              {order.customerPhone && <a href={`tel:${order.customerPhone}`} className={`${SOLID} mt-4 whitespace-nowrap`}><Phone aria-hidden="true" className="size-5" /> {formatPhone(order.customerPhone)}</a>}
+              {order.customerPhone && <a href={`tel:${order.customerPhone}`} className={`${OUTLINE} mt-4 whitespace-nowrap`}><Phone aria-hidden="true" className="size-5" /> {formatPhone(order.customerPhone)}</a>}
               {order.customerPhone && customerId && <p className="mt-3"><Link to={`/admin/customers/${customerId}`} className={LINK}><ReceiptText aria-hidden="true" className="size-5 shrink-0" /> All orders of this customer</Link></p>}
             </section>
-            <section aria-labelledby="cash" className="rounded-[2rem] bg-turmeric p-6">
-              <h2 id="cash" className="mb-3 text-3xl leading-none font-extrabold">Cash</h2>
+            <section aria-labelledby="cash" className={`${CARD} p-5 sm:p-6`}>
+              <h2 id="cash" className="mb-3 text-2xl leading-tight font-extrabold">Cash</h2>
               <Totals prices={order} />
               <p className="mt-3 font-semibold">
                 {collected ? `Collected ${formatStamp(cashCollectedAt)}` : order.status === 'CANCELLED' ? 'Nothing to collect' : 'Not collected yet'}
@@ -142,7 +149,7 @@ function OrderDetail({ data, refresh }) {
             </section>
           </div>
         </div>
-      </Body>
+      </Top>
     </>
   );
 }

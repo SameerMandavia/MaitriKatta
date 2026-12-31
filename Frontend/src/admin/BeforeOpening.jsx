@@ -18,9 +18,9 @@ export default function BeforeOpening() {
   const todo = settings ? missing(settings, policies) : [];
   if (todo.length === 0) return null;
   return (
-    <section aria-labelledby="before-opening" className="mb-10 rounded-[2rem] bg-rose p-6 text-wine sm:p-8">
-      <h2 id="before-opening" className="mb-3 text-3xl leading-none font-extrabold">Before you open</h2>
-      <ul className="grid gap-x-8 text-xl sm:grid-cols-2">
+    <section aria-labelledby="before-opening" className="mb-5 rounded-3xl bg-rose px-5 py-4 text-wine sm:px-6">
+      <h2 id="before-opening" className="mb-1 text-2xl leading-tight font-extrabold">Before you open</h2>
+      <ul className="grid gap-x-8 sm:grid-cols-2">
         {todo.map(([, label, to]) => <li key={label}><Link to={to} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{label}</Link></li>)}
       </ul>
     </section>

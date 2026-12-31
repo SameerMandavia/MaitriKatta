@@ -16,7 +16,7 @@ import { useApi } from '../hooks/useApi.js';
 import { useDishColours } from '../hooks/useDishColours.js';
 import { dishTheme } from '../lib/dishThemes.js';
 import { formatPaise } from '../lib/format.js';
-import { groupByCategory, loadMenu, matches, photoOf } from '../lib/menu.js';
+import { groupByCategory, loadAll, matches, photoOf } from '../lib/menu.js';
 import { searchDishes } from '../lib/search.js';
 
 const CONTROL = 'min-h-12 w-full rounded-full bg-white px-5 text-ink';
@@ -115,7 +115,7 @@ function Categories({ categories, chosen, loading, searchRef, onChoose }) {
 }
 
 export default function MenuPage() {
-  const { data, error, loading, retry } = useApi('/api/dishes', loadMenu);
+  const { data, error, loading, retry } = useApi('/api/dishes', loadAll);
   // Filters live in the address, so that they survive a reload and can be shared
   const [params, setParams] = useSearchParams();
   const filters = { search: (params.get('q') ?? '').trim(), diet: params.get('diet'), maxPrice: Number(params.get('max')) || null };

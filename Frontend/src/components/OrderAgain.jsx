@@ -2,7 +2,7 @@ import { RotateCw } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
-import { loadMenu } from '../lib/menu.js';
+import { loadAll } from '../lib/menu.js';
 import { buttonClass } from './ButtonLink.jsx';
 
 /** Puts the dishes of an earlier order into the cart, as far as they can be ordered today. The cart says what is missing. */
@@ -17,7 +17,7 @@ export default function OrderAgain({ order, variant, className = '' }) {
     setBusy(true);
     setFailure(null);
     try {
-      const available = new Set((await loadMenu('/api/dishes')).filter((dish) => dish.inStock).map((dish) => dish.id));
+      const available = new Set((await loadAll('/api/dishes')).filter((dish) => dish.inStock).map((dish) => dish.id));
       const items = order.items.filter(({ dishId }) => available.has(dishId));
       if (items.length === 0) {
         setFailure(order.items.length === 1 ? 'This dish is not available right now.' : 'None of these dishes is available right now.');

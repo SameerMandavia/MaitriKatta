@@ -10,13 +10,14 @@ import { useForm } from '../hooks/useForm.js';
 import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
-import { GREEN, GREY, PINK } from '../lib/colours.js';
 import { formatDay } from '../lib/format.js';
+import { paginate } from '../lib/paginate.js';
 import { newPasswordError } from '../lib/validation.js';
-import { Body } from './Band.jsx';
-import { LINK, OUTLINE, SAVE, SOLID } from './buttons.js';
+import { CARD, LINK, OUTLINE, SAVE } from './buttons.js';
 import { Failure, Loading, Message } from './parts.jsx';
-import { SettingsBand } from './SettingsFrame.jsx';
+import Pages from './Pages.jsx';
+import RowMenu, { ITEM } from './RowMenu.jsx';
+import { SettingsFrame } from './SettingsFrame.jsx';
 import { TwoStepOff, TwoStepSetup } from './TwoStep.jsx';
 
 const URL = '/api/admin/staff';
@@ -43,7 +44,7 @@ function PasswordForm({ person, isMe, onDone, onClose }) {
     if (valid && (await run(() => api.put(`${URL}/${person.id}/password`, { password, yourPassword })))) onDone();
   };
   return (
-    <form ref={formRef} noValidate onSubmit={submit} aria-label={`New password for ${person.name}`} className="mt-5 grid gap-4 rounded-3xl bg-white p-5 text-maroon-deep">
+    <form ref={formRef} noValidate onSubmit={submit} aria-label={`New password for ${person.name}`} className="mt-5 grid gap-4 rounded-3xl bg-linen p-5">
       <OwnPassword label={isMe ? 'Your password now' : 'Your own password'} field={field} />
       {isMe ? (
         <>
@@ -65,7 +66,6 @@ function PasswordForm({ person, isMe, onDone, onClose }) {
 function Person({ person, isMe, refresh, say }) {
   const [open, setOpen] = useState(null); // 'password', 'off', 'two-step' or 'two-step-off'
   const { busy, failure, run } = useRequest();
-  const { bg, ink } = !person.enabled ? GREY : isMe ? GREEN : PINK;
   const setEnabled = async (enabled) => {
     if (await run(() => api.put(`${URL}/${person.id}/enabled`, { enabled }))) {
       setOpen(null);
@@ -74,17 +74,27 @@ function Person({ person, isMe, refresh, say }) {
     await refresh();
   };
   return (
-    <li style={{ backgroundColor: bg, color: ink }} className="rounded-[2rem] p-6">
-      <div className="flex items-center gap-4">
-        <DishPlate dish={person} className="size-20 text-4xl!" />
-        <div className="min-w-0">
-          <h2 className="text-3xl leading-none font-extrabold break-words">{person.name}</h2>
+    <li className={`${CARD} p-5 sm:p-6`}>
+      <div className="flex items-start gap-4">
+        <DishPlate dish={person} className={`size-14 ${person.enabled ? '' : 'grayscale'}`} />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-2xl leading-tight font-extrabold break-words">{person.name}</h2>
           <p className="break-all">{person.email}</p>
         </div>
+        <RowMenu name={person.name} id={`staff-${person.id}`}>
+          {(choose) => (
+            <>
+              {isMe && !person.twoStep && <button type="button" onClick={choose(() => setOpen('two-step'))} className={ITEM}><ShieldCheck aria-hidden="true" className="size-5 shrink-0" /> Add a second step</button>}
+              {person.enabled && person.twoStep && <button type="button" onClick={choose(() => setOpen('two-step-off'))} className={ITEM}><ShieldOff aria-hidden="true" className="size-5 shrink-0" /> Remove second step</button>}
+              <Link to={`/admin/settings/activity?who=${person.id}`} className={ITEM}><History aria-hidden="true" className="size-5 shrink-0" /> Activity</Link>
+              {person.enabled && !isMe && <button type="button" onClick={choose(() => setOpen('off'))} className={`${ITEM} text-chilli`}><PowerOff aria-hidden="true" className="size-5 shrink-0" /> Switch off</button>}
+            </>
+          )}
+        </RowMenu>
       </div>
-      <p className="mt-4 font-semibold">{!person.enabled ? 'Switched off, cannot log in' : isMe ? 'This is you' : `Works here since ${formatDay(person.createdAt)}`}</p>
+      <p className="mt-3 font-semibold">{!person.enabled ? 'Switched off, cannot log in' : isMe ? 'This is you' : `Works here since ${formatDay(person.createdAt)}`}</p>
       {person.enabled && <p>{person.twoStep ? 'Logs in with a password and a code' : 'Logs in with only a password'}</p>}
-      {failure && <p role="alert" className="mt-3 rounded-2xl bg-white px-3 py-2 font-semibold text-chilli">{failure}</p>}
+      {failure && <p role="alert" className="mt-3 font-semibold text-chilli">{failure}</p>}
       {open === 'password' && (
         <PasswordForm person={person} isMe={isMe} onClose={() => setOpen(null)} onDone={() => { setOpen(null); say(isMe ? 'Your password was changed. Other devices are logged out.' : `${person.name} has a new password. Please pass it on in person.`); }} />
       )}
@@ -96,7 +106,7 @@ function Person({ person, isMe, refresh, say }) {
         <div className="mt-4">
           <p className="mb-3">{person.name} is logged out at once, on every device. You can undo this.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <button type="button" autoFocus aria-disabled={busy} onClick={() => setEnabled(false)} className={`${SOLID} text-chilli`}><PowerOff aria-hidden="true" className="size-5 shrink-0" /> Yes, switch off</button>
+            <button type="button" autoFocus aria-disabled={busy} onClick={() => setEnabled(false)} className={`${SAVE} bg-chilli!`}><PowerOff aria-hidden="true" className="size-5 shrink-0" /> Yes, switch off</button>
             <button type="button" onClick={() => setOpen(null)} className={LINK}>Leave it on</button>
           </div>
         </div>
@@ -104,12 +114,8 @@ function Person({ person, isMe, refresh, say }) {
       {!open && (
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           {person.enabled
-            ? <button type="button" aria-label={isMe ? undefined : `New password for ${person.name}`} onClick={() => setOpen('password')} className={SOLID}><KeyRound aria-hidden="true" className="size-5 shrink-0" /> {isMe ? 'Change my password' : 'New password'}</button>
-            : <button type="button" aria-label={`Switch on: ${person.name}`} aria-disabled={busy} onClick={() => setEnabled(true)} className={SOLID}><Power aria-hidden="true" className="size-5 shrink-0" /> Switch on</button>}
-          {isMe && !person.twoStep && <button type="button" onClick={() => setOpen('two-step')} className={LINK}><ShieldCheck aria-hidden="true" className="size-5 shrink-0" /> Add a second step</button>}
-          {person.enabled && person.twoStep && <button type="button" aria-label={isMe ? undefined : `Remove second step: ${person.name}`} onClick={() => setOpen('two-step-off')} className={LINK}><ShieldOff aria-hidden="true" className="size-5 shrink-0" /> Remove second step</button>}
-          {person.enabled && !isMe && <button type="button" aria-label={`Switch off: ${person.name}`} onClick={() => setOpen('off')} className={LINK}><PowerOff aria-hidden="true" className="size-5 shrink-0" /> Switch off</button>}
-          <Link to={`/admin/settings/activity?who=${person.id}`} aria-label={`Activity of ${person.name}`} className={LINK}><History aria-hidden="true" className="size-5 shrink-0" /> Activity</Link>
+            ? <button type="button" aria-label={isMe ? undefined : `New password for ${person.name}`} onClick={() => setOpen('password')} className={OUTLINE}><KeyRound aria-hidden="true" className="size-5 shrink-0" /> {isMe ? 'Change my password' : 'New password'}</button>
+            : <button type="button" aria-label={`Switch on: ${person.name}`} aria-disabled={busy} onClick={() => setEnabled(true)} className={OUTLINE}><Power aria-hidden="true" className="size-5 shrink-0" /> Switch on</button>}
         </div>
       )}
     </li>
@@ -131,9 +137,9 @@ function AddPerson({ onAdded, onClose }) {
     if (valid) await run(async () => onAdded(await api.post(URL, { name: name.trim(), email: email.trim(), password, yourPassword })));
   };
   return (
-    <form ref={formRef} noValidate onSubmit={submit} aria-labelledby="add" className="mt-8 grid max-w-4xl gap-5 rounded-[2rem] bg-turmeric p-6 sm:grid-cols-2 sm:p-8">
+    <form ref={formRef} noValidate onSubmit={submit} aria-labelledby="add" className="mt-5 grid max-w-4xl gap-5 rounded-3xl border border-maroon-deep/12 bg-white p-5 sm:grid-cols-2 sm:p-6">
       <div className="sm:col-span-2">
-        <h2 id="add" className="text-4xl leading-none font-extrabold">New staff account</h2>
+        <h2 id="add" className="text-2xl leading-tight font-extrabold">New staff account</h2>
         <p className="mt-2 max-w-2xl">This person can do everything you can: orders, menu, prices, settings, and staff accounts too.</p>
       </div>
       <Field label="Name" autoFocus autoComplete="off" maxLength={100} {...field('name')} />
@@ -156,21 +162,26 @@ export default function StaffPage() {
   const [adding, setAdding] = useState(false);
   const working = data?.filter((person) => person.enabled).length;
   const isMe = (person) => person.id === user.id;
+  const [page, setPage] = useState(0);
+  const shown = paginate((data ?? []).toSorted((a, b) => isMe(b) - isMe(a) || b.enabled - a.enabled), page, 10);
   return (
     <>
       <PageMeta title="Staff" description="Who can use this dashboard." />
-      <SettingsBand title={!data ? 'Staff' : working === 1 ? 'Only you can log in' : `${working} people can log in`} theme={PINK}>
-        {working === 1 && <p className="mt-3 max-w-2xl text-xl">Add a second account, so that somebody can give you a new password if you ever forget yours.</p>}
-      </SettingsBand>
-      <Body>
+      <SettingsFrame
+        title={!data ? 'Staff' : working === 1 ? 'Only you can log in' : `${working} people can log in`}
+        text={working === 1 && 'Add a second account, so that somebody can give you a new password if you ever forget yours.'}
+      >
         <Message>{message}</Message>
         {error && <div className="mb-6"><ErrorNotice message={error.message} onRetry={() => refresh()} /></div>}
         {loading && <Loading />}
         {data && (
           <>
-            <ul aria-label="Staff" className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {data.toSorted((a, b) => isMe(b) - isMe(a) || b.enabled - a.enabled).map((person) => <Person key={person.id} person={person} isMe={isMe(person)} refresh={refresh} say={setMessage} />)}
+            <div>
+            <ul aria-label="Staff" className="grid items-start gap-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              {shown.items.map((person) => <Person key={person.id} person={person} isMe={isMe(person)} refresh={refresh} say={setMessage} />)}
             </ul>
+            <Pages data={shown} noun="account" onChange={setPage} />
+            </div>
             {adding ? (
               <AddPerson
                 onClose={() => setAdding(false)}
@@ -181,11 +192,11 @@ export default function StaffPage() {
                 }}
               />
             ) : (
-              <button type="button" onClick={() => { setAdding(true); setMessage(null); }} className={`${OUTLINE} mt-8`}><UserPlus aria-hidden="true" className="size-5 shrink-0" /> Add a staff account</button>
+              <button type="button" onClick={() => { setAdding(true); setMessage(null); }} className={`${OUTLINE} mt-5`}><UserPlus aria-hidden="true" className="size-5 shrink-0" /> Add a staff account</button>
             )}
           </>
         )}
-      </Body>
+      </SettingsFrame>
     </>
   );
 }

@@ -1,6 +1,6 @@
-import { BellRing, Download, LayoutDashboard, LogOut, MessageCircle, ReceiptText, RotateCw, Settings, Star, Tag, Users, UtensilsCrossed } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom';
+import { RotateCw } from 'lucide-react';
+import { useEffect } from 'react';
+import { Outlet, ScrollRestoration, useNavigate } from 'react-router-dom';
 import { buttonClass } from '../components/ButtonLink.jsx';
 import { DishPhotosProvider } from '../components/DishPlate.jsx';
 import LoginForm from '../components/LoginForm.jsx';
@@ -12,21 +12,8 @@ import Photo from '../components/Photo.jsx';
 import Toasts, { OfflineBar } from '../components/Toasts.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { scrollKey } from '../lib/scrollKey.js';
-import { OpenOrdersProvider, useOpenOrders } from './OpenOrders.jsx';
-import { useInstall } from './useInstall.js';
-import { stopAlerts } from './usePushAlerts.js';
-
-const LINKS = [
-  { to: '/admin/overview', label: 'Overview', icon: LayoutDashboard },
-  { to: '/admin/orders', label: 'Live orders', icon: BellRing, end: true },
-  { to: '/admin/orders/all', label: 'All orders', icon: ReceiptText },
-  { to: '/admin/menu', label: 'Menu', icon: UtensilsCrossed },
-  { to: '/admin/offers', label: 'Offers', icon: Tag },
-  { to: '/admin/reviews', label: 'Reviews', icon: Star },
-  { to: '/admin/messages', label: 'Messages', icon: MessageCircle },
-  { to: '/admin/customers', label: 'Customers', icon: Users },
-  { to: '/admin/settings', label: 'Settings', icon: Settings },
-];
+import { OpenOrdersProvider } from './OpenOrders.jsx';
+import SideMenu from './SideMenu.jsx';
 
 /** Hides the dashboard from others. The server checks every request by itself. */
 function Gate() {
@@ -65,13 +52,6 @@ function Gate() {
   );
 }
 
-/** The number of new orders, next to the link to them. */
-function Waiting() {
-  const { waiting } = useOpenOrders();
-  if (!waiting) return null;
-  return <span key={waiting} className="bump inline-grid h-7 min-w-7 place-items-center rounded-full bg-maroon-deep px-1.5 leading-none text-cream lg:absolute lg:top-0 lg:left-1/2 lg:ml-2"><span className="sr-only">New: </span>{waiting}</span>;
-}
-
 export default function AdminLayout() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
@@ -80,14 +60,6 @@ export default function AdminLayout() {
 }
 
 function Frame({ isAdmin }) {
-  const { logOut } = useAuth();
-  const install = useInstall();
-  const leave = () => {
-    stopAlerts().catch(() => {}); // a device where nobody is logged in should stay quiet
-    logOut();
-  };
-  const navRef = useRef(null);
-  const { pathname } = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
     // An alert was tapped while the dashboard was open
@@ -95,49 +67,21 @@ function Frame({ isAdmin }) {
     navigator.serviceWorker?.addEventListener('message', follow);
     return () => navigator.serviceWorker?.removeEventListener('message', follow);
   }, [navigate]);
-  useEffect(() => {
-    // The links do not all fit on a phone, so bring the current one into view
-    const nav = navRef.current;
-    const link = nav?.querySelector('[aria-current=page]');
-    if (link) nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
-  }, [pathname, isAdmin]);
   return (
-    <div className="min-h-dvh text-maroon-deep">
+    <div className="min-h-dvh bg-linen text-maroon-deep print:bg-white">
       <meta name="robots" content="noindex" />
       <link rel="manifest" href="/admin.webmanifest" />
       <OfflineBar />
-      <header className="dish-colours sticky top-0 z-40 print:hidden">
-        <div className="mx-auto flex max-w-[100rem] flex-wrap items-center gap-x-3 px-4 py-2 sm:gap-x-6 lg:gap-x-3 2xl:gap-x-6 sm:px-6">
-          <Logo />
-          {isAdmin && (
-            <>
-              <nav aria-label="Dashboard" ref={navRef} className="order-last -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 lg:order-none lg:mx-0 lg:w-auto lg:p-0">
-                <ul className="flex gap-1">
-                  {/* Wide screens have no room for icons beside the words, so they go above */}
-                  {LINKS.map(({ label, icon: Icon, ...link }) => (
-                    <li key={link.to}>
-                      <NavLink {...link} className="relative flex items-center gap-1.5 rounded-full px-3 py-2 whitespace-nowrap sm:px-4 lg:flex-col lg:gap-0.5 lg:rounded-2xl lg:px-1.5 lg:py-1.5 xl:px-2.5 lg:leading-tight 2xl:px-4 font-display font-semibold hover:bg-black/10 aria-[current=page]:bg-white aria-[current=page]:text-maroon-deep">
-                        <Icon aria-hidden="true" className="size-5 shrink-0" />
-                        {label}
-                        {link.to === '/admin/orders' && <Waiting />}
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              {install && <button type="button" onClick={install} className="ml-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-current px-4 font-display font-semibold hover:bg-black/10"><Download aria-hidden="true" className="size-5" /> <span className="lg:max-2xl:sr-only">Install app</span></button>}
-              <button type="button" onClick={leave} className={`${install ? '' : 'ml-auto'} flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-2 whitespace-nowrap sm:px-4 lg:flex-col lg:gap-0.5 lg:rounded-2xl lg:px-1.5 lg:py-1.5 xl:px-4 lg:leading-tight font-display font-semibold hover:bg-black/10`}>
-                <LogOut aria-hidden="true" className="size-5 shrink-0" />
-                Log out
-              </button>
-            </>
-          )}
+      <div className={isAdmin ? 'xl:flex' : ''}>
+        {isAdmin && <SideMenu />}
+        <div className={isAdmin ? 'min-w-0 flex-1 max-xl:pb-18 print:pb-0' : ''}>
+          <header className={`${isAdmin ? 'bg-leaf-deep text-turmeric xl:hidden' : 'dish-colours'} px-4 py-2 sm:px-6 print:hidden`}><Logo /></header>
+          <main>
+            <Gate />
+          </main>
         </div>
-      </header>
-      <main>
-        <Gate />
-      </main>
-      <Toasts place="top-32 lg:top-20" />
+      </div>
+      <Toasts place="top-18 xl:top-4" />
       <AskDialog />
       <ScrollRestoration getKey={scrollKey} />
     </div>

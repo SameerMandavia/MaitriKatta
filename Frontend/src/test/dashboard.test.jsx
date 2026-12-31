@@ -45,7 +45,8 @@ describe('sales figures', () => {
 
   it('shows what waits and what was sold', async () => {
     const fetchMock = renderApp('/admin/overview', { ...API, '/api/admin/overview': overview, '/api/admin/sales': sales });
-    expect(await screen.findByRole('heading', { level: 1, name: '₹300 so far today' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Today' })).toHaveTextContent('Sales today₹300Delivered1Still open3Average order₹300');
     const jobs = within(screen.getByRole('region', { name: 'Waiting for you' })).getAllByRole('link');
     expect(jobs.map((job) => job.textContent)).toEqual(['2new orders', '1message to answer', '1order with ₹300 cash due']);
     expect(await screen.findByText(/^21 orders delivered, ₹100 each on average. 1 order cancelled/)).toBeInTheDocument();
@@ -74,7 +75,8 @@ describe('contact messages', () => {
     expect(screen.getByRole('link', { name: '+91 98000 00009' })).toHaveAttribute('href', 'tel:+919800000009');
     await click('Mark as answered');
     expect(sent(fetchMock, 'PUT')).toEqual([['/api/admin/contact-messages/4/handled', { handled: true }]]);
-    await click('Delete the message from Ravi');
+    await click('More for Ravi');
+    await click('Delete');
     expect(sent(fetchMock, 'DELETE')).toHaveLength(0);
     await click('Yes, delete it');
     expect(await screen.findByRole('alert')).toHaveTextContent('This message does not exist.');

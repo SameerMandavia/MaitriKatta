@@ -11,7 +11,7 @@ export default function OrderRow({ order, to, subtitle, children }) {
       <div className="min-w-0">
         {/* The link covers the whole row */}
         <Link to={to} className="font-display text-xl font-bold after:absolute after:inset-0">{order.orderNumber}</Link>
-        <p className="truncate leading-snug">{subtitle}</p>
+        <p className="line-clamp-2 leading-snug break-words">{subtitle}</p>
       </div>
       <p className="line-clamp-2 leading-snug max-md:col-span-2">{order.items.map((item) => `${item.quantity}\u00a0×\u00a0${item.name}`).join(', ')}</p>
       <div className="flex flex-col items-end gap-1 max-md:col-start-2 max-md:row-start-3 md:items-start">

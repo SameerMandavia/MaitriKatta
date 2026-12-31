@@ -9,15 +9,14 @@ import { useForm } from '../hooks/useForm.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
-import { YELLOW } from '../lib/colours.js';
 import { endOfDay, isDay } from '../lib/indiaDays.js';
 import { paise, rupees } from '../lib/money.js';
-import { Band, Body } from './Band.jsx';
-import { SAVE } from './buttons.js';
+import { CARD, SAVE } from './buttons.js';
 import { CODE_STATES, codeState, dayOf } from './offers.js';
 import OneThing from './OneThing.jsx';
-import { BackLink, Failure, Title } from './parts.jsx';
+import { BackLink, Failure } from './parts.jsx';
 import PromoTicket from './PromoTicket.jsx';
+import Top from './Top.jsx';
 
 const URL = '/api/admin/promo-codes';
 
@@ -88,14 +87,13 @@ function PromoEditor({ promo: loaded }) {
   return (
     <>
       <PageMeta title={promo?.code ?? 'New promo code'} description="One promo code." />
-      <Band theme={promo ? CODE_STATES[codeState(promo)].theme : YELLOW}>
-        <BackLink to="/admin/offers">Back to the offers</BackLink>
-        <Title>{promo?.code ?? 'New promo code'}</Title>
-        {promo && <p className="mt-3 text-xl">{CODE_STATES[codeState(promo)].label}</p>}
-      </Band>
-      <Body>
-        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-          <form ref={formRef} noValidate onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
+      <Top
+        back={<BackLink to="/admin/offers">Back to the offers</BackLink>}
+        title={promo?.code ?? 'New promo code'}
+        text={promo && CODE_STATES[codeState(promo)].label}
+      >
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_26rem]">
+          <form ref={formRef} noValidate onSubmit={submit} className={`${CARD} grid gap-5 p-5 sm:grid-cols-2 sm:p-6`}>
             <div className="sm:col-span-2">
               <Field
                 label="Code"
@@ -119,12 +117,12 @@ function PromoEditor({ promo: loaded }) {
               <Failure>{failure}</Failure>
             </div>
           </form>
-          <section aria-labelledby="preview" className="grid gap-4">
-            <h2 id="preview" className="text-3xl leading-none font-extrabold">How it works</h2>
-            <PromoTicket as="div" promo={{ ...body, code: body.code || 'CODE', usedCount: promo?.usedCount ?? 0 }} />
+          <section aria-labelledby="preview" className={`${CARD} grid gap-4 p-5 sm:p-6`}>
+            <h2 id="preview" className="text-2xl leading-tight font-extrabold">How it works</h2>
+            <PromoTicket promo={{ ...body, code: body.code || 'CODE', usedCount: promo?.usedCount ?? 0 }} />
           </section>
         </div>
-      </Body>
+      </Top>
     </>
   );
 }

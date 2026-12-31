@@ -14,11 +14,11 @@ import { api } from '../lib/api.js';
 import { PINK } from '../lib/colours.js';
 import { endOfDay, indiaDay, isDay, startOfDay } from '../lib/indiaDays.js';
 import { paise, rupees } from '../lib/money.js';
-import { Band, Body } from './Band.jsx';
-import { LINK, SAVE } from './buttons.js';
+import { CARD, LINK, SAVE } from './buttons.js';
 import { dayOf, OFFER_STATES, offerState } from './offers.js';
 import OneThing from './OneThing.jsx';
-import { BackLink, DeleteBox, Failure, PhotoButton, Title } from './parts.jsx';
+import { BackLink, DeleteBox, Failure, PhotoButton } from './parts.jsx';
+import Top from './Top.jsx';
 
 const URL = '/api/admin/offers';
 
@@ -89,15 +89,14 @@ function OfferEditor({ offer: loaded }) {
   return (
     <>
       <PageMeta title={offer?.title ?? 'New offer'} description="One offer." />
-      <Band theme={OFFER_STATES[offer ? offerState(offer) : 'SOON'].theme}>
-        <BackLink to="/admin/offers">Back to the offers</BackLink>
-        <Title>{offer ? 'Edit offer' : 'New offer'}</Title>
-        {offer && <p className="mt-3 text-xl">{OFFER_STATES[offerState(offer)].label}</p>}
-      </Band>
-      <Body>
-        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-          <div>
-            <form ref={formRef} noValidate onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
+      <Top
+        back={<BackLink to="/admin/offers">Back to the offers</BackLink>}
+        title={offer ? 'Edit offer' : 'New offer'}
+        text={offer && OFFER_STATES[offerState(offer)].label}
+      >
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_26rem]">
+          <div className="grid gap-5">
+            <form ref={formRef} noValidate onSubmit={submit} className={`${CARD} grid gap-5 p-5 sm:grid-cols-2 sm:p-6`}>
               <div className="sm:col-span-2"><Field label="Title" maxLength={120} {...field('title')} /></div>
               <Field label="Shown large" as={Dropdown} options={[['text', 'A few words'], ['price', 'A price'], ['none', 'Nothing']]} {...field('big')} />
               {values.big === 'text' && <Field label="The words" hint="Such as 20% off." maxLength={24} {...field('discountText')} />}
@@ -116,6 +115,7 @@ function OfferEditor({ offer: loaded }) {
             </form>
             {offer && (
               <DeleteBox
+                className={`${CARD} p-5 sm:p-6`}
                 title="Delete this offer"
                 note="To take it off the homepage for a while, untick the box above instead."
                 name={offer.title}
@@ -127,10 +127,10 @@ function OfferEditor({ offer: loaded }) {
               />
             )}
           </div>
-          <section aria-labelledby="preview" className="grid gap-4">
-            <h2 id="preview" className="text-3xl leading-none font-extrabold">How visitors see it</h2>
+          <section aria-labelledby="preview" className={`${CARD} grid gap-4 p-5 sm:p-6`}>
+            <h2 id="preview" className="text-2xl leading-tight font-extrabold">How visitors see it</h2>
             <OfferTile as="div" theme={PINK} offer={{ ...body, title: values.title.trim() || 'Title', imageUrl }} />
-            <div className="flex flex-wrap items-center gap-4 [&>label]:bg-turmeric-soft">
+            <div className="flex flex-wrap items-center gap-4">
               <PhotoButton hasPhoto={imageUrl} onChange={(event) => { setSaved(false); photo.choose(event); }} />
               {photo.url && <p className="font-semibold">Photo not saved yet</p>}
               {offer?.imageUrl && !photo.url && (
@@ -140,7 +140,7 @@ function OfferEditor({ offer: loaded }) {
             <Failure>{photo.error ?? removing.failure}</Failure>
           </section>
         </div>
-      </Body>
+      </Top>
     </>
   );
 }

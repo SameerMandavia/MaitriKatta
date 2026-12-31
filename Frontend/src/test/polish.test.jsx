@@ -112,14 +112,14 @@ describe('the dashboard', () => {
     loggedIn();
     let open = page(order('MK-1', 'PLACED'));
     renderApp('/admin/customers', { '/api/auth/me': admin, '/api/admin/customers': page(), '/api/admin/orders': () => open });
-    expect(await screen.findByRole('link', { name: /Live orders.*1/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^Orders.*1/ })).toBeInTheDocument();
     expect(screen.queryByText(/^New order:/)).not.toBeInTheDocument(); // it was there already
     open = page(order('MK-1', 'PLACED'), order('MK-2', 'PLACED'));
     await act(() => vi.advanceTimersByTimeAsync(15_000));
     expect(await screen.findByText('New order: 4 dishes, ₹220')).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(10_000));
     expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/admin/orders/MK-2'); // stays until it is seen
-    expect(screen.getByRole('link', { name: /Live orders.*2/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Orders.*2/ })).toBeInTheDocument();
   });
 
   it('does not ask for a password when it is only offline', async () => {

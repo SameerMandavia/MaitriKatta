@@ -8,11 +8,11 @@ import { useForm } from '../hooks/useForm.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
-import { YELLOW } from '../lib/colours.js';
-import { Band, Body } from './Band.jsx';
+import { CARD } from './buttons.js';
 import OneThing from './OneThing.jsx';
-import { BackLink, Title } from './parts.jsx';
+import { BackLink } from './parts.jsx';
 import { SaveBar } from './SettingsFrame.jsx';
+import Top from './Top.jsx';
 
 function PolicyEditor({ policy }) {
   const [first] = useState({ title: policy.title, content: policy.content, needsReview: policy.needsReview });
@@ -32,25 +32,24 @@ function PolicyEditor({ policy }) {
   return (
     <>
       <PageMeta title={policy.title} description="One policy page." />
-      <Band theme={YELLOW}>
-        <BackLink to="/admin/settings/policies">Back to the policy pages</BackLink>
-        <Title>{values.title.trim() || policy.title}</Title>
-        <p className="mt-3"><Link to={`/policies/${policy.slug}`} target="_blank" className="font-bold underline underline-offset-4">Open the page as customers see it</Link></p>
-      </Band>
-      <Body>
-        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
-          <form ref={formRef} noValidate onSubmit={submit} className="grid gap-5">
+      <Top
+        back={<BackLink to="/admin/settings/policies">Back to the policy pages</BackLink>}
+        title={values.title.trim() || policy.title}
+        text={<p><Link to={`/policies/${policy.slug}`} target="_blank" className="font-bold underline underline-offset-4">Open the page as customers see it</Link></p>}
+      >
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <form ref={formRef} noValidate onSubmit={submit} className={`${CARD} grid gap-5 p-5 sm:p-6`}>
             <Field label="Title" maxLength={150} {...field('title')} />
             <Field label="Text" hint="Start a line with ## for a heading, or with - for a list. Leave an empty line between paragraphs." as="textarea" rows={22} maxLength={50000} {...field('content')} />
             <ConsentBox {...checkbox('needsReview')}>This page still needs checking</ConsentBox>
             <SaveBar dirty={dirty} busy={busy} failure={failure} saved={savedValues !== first} />
           </form>
-          <section aria-labelledby="preview" className="min-w-0 break-words">
-            <h2 id="preview" className="text-3xl leading-none font-extrabold">Preview</h2>
+          <section aria-labelledby="preview" className={`${CARD} min-w-0 p-5 break-words sm:p-6`}>
+            <h2 id="preview" className="text-2xl leading-tight font-extrabold">Preview</h2>
             <PolicyText>{values.content}</PolicyText>
           </section>
         </div>
-      </Body>
+      </Top>
     </>
   );
 }

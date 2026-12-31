@@ -1,9 +1,7 @@
 import Field from '../components/Field.jsx';
-import { YELLOW } from '../lib/colours.js';
 import { formatPaise } from '../lib/format.js';
 import { paise } from '../lib/money.js';
-import { Body } from './Band.jsx';
-import { SaveBar, SettingsBand, SettingsPage } from './SettingsFrame.jsx';
+import { Panel, SaveBar, SettingsPage } from './SettingsFrame.jsx';
 import { useSettingsForm } from './useSettingsForm.js';
 
 const MOST_PLATES = 7;
@@ -31,41 +29,39 @@ function DeliveryForm({ settings }) {
   const steps = deliverySteps(number('freeDeliveryRadiusKm'), paise(values.deliveryFeePerKmPaise), number('maxDeliveryRadiusKm'));
   const box = (name, label, hint, mode = 'decimal') => <Field label={label} hint={hint} inputMode={mode} autoComplete="off" maxLength={9} {...field(name)} />;
   return (
-    <>
-      <SettingsBand title="Delivery and orders" theme={YELLOW}>
+    <form ref={formRef} noValidate onSubmit={submit} className="max-w-5xl">
+      <div className="grid gap-5">
+      <Panel title="Delivery">
         {steps.length > 0 && (
           <>
-            <p id="steps" className="mt-6 text-xl">What a customer pays for delivery:</p>
-            <ol aria-labelledby="steps" className="mt-3 flex flex-wrap gap-x-4 gap-y-3">
+            <p id="steps">What a customer pays for delivery:</p>
+            <ol aria-labelledby="steps" className="mt-2 mb-6 flex flex-wrap gap-x-4 gap-y-3">
               {steps.map(({ km, fee }) => (
                 <li key={km} className="text-center font-semibold">
-                  <span key={fee} className="plate bump mb-1 grid size-24 place-items-center bg-white font-display text-2xl font-extrabold">{fee ? formatPaise(fee) : 'Free'}</span>
+                  <span key={fee} className="plate bump mb-1 mx-auto grid size-20 place-items-center bg-turmeric-soft font-display text-xl font-extrabold">{fee ? formatPaise(fee) : 'Free'}</span>
                   up to {Number(km.toFixed(2))} km
                 </li>
               ))}
             </ol>
           </>
         )}
-      </SettingsBand>
-      <Body>
-        <form ref={formRef} noValidate onSubmit={submit} className="max-w-5xl">
-          <h2 className="mb-4 text-4xl leading-none font-extrabold">Delivery</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
             {box('freeDeliveryRadiusKm', 'Free delivery within (km)', 'In a straight line from the restaurant.')}
             {box('deliveryFeePerKmPaise', 'Each started km after that (₹)')}
             {box('maxDeliveryRadiusKm', 'Farthest delivery (km)', 'Orders from farther away are refused.')}
             {box('estimatedDeliveryMinutes', 'Usual delivery time (minutes)', 'Customers see this as an estimate.', 'numeric')}
           </div>
-          <h2 className="mt-12 mb-4 text-4xl leading-none font-extrabold">Orders</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      </Panel>
+      <Panel title="Orders">
+          <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
             {box('minOrderValuePaise', 'Smallest order (₹)', 'Food only, before any discount.')}
             {box('maxQuantityPerItem', 'Most portions of one dish', 'In one order.', 'numeric')}
             {box('gstRatePercent', 'GST on food (%)', '0 if your prices include it, or you do not charge it.')}
           </div>
-          <SaveBar {...bar} />
-        </form>
-      </Body>
-    </>
+      </Panel>
+      </div>
+      <SaveBar {...bar} />
+    </form>
   );
 }
 

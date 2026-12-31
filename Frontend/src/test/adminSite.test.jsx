@@ -45,9 +45,9 @@ describe('offers and promo codes', () => {
       ...API, '/api/admin/offers': page(offer()), '/api/admin/promo-codes': page(promo()), 'PUT /api/admin/offers/1': {}, 'PATCH /api/admin/promo-codes/5/active': {},
     });
     expect(await screen.findByRole('heading', { level: 1, name: '1 offer is running' })).toBeInTheDocument();
-    await click('Switch off: Family night');
+    await click('Switched on: Family night', 'switch');
     expect(sent(fetchMock, 'PUT', '/api/admin/offers/1')[0]).toMatchObject({ title: 'Family night', discountText: '20% off', active: false });
-    await click('Switch off: TEST10');
+    await click('Switched on: TEST10', 'switch');
     expect(sent(fetchMock, 'PATCH', '/api/admin/promo-codes/5/active')).toEqual([{ active: false }]);
   });
 
@@ -113,8 +113,9 @@ describe('reviews', () => {
     });
     await click('Move quote by Ravi up');
     expect(sent(fetchMock, 'PUT', '/api/admin/testimonials/order')).toEqual([{ ids: [2, 1] }]);
-    expect(screen.queryByRole('button', { name: 'Edit: quote by Asha' })).not.toBeInTheDocument();
-    await click('Take off the homepage: quote by Asha');
+    await click('More for quote by Asha');
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+    await click('Take off the homepage');
     expect(sent(fetchMock, 'PUT', '/api/admin/reviews/7/status')).toEqual([{ status: 'HIDDEN' }]);
     await type('What they said', 'Best thali');
     await type('Who said it', 'Meera');
@@ -162,13 +163,13 @@ describe('settings', () => {
     await screen.findByText(/^Saved/);
     expect(sent(fetchMock, 'PATCH', '/api/admin/settings')[0]).toMatchObject({ restaurantLatitude: 18.52043, restaurantLongitude: 73.856712 });
     await click('Opening hours', 'link');
-    expect(await screen.findByRole('checkbox', { name: 'Monday' })).not.toBeChecked();
+    expect(await screen.findByRole('switch', { name: 'Monday' })).not.toBeChecked();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('edits opening hours, breaks and closed days', async () => {
     const fetchMock = renderApp('/admin/settings/hours', { ...API, 'PATCH /api/admin/settings': full });
-    await click('Monday', 'checkbox');
+    await click('Monday', 'switch');
     await click('Add a break on Monday');
     await pickTime('Monday, opens again', '14:00');
     expect(screen.getByText('These times overlap.')).toBeInTheDocument();

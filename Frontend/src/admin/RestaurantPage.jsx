@@ -1,7 +1,5 @@
 import Field from '../components/Field.jsx';
-import { PINK } from '../lib/colours.js';
-import { Body } from './Band.jsx';
-import { SaveBar, SettingsBand, SettingsPage } from './SettingsFrame.jsx';
+import { Panel, SaveBar, SettingsPage } from './SettingsFrame.jsx';
 import { useSettingsForm } from './useSettingsForm.js';
 
 const FIELDS = {
@@ -19,14 +17,13 @@ const FIELDS = {
 function RestaurantForm({ settings }) {
   const { values, formRef, field, submit, bar } = useSettingsForm(settings, FIELDS);
   return (
-    <>
-      <SettingsBand title={values.restaurantName.trim() || 'Restaurant'} theme={PINK}>
-        {!values.restaurantLatitude.trim() && <p className="mt-4 w-fit rounded-2xl bg-white px-4 py-2 font-semibold text-chilli">Customers cannot order yet: the location below is empty.</p>}
-      </SettingsBand>
-      <Body>
         <form ref={formRef} noValidate onSubmit={submit} className="max-w-5xl">
+          <div className="grid gap-5">
+          {!values.restaurantLatitude.trim() && <p className="rounded-3xl bg-rose px-5 py-3 font-semibold text-wine">Customers cannot order yet: the location below is empty.</p>}
+          <Panel title="On the website">
           <Field label="Announcement at the top of the website" hint="Leave it empty to show none." maxLength={200} {...field('announcementText')} />
-          <h2 className="mt-12 mb-4 text-4xl leading-none font-extrabold">Where and who</h2>
+          </Panel>
+          <Panel title="Where and who">
           <div className="grid items-start gap-5 sm:grid-cols-2">
             <Field label="Restaurant name" maxLength={100} {...field('restaurantName')} />
             <Field label="Phone number" type="tel" maxLength={20} {...field('restaurantPhone')} />
@@ -38,17 +35,18 @@ function RestaurantForm({ settings }) {
               {...field('restaurantLatitude')}
             />
           </div>
-          <h2 className="mt-12 mb-4 text-4xl leading-none font-extrabold">Numbers and links</h2>
+          </Panel>
+          <Panel title="Numbers and links">
           <div className="grid items-start gap-5 sm:grid-cols-2">
             <Field label="FSSAI licence number" hint="14 digits." inputMode="numeric" maxLength={20} {...field('fssaiNumber')} />
             <Field label="GSTIN" hint="Leave it empty if you have none." autoCapitalize="characters" maxLength={20} {...field('gstin')} />
             <Field label="Instagram link" type="url" maxLength={300} {...field('instagramUrl')} />
             <Field label="Facebook link" type="url" maxLength={300} {...field('facebookUrl')} />
           </div>
+          </Panel>
+          </div>
           <SaveBar {...bar} />
         </form>
-      </Body>
-    </>
   );
 }
 

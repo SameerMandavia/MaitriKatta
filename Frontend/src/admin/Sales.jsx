@@ -11,7 +11,7 @@ import { api } from '../lib/api.js';
 import { formatDay, formatPaise } from '../lib/format.js';
 import { indiaDay } from '../lib/indiaDays.js';
 import { saveFile } from '../lib/saveFile.js';
-import { OUTLINE } from './buttons.js';
+import { CARD, OUTLINE } from './buttons.js';
 import { Failure, Loading } from './parts.jsx';
 import Pills from './Pills.jsx';
 import SalesChart from './SalesChart.jsx';
@@ -22,17 +22,17 @@ const orderCount = (number) => `${number} ${number === 1 ? 'order' : 'orders'}`;
 
 function TopDishes({ dishes }) {
   return (
-    <section aria-labelledby="top-dishes" className="mt-14">
-      <h2 id="top-dishes" className="mb-5 text-4xl leading-none font-extrabold sm:text-5xl">Ordered most</h2>
-      <ol className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+    <section aria-labelledby="top-dishes" className="mt-7 border-t border-maroon-deep/12 pt-5">
+      <h3 id="top-dishes" className="mb-3 text-2xl leading-tight font-extrabold">Ordered most</h3>
+      <ol className="grid gap-x-8 gap-y-3 sm:grid-cols-2 2xl:grid-cols-3">
         {dishes.map((dish) => (
-          <li key={dish.dishId}>
-            <div className="relative max-w-56">
-              <DishPlate dish={dish} className="plate-in w-full text-6xl!" />
-              <strong className="absolute right-0 bottom-0 grid h-16 min-w-16 place-items-center rounded-full bg-maroon-deep px-3 font-display text-4xl leading-none font-extrabold text-cream">{dish.quantity}</strong>
+          <li key={dish.dishId} className="flex items-center gap-4">
+            <DishPlate dish={dish} className="plate-in size-16" />
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="font-display text-xl leading-tight font-bold break-words">{dish.name}</p>
+              <p className="text-ink-soft">{formatPaise(dish.salesPaise)}</p>
             </div>
-            <p className="mt-3 font-display text-xl leading-tight font-bold break-words">{dish.name}</p>
-            <p>{formatPaise(dish.salesPaise)}</p>
+            <p className="whitespace-nowrap"><strong className="font-display text-2xl font-extrabold">{dish.quantity}</strong> sold</p>
           </li>
         ))}
       </ol>
@@ -43,8 +43,8 @@ function TopDishes({ dishes }) {
 function AddsUp({ totals }) {
   const rows = [['Dishes', totals.dishesPaise], ['Discounts', -totals.discountPaise], ['Delivery', totals.deliveryFeePaise], ['GST', totals.gstPaise]];
   return (
-    <section aria-labelledby="adds-up" className="rounded-[2rem] bg-turmeric p-6">
-      <h3 id="adds-up" className="mb-3 text-3xl leading-none font-extrabold">How it adds up</h3>
+    <section aria-labelledby="adds-up" className="rounded-3xl bg-linen p-5">
+      <h3 id="adds-up" className="mb-3 text-2xl leading-none font-extrabold">How it adds up</h3>
       <dl className="space-y-1">
         {rows.filter(([name, paise]) => paise || name === 'Dishes').map(([name, paise]) => (
           <div key={name} className="flex justify-between gap-4"><dt>{name}</dt><dd className="font-semibold">{formatPaise(paise)}</dd></div>
@@ -73,10 +73,10 @@ function Figures({ from, to }) {
     <>
       {live.error && <div className="mb-6"><ErrorNotice message={`${live.error.message} These figures may be out of date.`} onRetry={() => live.refresh()} /></div>}
       <div aria-busy={live.loading} className={`transition-opacity ${live.loading ? 'opacity-50' : ''}`}>
-        <div className={totals.orders > 0 ? 'grid items-start gap-x-12 gap-y-6 lg:grid-cols-[1fr_24rem]' : ''}>
+        <div className={totals.orders > 0 ? 'grid items-start gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,1fr)_20rem]' : ''}>
           <div className="min-w-0">
-            <p className="font-display text-7xl leading-none font-extrabold tracking-tight sm:text-8xl">{formatPaise(totals.salesPaise)}</p>
-            <p className="mt-2 text-xl">
+            <p className="font-display text-5xl leading-none font-extrabold tracking-tight sm:text-6xl">{formatPaise(totals.salesPaise)}</p>
+            <p className="mt-2">
               {totals.orders > 0 ? `${orderCount(totals.orders)} delivered, ${formatPaise(Math.round(totals.salesPaise / totals.orders / 100) * 100)} each on average.` : 'No order was delivered in this time.'}
               {cancelledOrders > 0 && ` ${orderCount(cancelledOrders)} cancelled.`}
             </p>
@@ -116,11 +116,11 @@ export default function Sales() {
   const choose = (next) => setParams(next === 'dates' ? { range: next, from, to } : { range: next }, { replace: true });
   const day = (name) => ({ type: 'date', clearable: false, max: today, value: { from, to }[name], onChange: (event) => setParams({ range, from, to, [name]: event.target.value }, { replace: true }) });
   return (
-    <section aria-labelledby="sales">
-      <h2 id="sales" className="mb-5 text-4xl leading-none font-extrabold sm:text-5xl">Sales</h2>
-      <div className="mb-8 flex flex-wrap items-end gap-x-6 gap-y-4">
-        <Pills onWhite label="Period" options={RANGES} value={range} onChange={choose} />
-        {range === 'dates' && <div className="grid grid-cols-2 gap-3"><Field label="First day" {...day('from')} /><Field label="Last day" {...day('to')} /></div>}
+    <section aria-labelledby="sales" className={`${CARD} p-5 sm:p-6`}>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <h2 id="sales" className="text-2xl leading-none font-extrabold">Sales</h2>
+        <Pills label="Period" options={RANGES} value={range} onChange={choose} />
+        {range === 'dates' && <div className="grid w-full max-w-md grid-cols-2 gap-3"><Field label="First day" {...day('from')} /><Field label="Last day" {...day('to')} /></div>}
       </div>
       {problem ? <p role="status" className="py-10 text-xl">{problem}</p> : <Figures from={from} to={to} />}
     </section>

@@ -1,17 +1,17 @@
 import { api } from './api.js';
 
-/** The whole menu, however many pages it takes. */
-export async function loadMenu(path, options) {
-  const dishes = [];
+/** Everything in a list, such as the whole menu, however many pages it takes. */
+export async function loadAll(path, options) {
+  const all = [];
   let page = 0;
   let totalPages;
   do {
     const data = await api.get(`${path}?size=100&page=${page}`, options);
-    dishes.push(...data.items);
+    all.push(...data.items);
     totalPages = data.totalPages;
     page += 1;
   } while (page < totalPages);
-  return dishes;
+  return all;
 }
 
 /** An empty plate stands in for a dish without a photo. */

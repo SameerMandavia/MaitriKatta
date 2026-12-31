@@ -31,7 +31,7 @@ export default function SalesChart({ bars, label }) {
 
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 pt-12">
-      <div aria-hidden="true" className="relative h-64 text-base sm:h-80">
+      <div aria-hidden="true" className="relative h-56 text-base sm:h-64">
         {/* Takes the width of the widest amount */}
         <span className="invisible">{formatPaise(lines.at(-1))}</span>
         {lines.map((line) => <span key={line} style={{ bottom: `${height(line)}%` }} className="absolute right-0 translate-y-1/2 leading-none text-ink-soft">{formatPaise(line)}</span>)}
@@ -50,7 +50,7 @@ export default function SalesChart({ bars, label }) {
         onFocus={() => setPicked((old) => old ?? last)}
         onBlur={() => setPicked(null)}
         onKeyDown={onKeyDown}
-        className="relative h-64 touch-pan-y sm:h-80"
+        className="relative h-56 touch-pan-y sm:h-64"
       >
         {lines.map((line) => <div key={line} style={{ bottom: `${height(line)}%` }} className={`absolute inset-x-0 border-t ${line ? 'border-maroon-deep/12' : 'border-maroon-deep/50'}`} />)}
         <div className="absolute inset-0 flex">

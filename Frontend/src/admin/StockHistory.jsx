@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ErrorNotice from '../components/ErrorNotice.jsx';
-import Pager from '../components/Pager.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { useLastData } from '../hooks/useLastData.js';
 import { formatStamp } from '../lib/format.js';
+import Pages from './Pages.jsx';
 import { REASONS } from './stock.js';
 
 /** Every change of stock, newest first: of one dish, or of all when there is no `dishId`. */
@@ -14,20 +15,21 @@ export default function StockHistory({ dishId, reason }) {
   const query = new URLSearchParams({ page, size: dishId ? 10 : 25 });
   if (dishId) query.set('dishId', dishId);
   if (reason) query.set('reason', reason);
-  const { data, error, loading, retry } = useApi(`/api/admin/stock-movements?${query}`);
+  const { data: fresh, error, loading, retry } = useApi(`/api/admin/stock-movements?${query}`);
+  const data = useLastData(fresh);
   useEffect(() => {
     if (error?.status === 401) sessionEnded();
   }, [error, sessionEnded]);
 
   if (error) return <ErrorNotice message={error.message} onRetry={retry} />;
-  if (loading) return <div aria-busy="true" aria-label="Loading" className="h-64 animate-pulse rounded-[2rem] bg-turmeric-soft" />;
-  if (data.items.length === 0) return <p>No changes yet.</p>;
+  if (!data) return <div aria-busy="true" aria-label="Loading" className="h-64 animate-pulse rounded-[2rem] bg-turmeric-soft" />;
+  if (data.totalItems === 0) return <p>No changes yet.</p>;
   return (
-    <>
-      <ul aria-label="Stock changes" className="divide-y-3 divide-dashed divide-maroon-deep/20">
+    <div aria-busy={loading} className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
+      <ul aria-label="Stock changes" className="divide-y divide-maroon-deep/12">
         {data.items.map((entry) => (
           <li key={entry.id} className="flex items-center gap-4 py-2.5">
-            <strong className={`w-20 shrink-0 rounded-full py-1 text-center font-display text-2xl leading-tight font-extrabold ${entry.quantityChange > 0 ? 'bg-leaf text-cream' : 'bg-rose text-wine'}`}>
+            <strong className={`w-16 shrink-0 rounded-full py-0.5 text-center font-display text-xl leading-tight font-extrabold ${entry.quantityChange > 0 ? 'bg-leaf text-cream' : 'bg-rose text-wine'}`}>
               {entry.quantityChange > 0 ? '+' : '−'}{Math.abs(entry.quantityChange)}
             </strong>
             <div className="min-w-0 flex-1 leading-snug">
@@ -41,7 +43,7 @@ export default function StockHistory({ dishId, reason }) {
           </li>
         ))}
       </ul>
-      {data.totalPages > 1 && <Pager page={page} data={data} noun="change" onChange={setPage} />}
-    </>
+      <Pages data={data} noun="change" onChange={setPage} />
+    </div>
   );
 }

@@ -1,113 +1,132 @@
-import { Eye, EyeOff, History, LayoutList, PackagePlus, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { PackagePlus, Plus } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import ButtonLink from '../components/ButtonLink.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import Field from '../components/Field.jsx';
 import PageMeta from '../components/PageMeta.jsx';
+import Photo from '../components/Photo.jsx';
+import Popup from '../components/Popup.jsx';
 import VegMark from '../components/VegMark.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
 import { formatPaise } from '../lib/format.js';
-import Photo from '../components/Photo.jsx';
-import { loadMenu, photoOf } from '../lib/menu.js';
+import { loadAll, photoOf } from '../lib/menu.js';
+import { paginate } from '../lib/paginate.js';
 import { searchDishes } from '../lib/search.js';
-import { Band, Body } from './Band.jsx';
-import { SOLID } from './buttons.js';
+import { CARD, SAVE } from './buttons.js';
+import { MenuTabs } from './Tabs.jsx';
+import Pages from './Pages.jsx';
+import { Failure, Loading, Message } from './parts.jsx';
 import Pills from './Pills.jsx';
 import { portions, STOCK_STATES, stockState } from './stock.js';
+import StockBadge from './StockBadge.jsx';
+import Switch from './Switch.jsx';
+import Top from './Top.jsx';
 
 const never = () => false;
-const LINK = 'inline-flex min-h-11 cursor-pointer items-center gap-1.5 py-1 font-display font-bold underline underline-offset-4';
+const SIZE = 20;
 const QUICK = [10, 20, 50];
+const CELL = 'px-2 py-2.5 sm:px-3';
 
 /** The most urgent thing about the stock. Hidden dishes do not count. */
 function headline(dishes) {
-  if (!dishes) return ['Menu', 'OK'];
+  if (!dishes) return 'Menu';
   const count = (state) => dishes.filter((dish) => stockState(dish) === state).length;
   const say = (number, what) => `${number} ${number === 1 ? 'dish is' : 'dishes are'} ${what}`;
-  if (count('OUT')) return [say(count('OUT'), 'sold out'), 'OUT'];
-  if (count('LOW')) return [say(count('LOW'), 'running low'), 'LOW'];
-  return [dishes.length ? 'Everything is in stock' : 'The menu is empty', 'OK'];
+  if (count('OUT')) return say(count('OUT'), 'sold out');
+  if (count('LOW')) return say(count('LOW'), 'running low');
+  return dishes.length ? 'Everything is in stock' : 'The menu is empty';
 }
 
-function AddStock({ dish, run, busy, onDone }) {
+function AddStock({ dish, refresh }) {
+  const [open, setOpen] = useState(false);
   const [quantity, setQuantity] = useState('');
   const [error, setError] = useState(null);
+  const { busy, failure, run } = useRequest();
+  const button = useRef(null);
+  const close = useCallback((back) => {
+    setOpen(false);
+    setQuantity('');
+    setError(null);
+    if (back) button.current?.focus();
+  }, []);
   const submit = async (event) => {
     event.preventDefault();
     const change = portions(quantity);
     setError(change > 0 ? null : 'Enter how many portions.');
-    if (change > 0) await run(() => api.post(`/api/admin/dishes/${dish.id}/stock`, { type: 'RESTOCK', change }), onDone);
+    if (!(change > 0) || !(await run(() => api.post(`/api/admin/dishes/${dish.id}/stock`, { type: 'RESTOCK', change })))) return;
+    close(true);
+    await refresh();
   };
+  const id = `stock-${dish.id}`;
   return (
-    <form noValidate onSubmit={submit} className="mt-3 rounded-3xl bg-white p-4 text-maroon-deep">
-      <Field label="Portions that arrived" inputMode="numeric" autoFocus autoComplete="off" maxLength={6} value={quantity} error={error} onChange={(event) => setQuantity(event.target.value)} />
-      <div className="mt-2 flex gap-2">
-        {QUICK.map((number) => (
-          <button key={number} type="button" onClick={() => setQuantity(String(number))} className="min-h-10 flex-1 cursor-pointer rounded-full bg-turmeric-soft font-display font-bold hover:bg-turmeric">{number}</button>
-        ))}
-      </div>
-      <div className="mt-3 flex items-center gap-4">
-        <button type="submit" aria-disabled={busy} className={`${SOLID} bg-maroon! text-white!`}>Add</button>
-        <button type="button" onClick={onDone} className={LINK}>Close</button>
-      </div>
-    </form>
+    <>
+      <button ref={button} type="button" aria-label={`Add stock: ${dish.name}`} aria-expanded={open} aria-controls={id} onClick={() => (open ? close() : setOpen(true))} className="ml-auto flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full font-display font-bold whitespace-nowrap hover:bg-turmeric-soft md:px-4 md:ring-2 md:ring-maroon-deep/25">
+        <PackagePlus aria-hidden="true" className="size-5 shrink-0" /> <span className="max-md:sr-only">Add stock</span>
+      </button>
+      {open && (
+        <Popup anchor={button} onClose={close} id={id} role="group" aria-label={`Add stock: ${dish.name}`} className="w-80">
+          <form noValidate onSubmit={submit} className="grid gap-3 p-2">
+            <Field label="Portions that arrived" inputMode="numeric" autoFocus autoComplete="off" maxLength={6} value={quantity} error={error} onChange={(event) => setQuantity(event.target.value)} />
+            <div className="flex gap-2">
+              {QUICK.map((number) => (
+                <button key={number} type="button" onClick={() => setQuantity(String(number))} className="min-h-11 flex-1 cursor-pointer rounded-full bg-turmeric-soft font-display font-bold hover:bg-turmeric">{number}</button>
+              ))}
+            </div>
+            <Failure>{failure}</Failure>
+            <button type="submit" aria-disabled={busy} className={SAVE}>Add</button>
+          </form>
+        </Popup>
+      )}
+    </>
   );
 }
 
-function DishTile({ dish, refresh }) {
-  const [adding, setAdding] = useState(false);
+function DishRow({ dish, refresh }) {
   const { busy, failure, run } = useRequest();
   const state = stockState(dish);
-  const { theme, label } = STOCK_STATES[state];
-  const change = async (request, onDone) => {
-    if (!(await run(request))) return;
-    await refresh();
-    onDone?.();
+  const show = async (active) => {
+    if (await run(() => api.patch(`/api/admin/dishes/${dish.id}/active`, { active }))) await refresh();
   };
   return (
-    <li style={{ backgroundColor: theme.bg, color: theme.ink }} className="flex flex-col rounded-[2rem] px-5 pb-5 transition-colors duration-700">
-      <div className="flex items-end justify-between gap-3">
-        <Photo url={photoOf(dish)} sizes="7rem" loading="lazy" className={`plate -mt-8 size-28 bg-white ${['OUT', 'HIDDEN'].includes(state) ? 'grayscale' : ''}`} />
-        <p className="pt-4 text-right font-display leading-none font-bold">
-          <span key={dish.stockQuantity} className="bump block text-5xl font-extrabold">{dish.stockQuantity}</span>
-          {label}
-        </p>
-      </div>
-      <h3 className="mt-3 text-2xl leading-tight font-bold">
-        <Link to={`/admin/menu/${dish.id}`} className="-my-1 inline-block py-2 underline underline-offset-4">{dish.name}</Link>
-      </h3>
-      <p className="mt-1 flex items-center gap-2 text-xl font-semibold"><VegMark veg={dish.veg} /> {formatPaise(dish.pricePaise)}{dish.popular && ', popular'}</p>
-      {failure && <p role="alert" className="mt-3 rounded-2xl bg-white px-3 py-2 font-semibold text-chilli">{failure}</p>}
-      {adding ? (
-        <AddStock dish={dish} run={change} busy={busy} onDone={() => setAdding(false)} />
-      ) : (
-        <div className="mt-auto flex flex-wrap justify-between gap-x-4 pt-3">
-          <button type="button" aria-label={`Add stock: ${dish.name}`} onClick={() => setAdding(true)} className={LINK}><PackagePlus aria-hidden="true" className="size-5" /> Add stock</button>
-          <button
-            type="button"
-            aria-label={`${dish.active ? 'Hide' : 'Show'}: ${dish.name}`}
-            aria-disabled={busy}
-            onClick={() => change(() => api.patch(`/api/admin/dishes/${dish.id}/active`, { active: !dish.active }))}
-            className={LINK}
-          >
-            {dish.active ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />} {dish.active ? 'Hide' : 'Show'}
-          </button>
+    <tr className="border-t border-maroon-deep/12">
+      <th scope="row" className={`${CELL} text-left font-normal`}>
+        <div className="flex items-center gap-3">
+          <Photo url={photoOf(dish)} sizes="4rem" loading="lazy" className={`plate size-14 shrink-0 border-[3px]! bg-white max-sm:size-12 ${['OUT', 'HIDDEN'].includes(state) ? 'grayscale' : ''}`} />
+          <div className="min-w-0">
+            <Link to={`/admin/menu/${dish.id}`} className="inline-block py-0.5 font-display text-xl leading-tight font-bold break-words underline-offset-4 hover:underline">{dish.name}</Link>
+            <p className="flex flex-wrap items-center gap-x-2 leading-snug">
+              <VegMark veg={dish.veg} />
+              <span className="md:hidden">{formatPaise(dish.pricePaise)}, {dish.stockQuantity} left</span>
+              {dish.popular && <span className="text-ink-soft max-md:hidden">Popular</span>}
+              {state !== 'OK' && <StockBadge dish={dish} className="md:hidden" />}
+            </p>
+            {failure && <p role="alert" className="font-semibold text-chilli">{failure}</p>}
+          </div>
         </div>
-      )}
-    </li>
+      </th>
+      <td className={`${CELL} font-display text-xl font-bold max-md:hidden`}>{formatPaise(dish.pricePaise)}</td>
+      <td className={`${CELL} max-md:hidden`}>
+        <span className="flex items-center gap-3">
+          <strong key={dish.stockQuantity} className="bump min-w-10 font-display text-2xl leading-none font-extrabold">{dish.stockQuantity}</strong>
+          <StockBadge dish={dish} />
+        </span>
+      </td>
+      <td className={CELL}><Switch on={dish.active} busy={busy} onChange={show} aria-label={`On the menu: ${dish.name}`} /></td>
+      <td className={CELL}><AddStock dish={dish} refresh={refresh} /></td>
+    </tr>
   );
 }
 
 export default function MenuBoardPage() {
   const message = useLocation().state?.message;
-  const { data: dishes, error, loading, refresh } = useLive('/api/admin/dishes', never, loadMenu);
+  const { data: dishes, error, loading, refresh } = useLive('/api/admin/dishes', never, loadAll);
   const { data: categoryPage, error: categoryError, refresh: refreshCategories } = useLive('/api/admin/categories');
   const [show, setShow] = useState('');
   const [search, setSearch] = useState('');
-  const [title, mood] = headline(dishes);
+  const [page, setPage] = useState(0);
   const problem = error ?? categoryError;
 
   const words = search.trim();
@@ -118,51 +137,69 @@ export default function MenuBoardPage() {
   const groups = (categoryPage?.items ?? [])
     .map((category) => ({ category, dishes: shown.filter((dish) => dish.category.id === category.id) }))
     .filter((group) => !filtering || group.dishes.length > 0);
+  const part = paginate(groups.flatMap((group) => group.dishes), page, SIZE);
+  const onPage = new Set(part.items);
+  let before = 0;
+  const visible = groups.filter((group) => {
+    before += group.dishes.length;
+    // A category without dishes stays with the dishes before it
+    return group.dishes.length ? group.dishes.some((dish) => onPage.has(dish)) : Math.floor(Math.max(0, before - 1) / SIZE) === part.page;
+  });
 
   return (
     <>
       <PageMeta title="Menu and stock" description="Dishes, prices and stock." />
-      <Band theme={STOCK_STATES[mood].theme}>
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <h1 className="text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">{title}</h1>
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink to="/admin/menu/new" variant="light"><Plus aria-hidden="true" /> Add a dish</ButtonLink>
-            <ButtonLink to="/admin/menu/categories" variant="outline"><LayoutList aria-hidden="true" className="size-5 shrink-0" /> Categories</ButtonLink>
-            <ButtonLink to="/admin/menu/stock" variant="outline"><History aria-hidden="true" className="size-5 shrink-0" /> Stock history</ButtonLink>
-          </div>
-        </div>
-        <div role="search" className="mt-7 grid items-end gap-5 lg:grid-cols-[1fr_24rem]">
+      <Top title={headline(dishes)} actions={<ButtonLink to="/admin/menu/new"><Plus aria-hidden="true" /> Add a dish</ButtonLink>}>
+        <MenuTabs />
+        <Message>{message}</Message>
+        <div role="search" className={`${CARD} mb-5 flex flex-wrap items-end justify-between gap-4 p-5`}>
           <Pills
             label="Stock"
             value={show}
-            onChange={setShow}
+            onChange={(next) => { setShow(next); setPage(0); }}
             options={[['', `All ${dishes?.length ?? ''}`], ...Object.entries(STOCK_STATES).map(([state, { label }]) => [state, `${label} ${count(state)}`])]}
           />
-          <Field label="Find a dish" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+          <div className="w-full lg:w-80"><Field label="Find a dish" type="search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} /></div>
         </div>
-      </Band>
-      <Body>
-        {message && <p role="status" className="mb-6 rounded-3xl bg-turmeric-soft px-5 py-3 text-xl font-semibold">{message}</p>}
         {problem && <div className="mb-6"><ErrorNotice message={dishes ? `${problem.message} The stock below may be out of date.` : problem.message} onRetry={() => { refresh(); refreshCategories(); }} /></div>}
-        {loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-[2rem] bg-turmeric-soft" />}
+        {loading && <Loading />}
         {dishes && categoryPage && groups.length === 0 && (
           <p className="py-10 text-center text-xl">{filtering ? 'No dish matches.' : 'Start by adding a category, then add dishes to it.'}</p>
         )}
-        {dishes && groups.map(({ category, dishes: own }) => (
-          <section key={category.id} aria-labelledby={`category-${category.id}`} className="mb-12">
-            <h2 id={`category-${category.id}`} className="border-b-3 border-dashed border-maroon-deep/40 pb-2 text-4xl leading-none font-extrabold">
-              {category.name}
-            </h2>
-            {!category.active && <p className="mt-2 font-semibold">This category is hidden, so customers see none of its dishes.</p>}
-            {own.length === 0 && (
-              <p className="mt-3">No dishes yet. <Link to={`/admin/menu/new?category=${category.id}`} className="font-bold underline underline-offset-4">Add the first one</Link></p>
-            )}
-            <ul className="mt-14 grid has-[form]:items-start gap-x-5 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {own.map((dish) => <DishTile key={dish.id} dish={dish} refresh={refresh} />)}
-            </ul>
-          </section>
-        ))}
-      </Body>
+        {dishes && groups.length > 0 && (
+          <div>
+          <div className={`${CARD} overflow-hidden`}>
+            <table className="w-full">
+              <caption className="sr-only">Dishes and their stock</caption>
+              <thead className="font-display max-md:sr-only">
+                <tr className="text-left text-ink-soft">
+                  <th scope="col" className={CELL}>Dish</th>
+                  <th scope="col" className={CELL}>Price</th>
+                  <th scope="col" className={CELL}>Stock</th>
+                  <th scope="col" className={CELL}>On the menu</th>
+                  <th scope="col" className={CELL}><span className="sr-only">Add stock</span></th>
+                </tr>
+              </thead>
+              {visible.map(({ category, dishes: own }) => (
+                <tbody key={category.id}>
+                  <tr className="border-t border-maroon-deep/12 bg-linen">
+                    <th scope="rowgroup" colSpan={5} className="px-4 py-2 text-left font-normal">
+                      <h2 className="text-xl leading-tight font-extrabold">{category.name}</h2>
+                      {!category.active && <p className="font-semibold">This category is hidden, so customers see none of its dishes.</p>}
+                      {own.length === 0 && (
+                        <p>No dishes yet. <Link to={`/admin/menu/new?category=${category.id}`} className="font-bold underline underline-offset-4">Add the first one</Link></p>
+                      )}
+                    </th>
+                  </tr>
+                  {own.filter((dish) => onPage.has(dish)).map((dish) => <DishRow key={dish.id} dish={dish} refresh={refresh} />)}
+                </tbody>
+              ))}
+            </table>
+          </div>
+          <Pages data={part} noun="dish" plural="dishes" onChange={setPage} />
+          </div>
+        )}
+      </Top>
     </>
   );
 }

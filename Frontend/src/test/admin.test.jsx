@@ -27,13 +27,25 @@ describe('access to the dashboard', () => {
     await userEvent.type(await screen.findByRole('textbox', { name: 'Email' }), 'owner@example.com');
     await userEvent.type(screen.getByLabelText('Password'), 'long-password');
     await click('Log in');
-    expect(await screen.findByRole('heading', { name: 'No sales yet today' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
   });
 
   it('turns customers away without asking for orders', async () => {
     const fetchMock = renderApp('/admin/orders', { '/api/auth/me': { ...admin, role: 'CUSTOMER' } });
     expect(await screen.findByRole('heading', { name: 'This page is for staff' })).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([url]) => url.includes('/api/admin'))).toBe(false);
+  });
+});
+
+describe('side menu', () => {
+  it('can be made narrow and wide, and keeps its names', async () => {
+    renderApp('/admin', { ...API, '/api/admin/overview': quiet });
+    await click('Make the menu narrow');
+    expect(screen.getByRole('button', { name: 'Make the menu wide' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('link', { name: 'Offers' })).toBeInTheDocument();
+    expect(localStorage.getItem('mk_menu_small')).toBe('1');
+    await click('Make the menu wide');
+    expect(localStorage.getItem('mk_menu_small')).toBe('0');
   });
 });
 

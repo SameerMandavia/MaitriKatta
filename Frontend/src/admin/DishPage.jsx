@@ -6,6 +6,7 @@ import ConsentBox from '../components/ConsentBox.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import Dropdown from '../components/Dropdown.jsx';
 import Field from '../components/Field.jsx';
+import More from '../components/More.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import VegMark from '../components/VegMark.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -18,11 +19,13 @@ import { api } from '../lib/api.js';
 import { formatPaise } from '../lib/format.js';
 import { photoOf } from '../lib/menu.js';
 import { paise, rupees } from '../lib/money.js';
-import { Band, Body } from './Band.jsx';
-import { SAVE } from './buttons.js';
+import { Body } from './Band.jsx';
+import { CARD, SAVE } from './buttons.js';
 import { BackLink, DeleteBox, Failure, Loading, PhotoButton } from './parts.jsx';
-import { portions, STOCK_STATES, stockState } from './stock.js';
+import { portions } from './stock.js';
+import StockBadge from './StockBadge.jsx';
 import StockHistory from './StockHistory.jsx';
+import Top from './Top.jsx';
 
 function validate(values, isNew) {
   const errors = {};
@@ -66,25 +69,26 @@ function StockPanel({ dish, onChanged, onDirty }) {
     if (ok && (await correcting.run(() => send({ type: 'ADJUSTMENT', change, note })))) counted.reset();
   };
 
-  const { theme, label } = STOCK_STATES[stockState(dish)];
   return (
-    <section aria-labelledby="stock" className="rounded-[2rem] p-6 transition-colors duration-700" style={{ backgroundColor: theme.bg, color: theme.ink }}>
-      <h2 id="stock" className="text-3xl leading-none font-extrabold">Stock</h2>
-      <p role="status" className="mt-2 mb-4 flex items-baseline gap-3 font-display font-bold">
-        <span key={dish.stockQuantity} className="bump text-7xl leading-none font-extrabold">{dish.stockQuantity}</span> {label}
+    <section aria-labelledby="stock" className={`${CARD} p-5 sm:p-6`}>
+      <h2 id="stock" className="text-2xl leading-tight font-extrabold">Stock</h2>
+      <p role="status" className="mt-1 mb-4 flex items-center gap-3">
+        <span key={dish.stockQuantity} className="bump font-display text-5xl leading-none font-extrabold">{dish.stockQuantity}</span> <StockBadge dish={dish} />
       </p>
-      <div className="grid gap-4 text-maroon-deep">
-        <form ref={arrived.formRef} noValidate onSubmit={add} className="grid gap-3 rounded-3xl bg-white p-4">
+      <div className="grid gap-3">
+        <form ref={arrived.formRef} noValidate onSubmit={add} className="grid gap-3">
           <Field label="New portions arrived" inputMode="numeric" autoComplete="off" maxLength={6} {...arrived.field('change')} />
           <Failure>{adding.failure}</Failure>
           <button type="submit" aria-disabled={adding.busy} className={SAVE}><PackagePlus aria-hidden="true" className="size-5 shrink-0" /> Add to stock</button>
         </form>
-        <form ref={counted.formRef} noValidate onSubmit={correct} className="grid gap-3 rounded-3xl bg-white p-4">
-          <Field label="Wrong count? Portions you really have" inputMode="numeric" autoComplete="off" maxLength={6} {...counted.field('actual')} />
+        <More label="Wrong count? Correct it">
+        <form ref={counted.formRef} noValidate onSubmit={correct} className="mt-2 grid gap-3">
+          <Field label="Portions you really have" inputMode="numeric" autoComplete="off" maxLength={6} {...counted.field('actual')} />
           <Field label="Why is it different?" maxLength={300} {...counted.field('note')} />
           <Failure>{correcting.failure}</Failure>
           <button type="submit" aria-disabled={correcting.busy} className={`${buttonClass('outline')} cursor-pointer`}>Correct the count</button>
         </form>
+        </More>
       </div>
     </section>
   );
@@ -145,31 +149,23 @@ function DishEditor({ dish, categories, onChanged }) {
   };
 
   const price = paise(values.price);
-  const theme = dish ? STOCK_STATES[stockState(dish)].theme : STOCK_STATES.LOW.theme;
   const url = photo.url ?? photoOf(dish ?? {});
   return (
     <>
-      <Band theme={theme}>
-        <BackLink to="/admin/menu">Back to the menu</BackLink>
-        <div className="grid items-center gap-6 sm:grid-cols-[1fr_auto]">
-          <div className="min-w-0">
-            <h1 className="text-5xl leading-none font-extrabold tracking-tight break-words sm:text-7xl">{values.name.trim() || (isNew ? 'New dish' : dish.name)}</h1>
-            <p className="mt-3 max-w-xl text-xl leading-snug break-words">{values.description}</p>
-            <p className="mt-3 flex min-h-10 items-center gap-3 font-display text-4xl leading-none font-extrabold">
-              {price > 0 && formatPaise(price)} {values.diet && <VegMark veg={values.diet === 'veg'} className="mb-1.5" />}
-            </p>
-          </div>
-          <div className="grid justify-items-center gap-3">
-            <img key={url} src={url} alt={isNew || photo.url ? 'Preview' : dish.name} width="800" height="800" className="plate plate-in size-56 bg-white sm:size-72" />
-            <PhotoButton hasPhoto={dish?.imageUrl || photo.url} onChange={(event) => { setSaved(false); photo.choose(event); }} />
-            {photo.url && <p className="font-semibold">Not saved yet</p>}
-          </div>
-        </div>
-        {photo.error && <p role="alert" className="mt-4 max-w-xl rounded-2xl bg-white px-4 py-2 font-semibold text-chilli">{photo.error}</p>}
-      </Band>
-      <Body>
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_26rem] lg:gap-14">
-          <div>
+      <Top
+        back={<BackLink to="/admin/menu">Back to the menu</BackLink>}
+        title={values.name.trim() || (isNew ? 'New dish' : dish.name)}
+        text={<p className="flex min-h-8 items-center gap-2 font-display text-xl font-bold text-maroon-deep">{price > 0 && formatPaise(price)} {values.diet && <VegMark veg={values.diet === 'veg'} />}</p>}
+      >
+        <div className={`grid grid-cols-[minmax(0,1fr)] items-start gap-5 ${dish ? 'lg:grid-cols-[minmax(0,1fr)_26rem]' : 'max-w-4xl'}`}>
+          <div className="grid min-w-0 gap-5">
+            <div className={`${CARD} p-5 sm:p-6`}>
+            <div className="mb-6 flex flex-wrap items-center gap-5">
+              <img key={url} src={url} alt={isNew || photo.url ? 'Preview' : dish.name} width="800" height="800" className="plate plate-in size-32 bg-white" />
+              <PhotoButton hasPhoto={dish?.imageUrl || photo.url} onChange={(event) => { setSaved(false); photo.choose(event); }} />
+              {photo.url && <p className="font-semibold">Not saved yet</p>}
+              <Failure>{photo.error}</Failure>
+            </div>
             <form ref={formRef} noValidate onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2"><Field label="Name" maxLength={120} {...field('name')} /></div>
               <Field label="Category" as={Dropdown} options={[['', 'Choose…'], ...categories.map(({ id, name }) => [id, name])]} {...field('categoryId')} />
@@ -188,8 +184,10 @@ function DishEditor({ dish, categories, onChanged }) {
                 <Failure>{failure}</Failure>
               </div>
             </form>
+            </div>
             {dish && (
               <DeleteBox
+                className={`${CARD} p-5 sm:p-6`}
                 title="Delete this dish"
                 note="Past orders keep it. To take it off the menu for a while, untick “Show on the menu” instead."
                 name={dish.name}
@@ -202,16 +200,16 @@ function DishEditor({ dish, categories, onChanged }) {
             )}
           </div>
           {dish && (
-            <div className="grid gap-8">
+            <div className="grid min-w-0 gap-5">
               <StockPanel dish={dish} onDirty={setStockDirty} onChanged={(changed) => { onChanged(changed); setStockChanges((n) => n + 1); }} />
-              <section aria-labelledby="history">
-                <h2 id="history" className="mb-2 text-3xl leading-none font-extrabold">Stock history</h2>
+              <section aria-labelledby="history" className={`${CARD} p-5 sm:p-6`}>
+                <h2 id="history" className="mb-1 text-2xl leading-tight font-extrabold">Stock history</h2>
                 <StockHistory key={stockChanges} dishId={dish.id} />
               </section>
             </div>
           )}
         </div>
-      </Body>
+      </Top>
     </>
   );
 }

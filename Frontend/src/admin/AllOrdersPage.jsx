@@ -3,13 +3,16 @@ import Dropdown from '../components/Dropdown.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import Field from '../components/Field.jsx';
 import OrderRow from '../components/OrderRow.jsx';
-import { STATUS_LABELS, STATUS_THEMES } from '../components/orderStatus.jsx';
+import { STATUS_LABELS } from '../components/orderStatus.jsx';
 import PageMeta from '../components/PageMeta.jsx';
-import Pager from '../components/Pager.jsx';
+import { useLastData } from '../hooks/useLastData.js';
 import { useLive } from '../hooks/useLive.js';
 import { formatStamp } from '../lib/format.js';
-import { Band, Body } from './Band.jsx';
+import { CARD } from './buttons.js';
+import { OrderTabs } from './Tabs.jsx';
+import Pages from './Pages.jsx';
 import Pills from './Pills.jsx';
+import Top from './Top.jsx';
 import { useSearchText } from './useSearchText.js';
 
 const FILTERS = ['status', 'cash', 'from', 'to'];
@@ -23,7 +26,8 @@ export default function AllOrdersPage() {
   const query = new URLSearchParams({ page, size: 20 });
   if (search) query.set('q', search);
   FILTERS.filter((name) => params.get(name)).forEach((name) => query.set(name, params.get(name)));
-  const { data, error, loading, refresh } = useLive(`/api/admin/orders?${query}`);
+  const { data: fresh, error, loading, refresh } = useLive(`/api/admin/orders?${query}`);
+  const data = useLastData(fresh);
 
   const setParam = (name, value) =>
     setParams(
@@ -41,10 +45,10 @@ export default function AllOrdersPage() {
   return (
     <>
       <PageMeta title="All orders" description="Every order." />
-      <Band theme={STATUS_THEMES[params.get('status')] ?? STATUS_THEMES.PREPARING}>
-        <h1 className="mb-5 text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">All orders</h1>
-        <div role="search">
-          <div className="mb-5">
+      <Top title="All orders">
+        <OrderTabs />
+        <div role="search" className={`${CARD} mb-5 p-5`}>
+          <div className="mb-4">
             <Pills label="Status" value={params.get('status') ?? ''} onChange={(status) => setParam('status', status)} options={[['', 'All'], ...Object.entries(STATUS_LABELS)]} />
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-[2fr_1fr_1fr_1fr]">
@@ -66,24 +70,22 @@ export default function AllOrdersPage() {
             <Field label="To" type="date" min={params.get('from')} {...filter('to')} />
           </div>
         </div>
-      </Band>
-      <Body>
       {error && <ErrorNotice message={error.message} onRetry={() => refresh()} />}
-      {loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-3xl bg-turmeric-soft" />}
-      {data && data.items.length === 0 && <p className="py-10 text-center text-xl">No orders match.</p>}
-      {data && data.items.length > 0 && (
-        <>
-          <ul aria-label="Orders" className="divide-y-3 divide-dashed divide-maroon-deep/20">
+      {!data && loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-3xl bg-turmeric-soft" />}
+      {data?.totalItems === 0 && <p className="py-10 text-center text-xl">No orders match.</p>}
+      {data?.totalItems > 0 && (
+        <div aria-busy={loading} className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
+          <ul aria-label="Orders" className={`${CARD} px-4 sm:px-5 divide-y divide-maroon-deep/12`}>
             {data.items.map((order) => (
-              <OrderRow key={order.orderNumber} order={order} to={`/admin/orders/${order.orderNumber}`} subtitle={`${order.customerName}, ${formatStamp(order.placedAt)}`}>
+              <OrderRow key={order.orderNumber} order={order} to={`/admin/orders/${order.orderNumber}`} subtitle={`${formatStamp(order.placedAt)}, ${order.customerName}`}>
                 <span className="text-base">{CASH_LABELS[order.codPaymentStatus]}</span>
               </OrderRow>
             ))}
           </ul>
-          <Pager page={page} data={data} onChange={(next) => setParam('page', next)} />
-        </>
+          <Pages data={data} noun="order" onChange={(next) => setParam('page', next)} />
+        </div>
       )}
-      </Body>
+      </Top>
     </>
   );
 }

@@ -9,7 +9,7 @@ import { LINK, OUTLINE, SAVE } from './buttons.js';
 import { Failure } from './parts.jsx';
 
 const URL = '/api/admin/staff';
-const BOX = 'mt-5 grid gap-4 rounded-3xl bg-white p-5 text-maroon-deep';
+const BOX = 'mt-5 grid gap-4 rounded-3xl bg-linen p-5';
 const OwnPassword = ({ field }) => <Field label="Your own password" type="password" autoFocus autoComplete="current-password" maxLength={200} {...field('yourPassword')} />;
 const needsPassword = ({ yourPassword }) => (yourPassword ? {} : { yourPassword: 'Enter your own password.' });
 

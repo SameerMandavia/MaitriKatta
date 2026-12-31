@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import Dropdown from '../components/Dropdown.jsx';
@@ -11,11 +11,11 @@ import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
-import { GREY, PINK } from '../lib/colours.js';
-import { dishTheme } from '../lib/dishThemes.js';
-import { Band, Body } from './Band.jsx';
-import { ARROW, LINK, SAVE } from './buttons.js';
-import { BackLink, Failure, Loading, Title } from './parts.jsx';
+import { ARROW, CARD, LINK, OUTLINE, SAVE } from './buttons.js';
+import { Failure, Loading } from './parts.jsx';
+import RowMenu, { ITEM } from './RowMenu.jsx';
+import { ReviewTabs } from './Tabs.jsx';
+import Top from './Top.jsx';
 
 const URL = '/api/admin/testimonials';
 const ON_HOMEPAGE = 6; // as many as the homepage asks for
@@ -60,7 +60,6 @@ function QuoteRow({ quote, index, place, last, move, refresh, countUnsaved }) {
   const [mode, setMode] = useState(null); // "edit" or "delete"
   const { busy, failure, run } = useRequest();
   const { id, reviewId, authorName, content, rating, visible } = quote;
-  const { bg, ink } = visible ? dishTheme(index) : GREY;
   const send = (request) => run(async () => { await request(); await refresh(); });
   const save = async (changes) => {
     await api.put(`${URL}/${id}`, { authorName, content, rating, visible, ...changes });
@@ -68,38 +67,39 @@ function QuoteRow({ quote, index, place, last, move, refresh, countUnsaved }) {
   };
   const what = `quote by ${authorName}`;
   return (
-    <li data-glide={id} style={{ backgroundColor: bg, color: ink }} className="relative rounded-[2rem] p-5">
+    <li data-glide={id} className="relative bg-white px-4 py-4 sm:px-5">
       {mode === 'edit' ? (
-        <div className="rounded-3xl bg-white p-4 text-maroon-deep"><QuoteForm quote={quote} button="Save quote" onSave={save} onClose={() => setMode(null)} countUnsaved={countUnsaved} /></div>
+        <QuoteForm quote={quote} button="Save quote" onSave={save} onClose={() => setMode(null)} countUnsaved={countUnsaved} />
       ) : (
         <>
-          <div className="flex items-start gap-3">
-            <div className="min-w-0 flex-1">
-              <h2 className="text-2xl leading-snug font-medium break-words whitespace-pre-line">“{content}”</h2>
-              <p className="mt-2 flex flex-wrap items-center gap-x-3 font-bold">{authorName} {rating && <Stars rating={rating} />}</p>
-              {!visible && <p>Hidden</p>}
-              {visible && place >= ON_HOMEPAGE && <p>Not shown: the homepage has room for the first {ON_HOMEPAGE}.</p>}
+          <div className="flex items-start gap-1 max-sm:flex-wrap">
+            <div className="min-w-0 flex-1 max-sm:basis-full">
+              <h2 className="font-sans text-xl leading-snug break-words whitespace-pre-line">“{content}”</h2>
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 font-bold">{authorName} {rating && <Stars rating={rating} />}</p>
+              {!visible && <p className="text-ink-soft">Hidden</p>}
+              {visible && place >= ON_HOMEPAGE && <p className="text-ink-soft">Not shown: the homepage has room for the first {ON_HOMEPAGE}.</p>}
             </div>
             <button type="button" disabled={index === 0} aria-label={`Move ${what} up`} onClick={() => move(index, -1)} className={ARROW}><ArrowUp aria-hidden="true" /></button>
             <button type="button" disabled={last} aria-label={`Move ${what} down`} onClick={() => move(index, 1)} className={ARROW}><ArrowDown aria-hidden="true" /></button>
+            <RowMenu name={what} id={`quote-${id}`}>
+              {(choose) => (reviewId ? (
+                <button type="button" onClick={choose(() => send(() => api.put(`/api/admin/reviews/${reviewId}/status`, { status: 'HIDDEN' })))} className={ITEM}><EyeOff aria-hidden="true" className="size-5 shrink-0" /> Take off the homepage</button>
+              ) : (
+                <>
+                  <button type="button" onClick={choose(() => setMode('edit'))} className={ITEM}><Pencil aria-hidden="true" className="size-5 shrink-0" /> Edit</button>
+                  <button type="button" onClick={choose(() => run(() => save({ visible: !visible })))} className={ITEM}>{visible ? <EyeOff aria-hidden="true" className="size-5 shrink-0" /> : <Eye aria-hidden="true" className="size-5 shrink-0" />} {visible ? 'Hide' : 'Show'}</button>
+                  <button type="button" onClick={choose(() => setMode('delete'))} className={`${ITEM} text-chilli`}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Delete</button>
+                </>
+              ))}
+            </RowMenu>
           </div>
-          {failure && <p role="alert" className="mt-3 rounded-2xl bg-white px-4 py-2 font-semibold text-chilli">{failure}</p>}
-          <div className="mt-2 flex flex-wrap gap-x-5">
-            {reviewId && <button type="button" aria-label={`Take off the homepage: ${what}`} aria-disabled={busy} onClick={() => send(() => api.put(`/api/admin/reviews/${reviewId}/status`, { status: 'HIDDEN' }))} className={LINK}>Take off the homepage</button>}
-            {!reviewId && mode === 'delete' && (
-              <>
-                <button type="button" autoFocus aria-disabled={busy} onClick={() => send(() => api.delete(`${URL}/${id}`))} className={LINK}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Yes, delete it</button>
-                <button type="button" onClick={() => setMode(null)} className={LINK}>Keep it</button>
-              </>
-            )}
-            {!reviewId && !mode && (
-              <>
-                <button type="button" aria-label={`Edit: ${what}`} onClick={() => setMode('edit')} className={LINK}>Edit</button>
-                <button type="button" aria-label={`${visible ? 'Hide' : 'Show'}: ${what}`} aria-disabled={busy} onClick={() => run(() => save({ visible: !visible }))} className={LINK}>{visible ? 'Hide' : 'Show'}</button>
-                <button type="button" aria-label={`Delete: ${what}`} onClick={() => setMode('delete')} className={LINK}>Delete</button>
-              </>
-            )}
-          </div>
+          <Failure>{failure}</Failure>
+          {mode === 'delete' && (
+            <div className="mt-2 flex flex-wrap gap-3">
+              <button type="button" autoFocus aria-disabled={busy} onClick={() => send(() => api.delete(`${URL}/${id}`))} className={`${SAVE} bg-chilli!`}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Yes, delete it</button>
+              <button type="button" onClick={() => setMode(null)} className={OUTLINE}>Keep it</button>
+            </div>
+          )}
         </>
       )}
     </li>
@@ -130,18 +130,14 @@ export default function QuotesPage() {
   return (
     <>
       <PageMeta title="Homepage quotes" description="What people say, on the homepage." />
-      <Band theme={PINK}>
-        <BackLink to="/admin/reviews">Back to the reviews</BackLink>
-        <Title>Homepage quotes</Title>
-        <p className="mt-3 text-xl">Visitors see the first {ON_HOMEPAGE}, in this order.</p>
-      </Band>
-      <Body>
+      <Top title="Homepage quotes" text={`Visitors see the first ${ON_HOMEPAGE}, in this order.`}>
+        <ReviewTabs />
         {(error || failure) && <div className="mb-6"><ErrorNotice message={failure ?? error.message} onRetry={() => refresh()} /></div>}
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_24rem]">
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
           {loading && <Loading />}
           {data && quotes.length === 0 && <p className="text-xl">No quotes yet. The homepage leaves this part out until there is one.</p>}
           {quotes.length > 0 && (
-            <ol ref={listRef} aria-label="Quotes" className="grid min-w-0 gap-4">
+            <ol ref={listRef} aria-label="Quotes" className={`${CARD} min-w-0 divide-y divide-maroon-deep/12 overflow-hidden`}>
               {quotes.map((quote, index) => (
                 <QuoteRow
                   key={quote.id}
@@ -157,14 +153,14 @@ export default function QuotesPage() {
             </ol>
           )}
           {data && (
-            <section aria-labelledby="add" className="rounded-[2rem] bg-turmeric-soft p-6">
-              <h2 id="add" className="text-3xl leading-none font-extrabold">Add a quote</h2>
-              <p className="mt-2 mb-4">Only real words, from someone who said you may use them.</p>
+            <section aria-labelledby="add" className={`${CARD} p-5 sm:p-6`}>
+              <h2 id="add" className="text-2xl leading-tight font-extrabold">Add a quote</h2>
+              <p className="mb-4 leading-snug text-ink-soft">Only real words, from someone who said you may use them.</p>
               <QuoteForm button="Add quote" countUnsaved={countUnsaved} onSave={async (body) => { await api.post(URL, body); await refresh(); }} />
             </section>
           )}
         </div>
-      </Body>
+      </Top>
     </>
   );
 }

@@ -1,9 +1,9 @@
 import { formatPaise } from '../lib/format.js';
 import { STATUS_ICONS } from '../components/orderStatus.jsx';
-import { SOLID } from './buttons.js';
+import { OUTLINE, SAVE } from './buttons.js';
 
-/** The one thing to do next with an order. Renders nothing when it is finished. */
-export default function NextStepButton({ order, actions, className = '' }) {
+/** The one thing to do next with an order. `quiet` is for where others matter more. Renders nothing when it is finished. */
+export default function NextStepButton({ order, actions, quiet = false, className = '' }) {
   const next = { PLACED: 'PREPARING', PREPARING: 'OUT_FOR_DELIVERY', OUT_FOR_DELIVERY: 'DELIVERED' }[order.status];
   const steps = {
     PLACED: ['Start preparing', () => actions.moveTo('PREPARING')],
@@ -23,7 +23,7 @@ export default function NextStepButton({ order, actions, className = '' }) {
       aria-label={`${label}: ${order.orderNumber}`}
       aria-disabled={actions.busy}
       onClick={onClick}
-      className={`${SOLID} ${className}`}
+      className={`${quiet ? OUTLINE : SAVE} ${className}`}
     >
       <Icon aria-hidden="true" className="size-5 shrink-0" />
       {label}

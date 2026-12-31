@@ -42,7 +42,8 @@ group('staff accounts', () => {
     const tiles = within(await screen.findByRole('list', { name: 'Staff' })).getAllByRole('listitem');
     expect(tiles[0]).toHaveTextContent('This is you');
     expect(within(tiles[0]).queryByRole('button', { name: /Switch off/ })).not.toBeInTheDocument();
-    await click('Switch off: Ravi');
+    await click('More for Ravi');
+    await click('Switch off');
     expect(sent(fetchMock, 'PUT')).toHaveLength(0);
     await click('Yes, switch off');
     expect(await screen.findByText(/Ravi is logged out/)).toBeInTheDocument();

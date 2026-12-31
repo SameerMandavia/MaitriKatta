@@ -1,7 +1,7 @@
 import { formatDate, formatPaise } from '../lib/format.js';
 
 /** An offer as visitors see it. The heading level depends on where it is shown. */
-export default function OfferTile({ offer, theme, as: Tag = 'li', heading: Heading = 'h3', children }) {
+export default function OfferTile({ offer, theme, as: Tag = 'li', heading: Heading = 'h3' }) {
   return (
     <Tag
       style={{ backgroundColor: theme.bg, color: theme.ink }}
@@ -18,7 +18,6 @@ export default function OfferTile({ offer, theme, as: Tag = 'li', heading: Headi
         <p className="mt-1 max-w-md break-words">{offer.description}</p>
         {offer.endsAt && <p className="mt-3 font-semibold">Until {formatDate(offer.endsAt)}</p>}
       </div>
-      {children}
     </Tag>
   );
 }

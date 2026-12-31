@@ -16,7 +16,7 @@ export default function Popup({ anchor, onClose, whole = false, className = '', 
     const popup = ref.current;
     popup.showPopover?.(); // puts it above anything that would cut it off
     const place = (event) => {
-      if (event && popup.contains(event.target)) return;
+      if (event?.type === 'scroll' && popup.contains(event.target)) return;
       const box = anchor.current.getBoundingClientRect();
       const { clientWidth, clientHeight } = document.documentElement;
       const scrolled = popup.scrollTop;

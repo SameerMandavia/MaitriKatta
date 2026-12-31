@@ -1,13 +1,13 @@
 import { createContext, useContext } from 'react';
 import { useApi } from '../hooks/useApi.js';
-import { loadMenu } from '../lib/menu.js';
+import { loadAll } from '../lib/menu.js';
 import Photo from './Photo.jsx';
 
 const DishPhotos = createContext(new Map());
 
 /** Orders do not carry photos, so they come from the menu. */
 export function DishPhotosProvider({ children }) {
-  const { data } = useApi('/api/dishes', loadMenu);
+  const { data } = useApi('/api/dishes', loadAll);
   return <DishPhotos value={new Map(data?.map((dish) => [dish.id, dish.imageUrl]))}>{children}</DishPhotos>;
 }
 

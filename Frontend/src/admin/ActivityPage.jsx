@@ -5,18 +5,17 @@ import ErrorNotice from '../components/ErrorNotice.jsx';
 import Field from '../components/Field.jsx';
 import More from '../components/More.jsx';
 import PageMeta from '../components/PageMeta.jsx';
-import Pager from '../components/Pager.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useLastData } from '../hooks/useLastData.js';
 import { useLive } from '../hooks/useLive.js';
-import { PINK } from '../lib/colours.js';
 import { formatClock, formatDay } from '../lib/format.js';
 import { indiaDay } from '../lib/indiaDays.js';
 import { changes, describe, groupOf, GROUPS } from './activity.js';
-import { Body } from './Band.jsx';
+import { CARD } from './buttons.js';
+import Pages from './Pages.jsx';
 import { Loading } from './parts.jsx';
 import Pills from './Pills.jsx';
-import { SettingsBand } from './SettingsFrame.jsx';
+import { SettingsFrame } from './SettingsFrame.jsx';
 
 const ICONS = { orders: ReceiptText, menu: UtensilsCrossed, offers: Tag, customers: MessageCircle, settings: Settings, staff: Users };
 const MOST_LINES = 6;
@@ -44,14 +43,14 @@ function Entry({ entry }) {
   const Icon = ICONS[group];
   return (
     <li className="grid grid-cols-[auto_1fr] gap-x-4 py-3 sm:grid-cols-[auto_1fr_auto] sm:px-3">
-      <span aria-hidden="true" style={{ backgroundColor: bg, color: ink }} className="plate grid size-14 place-items-center border-[3px]!"><Icon className="size-6" /></span>
+      <span aria-hidden="true" style={{ backgroundColor: bg, color: ink }} className="plate grid size-11 place-items-center border-[3px]!"><Icon className="size-5" /></span>
       <div className="min-w-0 self-center">
-        <p className="text-xl leading-snug break-words">
+        <p className="leading-snug break-words">
           <strong className="font-display font-bold">{entry.actorName}</strong> {before} {to ? <Link to={to} className="font-semibold underline underline-offset-4">{name}</Link> : <span className="font-semibold">{name}</span>} {after}
         </p>
         <Details entry={entry} />
       </div>
-      <p className="text-ink-soft max-sm:col-start-2 sm:pt-3"><time dateTime={entry.createdAt}>{formatClock(entry.createdAt)}</time></p>
+      <p className="text-ink-soft max-sm:col-start-2 sm:pt-2"><time dateTime={entry.createdAt}>{formatClock(entry.createdAt)}</time></p>
     </li>
   );
 }
@@ -92,11 +91,10 @@ export default function ActivityPage() {
   return (
     <>
       <PageMeta title="Activity log" description="Who changed what." />
-      <SettingsBand title="Activity log" theme={about ? GROUPS[about].theme : PINK}>
-        <p className="mt-3 max-w-2xl text-xl">Who changed what, and when. Nobody can edit or delete what is written here.</p>
-        <div role="search" className="mt-6">
+      <SettingsFrame title="Activity log" text="Who changed what, and when. Nobody can edit or delete what is written here.">
+        <div role="search" className={`${CARD} mb-5 p-5`}>
           <Pills label="About" options={[['', 'Everything'], ...Object.entries(GROUPS).map(([key, { label }]) => [key, label])]} value={about} onChange={(next) => setParam('about', next)} />
-          <div className="mt-5 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-3">
+          <div className="mt-4 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-3">
             <div className="col-span-2 md:col-span-1">
               <Field label="Who" as={Dropdown} options={[['', 'Anybody'], ...(staff.data ?? []).map(({ id, name }) => [id, name])]} {...filter('who')} />
             </div>
@@ -104,28 +102,26 @@ export default function ActivityPage() {
             <Field label="To" type="date" min={params.get('from')} max={today} {...filter('to')} />
           </div>
         </div>
-      </SettingsBand>
-      <Body>
         {error && <div className="mb-6"><ErrorNotice message={error.message} onRetry={() => refresh()} /></div>}
         {!data && loading && <Loading />}
         {data && (
           <div aria-busy={loading} className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
-            {data.items.length === 0 ? <p className="py-10 text-center text-xl">Nothing was changed.</p> : (
+            {data.totalItems === 0 ? <p className="py-10 text-center text-xl">Nothing was changed.</p> : (
               <>
                 {byDay(data.items).map(({ day, entries }) => (
-                  <section key={day} aria-labelledby={`day-${day}`} className="mb-10">
-                    <h2 id={`day-${day}`} className="mb-2 text-3xl leading-none font-extrabold">{day === today ? 'Today' : formatDay(day)}</h2>
-                    <ul className="divide-y-3 divide-dashed divide-maroon-deep/20">
+                  <section key={day} aria-labelledby={`day-${day}`} className={`${CARD} mb-5 p-5`}>
+                    <h2 id={`day-${day}`} className="mb-1 text-2xl leading-tight font-extrabold">{day === today ? 'Today' : formatDay(day)}</h2>
+                    <ul className="divide-y divide-maroon-deep/12">
                       {entries.map((entry) => <Entry key={entry.id} entry={entry} />)}
                     </ul>
                   </section>
                 ))}
-                <Pager page={data.page} data={data} noun="change" onChange={(next) => setParam('page', next)} />
+                <Pages data={data} noun="change" onChange={(next) => setParam('page', next)} />
               </>
             )}
           </div>
         )}
-      </Body>
+      </SettingsFrame>
     </>
   );
 }

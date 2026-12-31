@@ -34,10 +34,12 @@
   --color-maroon-deep: #48111b;
   --color-cream: #fff3d6;
   --color-leaf: #0f6b4f;
+  --color-leaf-deep: #0b4a38; /* the side menu of the dashboard */
   --color-fresh: #1fa35b;
   --color-wine: #5a0c26; /* text on rose */
   --color-ink: #35121a;
   --color-ink-soft: #6f4a50;
+  --color-linen: #f9f4f1; /* behind the white panels of the dashboard */
 
   --font-display: 'Baloo 2 Variable', system-ui, sans-serif;
   --font-sans: 'Mukta', system-ui, sans-serif;

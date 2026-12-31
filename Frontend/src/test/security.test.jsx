@@ -52,6 +52,7 @@ describe('the second step for staff', () => {
         return { recoveryCodes: ['aaaa-bbbb', 'cccc-dddd'] };
       },
     });
+    await click('More for Owner');
     await click('Add a second step');
     await type('Your own password', 'my-own-password');
     await click('Continue');
@@ -68,6 +69,7 @@ describe('the second step for staff', () => {
     expect(await screen.findByText('Logs in with a password and a code')).toBeInTheDocument();
     await click('I have them');
     expect(screen.queryByRole('list', { name: 'Recovery codes' })).not.toBeInTheDocument();
+    await click('More for Owner');
     expect(await screen.findByRole('button', { name: 'Remove second step' })).toBeInTheDocument();
   });
 

@@ -68,9 +68,10 @@ function useRinging() {
   return [ringing, setRinging];
 }
 
-/** Follows the orders in progress on every page of the dashboard, and tells about new ones by sound and message. */
+/** Follows the orders in progress, and what else waits, on every page of the dashboard. Tells about new orders by sound and message. */
 export function OpenOrdersProvider({ children }) {
   const live = useLive(PATH);
+  const overview = useLive('/api/admin/overview');
   const orders = live.data?.items;
   const [sound, toggleSound] = useSound();
   const [ringing, setRinging] = useRinging();
@@ -107,7 +108,7 @@ export function OpenOrdersProvider({ children }) {
   useEffect(() => {
     if (waiting === 0) setRinging(false); // taken care of on another device
   }, [waiting, setRinging]);
-  return <OpenOrders value={{ ...live, waiting, fresh: waiting ? fresh : [], sound, toggleSound, ringing }}>{children}</OpenOrders>;
+  return <OpenOrders value={{ ...live, overview, waiting, fresh: waiting ? fresh : [], sound, toggleSound, ringing }}>{children}</OpenOrders>;
 }
 
 export const useOpenOrders = () => useContext(OpenOrders);
