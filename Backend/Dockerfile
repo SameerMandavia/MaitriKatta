@@ -7,7 +7,7 @@ COPY src src
 # The tests run in GitHub Actions. They need a database.
 RUN mvn -B -q package -DskipTests
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN adduser -D -H api && mkdir -p /data/uploads && chown -R api /data
 USER api
 WORKDIR /data
