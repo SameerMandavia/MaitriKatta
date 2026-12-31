@@ -9,18 +9,21 @@ import { useForm } from '../hooks/useForm.js';
 import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
+import { GREEN, GREY, PINK } from '../lib/colours.js';
 import { formatDay } from '../lib/format.js';
+import { newPasswordError } from '../lib/validation.js';
 import { Body } from './Band.jsx';
 import { LINK, OUTLINE, SAVE, SOLID } from './buttons.js';
 import { Failure, Loading, Message } from './parts.jsx';
 import { SettingsBand } from './SettingsFrame.jsx';
+import { TwoStepOff, TwoStepSetup } from './TwoStep.jsx';
 
 const URL = '/api/admin/staff';
-const GREEN = { bg: '#0f6b4f', ink: '#fff3d6' };
-const PINK = { bg: '#f7a3b5', ink: '#5a0c26' };
-const GREY = { bg: '#6f4a50', ink: '#fff3d6' };
 
-const passwordError = (password) => (password.length < 12 || password.length > 72) && { password: 'Use 12 to 72 characters.' };
+const passwordError = (password) => {
+  const error = newPasswordError(password, 12);
+  return error && { password: error };
+};
 const ownError = (password) => !password && { yourPassword: 'Enter your own password.' };
 
 const OwnPassword = ({ label, field }) => <Field label={label} type="password" autoComplete="current-password" maxLength={200} {...field('yourPassword')} />;
@@ -59,7 +62,7 @@ function PasswordForm({ person, isMe, onDone, onClose }) {
 }
 
 function Person({ person, isMe, refresh, say }) {
-  const [open, setOpen] = useState(null); // 'password' or 'off'
+  const [open, setOpen] = useState(null); // 'password', 'off', 'two-step' or 'two-step-off'
   const { busy, failure, run } = useRequest();
   const { bg, ink } = !person.enabled ? GREY : isMe ? GREEN : PINK;
   const setEnabled = async (enabled) => {
@@ -79,9 +82,14 @@ function Person({ person, isMe, refresh, say }) {
         </div>
       </div>
       <p className="mt-4 font-semibold">{!person.enabled ? 'Switched off, cannot log in' : isMe ? 'This is you' : `Works here since ${formatDay(person.createdAt)}`}</p>
+      {person.enabled && <p>{person.twoStep ? 'Logs in with a password and a code' : 'Logs in with only a password'}</p>}
       {failure && <p role="alert" className="mt-3 rounded-2xl bg-white px-3 py-2 font-semibold text-chilli">{failure}</p>}
       {open === 'password' && (
         <PasswordForm person={person} isMe={isMe} onClose={() => setOpen(null)} onDone={() => { setOpen(null); say(isMe ? 'Your password was changed. Other devices are logged out.' : `${person.name} has a new password. Please pass it on in person.`); }} />
+      )}
+      {open === 'two-step' && <TwoStepSetup email={person.email} onOn={refresh} onClose={() => setOpen(null)} onDone={() => { setOpen(null); say('Your login now has a second step. Your other devices are logged out.'); }} />}
+      {open === 'two-step-off' && (
+        <TwoStepOff person={person} isMe={isMe} onClose={() => setOpen(null)} onDone={async () => { setOpen(null); say(isMe ? 'Your login has no second step any more.' : `${person.name} can log in with only the password.`); await refresh(); }} />
       )}
       {open === 'off' && (
         <div className="mt-4">
@@ -97,6 +105,8 @@ function Person({ person, isMe, refresh, say }) {
           {person.enabled
             ? <button type="button" aria-label={isMe ? undefined : `New password for ${person.name}`} onClick={() => setOpen('password')} className={SOLID}>{isMe ? 'Change my password' : 'New password'}</button>
             : <button type="button" aria-label={`Switch on: ${person.name}`} aria-disabled={busy} onClick={() => setEnabled(true)} className={SOLID}>Switch on</button>}
+          {isMe && !person.twoStep && <button type="button" onClick={() => setOpen('two-step')} className={LINK}>Add a second step</button>}
+          {person.enabled && person.twoStep && <button type="button" aria-label={isMe ? undefined : `Remove second step: ${person.name}`} onClick={() => setOpen('two-step-off')} className={LINK}>Remove second step</button>}
           {person.enabled && !isMe && <button type="button" aria-label={`Switch off: ${person.name}`} onClick={() => setOpen('off')} className={LINK}>Switch off</button>}
           <Link to={`/admin/settings/activity?who=${person.id}`} aria-label={`Activity of ${person.name}`} className={LINK}>Activity</Link>
         </div>

@@ -1,11 +1,11 @@
 import Field from '../components/Field.jsx';
+import { YELLOW } from '../lib/colours.js';
 import { formatPaise } from '../lib/format.js';
 import { paise } from '../lib/money.js';
 import { Body } from './Band.jsx';
 import { SaveBar, SettingsBand, SettingsPage } from './SettingsFrame.jsx';
 import { useSettingsForm } from './useSettingsForm.js';
 
-const YELLOW = { bg: '#f7b51d', ink: '#48111b' };
 const MOST_PLATES = 7;
 const FIELDS = {
   freeDeliveryRadiusKm: 'number',

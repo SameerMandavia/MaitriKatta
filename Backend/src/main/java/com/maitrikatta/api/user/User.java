@@ -89,6 +89,10 @@ public class User {
         return true;
     }
 
+    public void endSessions() {
+        tokenVersion++;
+    }
+
     /** Ends every session, so whoever knew the old password is logged out. */
     public void changePassword(String newHash) {
         passwordHash = newHash;

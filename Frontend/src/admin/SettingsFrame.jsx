@@ -5,7 +5,7 @@ import { SAVE } from './buttons.js';
 import OneThing from './OneThing.jsx';
 import { Failure, Title } from './parts.jsx';
 
-const TABS = [['hours', 'Opening hours'], ['delivery', 'Delivery and orders'], ['restaurant', 'Restaurant'], ['policies', 'Policy pages'], ['staff', 'Staff'], ['activity', 'Activity log']];
+const TABS = [['hours', 'Opening hours'], ['delivery', 'Delivery and orders'], ['restaurant', 'Restaurant'], ['policies', 'Policy pages'], ['staff', 'Staff'], ['activity', 'Activity log'], ['problems', 'Problems']];
 
 /** The top of every settings page. */
 export function SettingsBand({ title, theme, children }) {

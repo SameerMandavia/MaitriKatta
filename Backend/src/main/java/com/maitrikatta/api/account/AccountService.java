@@ -6,6 +6,7 @@ import com.maitrikatta.api.common.ApiException;
 import com.maitrikatta.api.common.TextSanitizer;
 import com.maitrikatta.api.content.ContentService;
 import com.maitrikatta.api.orders.OrderService;
+import com.maitrikatta.api.sms.PhoneCodes;
 import com.maitrikatta.api.user.User;
 import com.maitrikatta.api.user.UserRepository;
 import java.time.Clock;
@@ -27,15 +28,17 @@ public class AccountService {
     private final AddressRepository addresses;
     private final OrderService orders;
     private final ContentService content;
+    private final PhoneCodes phoneCodes;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
     AccountService(UserRepository users, AddressRepository addresses, OrderService orders, ContentService content,
-                   PasswordEncoder passwordEncoder, Clock clock) {
+                   PhoneCodes phoneCodes, PasswordEncoder passwordEncoder, Clock clock) {
         this.users = users;
         this.addresses = addresses;
         this.orders = orders;
         this.content = content;
+        this.phoneCodes = phoneCodes;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
     }
@@ -106,6 +109,7 @@ public class AccountService {
         orders.removePersonalDetails(userId);
         addresses.deleteAllOf(userId);
         content.deleteMessagesFrom(user.getPhone());
+        phoneCodes.forget(user.getPhone());
         user.delete(clock.instant());
     }
 

@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
 import PageMeta from '../components/PageMeta.jsx';
+import { GREEN, YELLOW } from '../lib/colours.js';
 import { Body } from './Band.jsx';
 import OneThing from './OneThing.jsx';
 import { SettingsBand } from './SettingsFrame.jsx';
 
-const GREEN = { bg: '#0f6b4f', ink: '#fff3d6' };
-const YELLOW = { bg: '#f7b51d', ink: '#48111b' };
 
 function Policies({ policies }) {
   const waiting = policies.filter((policy) => policy.needsReview).length;

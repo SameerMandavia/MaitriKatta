@@ -1,14 +1,15 @@
+import { GREEN, GREY, PINK, RED, YELLOW } from './colours.js';
 import { formatClock, formatDateTime } from './format.js';
 
 /** The steps of an order as its customer sees them, with the colours of the page at each step. */
 export const STEPS = ['PLACED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
 
 export const TRACKING = {
-  PLACED: { headline: 'We have your order', label: 'Placed', theme: { bg: '#f7b51d', ink: '#48111b' } },
-  PREPARING: { headline: 'Your food is being cooked', label: 'Cooking', theme: { bg: '#c9252d', ink: '#fff3d6' } },
-  OUT_FOR_DELIVERY: { headline: 'On its way to you', label: 'On its way', theme: { bg: '#f7a3b5', ink: '#5a0c26' } },
-  DELIVERED: { headline: 'Enjoy your food', label: 'Delivered', theme: { bg: '#0f6b4f', ink: '#fff3d6' } },
-  CANCELLED: { headline: 'Order cancelled', label: 'Cancelled', theme: { bg: '#6f4a50', ink: '#fff3d6' } },
+  PLACED: { headline: 'We have your order', label: 'Placed', theme: YELLOW },
+  PREPARING: { headline: 'Your food is being cooked', label: 'Cooking', theme: RED },
+  OUT_FOR_DELIVERY: { headline: 'On its way to you', label: 'On its way', theme: PINK },
+  DELIVERED: { headline: 'Enjoy your food', label: 'Delivered', theme: GREEN },
+  CANCELLED: { headline: 'Order cancelled', label: 'Cancelled', theme: GREY },
 };
 
 export const isFinished = (order) => ['DELIVERED', 'CANCELLED'].includes(order.status);

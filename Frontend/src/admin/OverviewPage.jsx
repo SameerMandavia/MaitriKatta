@@ -3,14 +3,13 @@ import ErrorNotice from '../components/ErrorNotice.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import Photo from '../components/Photo.jsx';
 import { useLive } from '../hooks/useLive.js';
+import { GREEN, RED, YELLOW } from '../lib/colours.js';
 import { formatPaise } from '../lib/format.js';
 import { Band, Body } from './Band.jsx';
+import BeforeOpening from './BeforeOpening.jsx';
 import { Title } from './parts.jsx';
 import Sales from './Sales.jsx';
 
-const RED = { bg: '#c9252d', ink: '#fff3d6' };
-const YELLOW = { bg: '#f7b51d', ink: '#48111b' };
-const GREEN = { bg: '#0f6b4f', ink: '#fff3d6' };
 
 /** Everything that waits for the admin: how many, what, and where to deal with it. */
 const waiting = (now) => [
@@ -19,6 +18,7 @@ const waiting = (now) => [
   [now.newReviews, 'new review', 'new reviews', '/admin/reviews'],
   [now.lowStockDishes, 'dish low in stock', 'dishes low in stock', '/admin/menu'],
   [now.uncollectedOrders, `order with ${formatPaise(now.uncollectedPaise)} cash due`, `orders with ${formatPaise(now.uncollectedPaise)} cash due`, '/admin/orders/all?status=DELIVERED&cash=PENDING'],
+  [now.problems, 'problem on the site', 'problems on the site', '/admin/settings/problems'],
 ].filter(([count]) => count > 0);
 
 function Today({ now }) {
@@ -64,7 +64,7 @@ export default function OverviewPage() {
         </div>
         {error && <div className="mt-6"><ErrorNotice message={error.message} onRetry={() => refresh()} /></div>}
       </Band>
-      <Body><Sales /></Body>
+      <Body><BeforeOpening /><Sales /></Body>
     </>
   );
 }

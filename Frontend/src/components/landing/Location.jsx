@@ -39,7 +39,7 @@ export default function Location() {
           <svg aria-hidden="true" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
             <path d="M-20 90L640 40M-20 260L640 210M120-20L170 400M420-20L390 400" stroke="#fff" strokeWidth="26" />
             <path d="M-20 180L640 120M270-20L290 400" stroke="#fff" strokeWidth="12" />
-            <path d="M440 240h130v90H440z" fill="#0f6b4f" opacity=".3" />
+            <path d="M440 240h130v90H440z" className="fill-leaf" opacity=".3" />
           </svg>
           <MapPin aria-hidden="true" className="absolute top-1/2 left-1/2 size-14 -translate-x-1/2 -translate-y-full fill-chilli text-white" />
         </div>

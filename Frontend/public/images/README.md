@@ -25,7 +25,7 @@ restaurant's own food: replace them before launch. Every other file in `dishes` 
 | `dishes/paneer-butter-masala.jpg` | <https://wordpress.org/photos/photo/3165c5006e/> |
 | `dishes/dal-makhani.jpg` | <https://commons.wikimedia.org/w/index.php?curid=26658814> |
 | `dishes/garlic-naan.jpg` | <https://wordpress.org/photos/photo/383680fd2d/> |
-| `dishes/chicken-biryani.jpg` | <https://wordpress.org/photos/photo/62659fa831/> |
+| `dishes/chicken-biryani.jpg` | <https://commons.wikimedia.org/wiki/File:National_Bombay_Biryani.jpg> |
 | `dishes/gulab-jamun.jpg` | <https://www.rawpixel.com/image/6036467/gulab-jamun-free-public-domain-cc0-photo> |
 | `dishes/dal-tadka.jpg` | <https://www.rawpixel.com/image/5970798/spicy-indian-curry> |
 | `dishes/masala-chai.jpg`, `story-chai.jpg` | <https://www.rawpixel.com/image/5906944/free-masala-chai-rattan-tray-top-view> |

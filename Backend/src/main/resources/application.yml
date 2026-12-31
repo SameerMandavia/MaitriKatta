@@ -74,6 +74,14 @@ app:
     public-key: ${PUSH_PUBLIC_KEY:}
     private-key: ${PUSH_PRIVATE_KEY:}
     contact: ${PUSH_CONTACT:}
+  sms:   # "off", "msg91", or "fake" for development: messages then appear in the log
+    provider: ${SMS_PROVIDER:off}
+    msg91-auth-key: ${MSG91_AUTH_KEY:}
+    msg91-code-template: ${MSG91_CODE_TEMPLATE_ID:}
+    msg91-order-template: ${MSG91_ORDER_TEMPLATE_ID:}
+  robots:   # Cloudflare Turnstile, for whoever asks for a text message; off while the keys are empty
+    site-key: ${TURNSTILE_SITE_KEY:}
+    secret-key: ${TURNSTILE_SECRET_KEY:}
   content-security-policy: "default-src 'none'; frame-ancestors 'none'"
   admin-seed:
     name: ${ADMIN_NAME:Restaurant Admin}

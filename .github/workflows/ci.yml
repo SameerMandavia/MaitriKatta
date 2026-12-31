@@ -1,0 +1,87 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "30 2 * * 1" # weekly, as new weaknesses are found in old packages
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: ./mvnw -B verify
+
+  # Starts everything as on a real server, and tries a backup
+  hosting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Settings of a throwaway site
+        run: |
+          {
+            echo "DOMAIN=localhost"
+            echo "DB_PASSWORD=$(openssl rand -hex 32)"
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+            echo "NOMINATIM_USER_AGENT=ci-check/1.0"
+            echo "ADMIN_EMAIL=owner@example.com"
+            echo "ADMIN_PASSWORD=$(openssl rand -hex 16)"
+          } > .env
+      - run: docker compose up -d --build --wait --wait-timeout 300
+      - name: The site, the API and missing files answer as they should
+        run: |
+          answers() { [ "$(curl -sk -o /dev/null -w '%{http_code}' "https://localhost$1")" = "$2" ] || { echo "$1 is not $2"; exit 1; }; }
+          answers / 200
+          answers /menu 200
+          answers /healthz 200
+          answers /api/settings 200
+          answers /api/admin/overview 401
+          answers /assets/missing.js 404
+          answers /actuator/health/db 200 # a page of the app, not the server's own
+          curl -skI https://localhost/ | grep -i strict-transport-security
+      - name: A backup can be put back
+        run: |
+          docker compose exec backup bash /deploy/backup.sh now
+          docker compose stop api
+          docker compose run --rm restore "$(date -u +%F)"
+          docker compose up -d --wait --wait-timeout 300
+          curl -skf https://localhost/api/dishes > /dev/null
+      - if: failure()
+        run: docker compose ps -a && docker compose logs --tail 100

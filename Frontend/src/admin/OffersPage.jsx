@@ -11,7 +11,8 @@ import { dishTheme } from '../lib/dishThemes.js';
 import { formatDate } from '../lib/format.js';
 import { Band, Body } from './Band.jsx';
 import { LINK } from './buttons.js';
-import { codeState, GREY, OFFER_STATES, offerState } from './offers.js';
+import { GREY } from '../lib/colours.js';
+import { codeState, OFFER_STATES, offerState } from './offers.js';
 import { Loading, Message, Title } from './parts.jsx';
 import PromoTicket from './PromoTicket.jsx';
 

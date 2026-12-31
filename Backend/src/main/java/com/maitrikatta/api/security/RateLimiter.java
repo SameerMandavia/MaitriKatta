@@ -26,7 +26,16 @@ public class RateLimiter {
         /** Deleting an account asks for the password, so this slows guessing too. */
         DELETE_PER_USER(5, Duration.ofMinutes(10)),
         /** Changes to staff accounts ask for the admin's own password. */
-        STAFF_PASSWORD_PER_USER(10, Duration.ofMinutes(10));
+        STAFF_PASSWORD_PER_USER(10, Duration.ofMinutes(10)),
+        /** Whoever gets here knows the password already, so guessing the code must take years. */
+        TWO_STEP_PER_USER(10, Duration.ofHours(1)),
+        CODE_AGAIN_PER_PHONE(1, Duration.ofSeconds(30)),
+        CODE_PER_PHONE(5, Duration.ofHours(1)),
+        CODE_PER_IP(20, Duration.ofHours(1)),
+        /** The most codes that somebody can make the restaurant pay for. Counted apart, so that sign-ups never block resets. */
+        CODE_TOTAL(200, Duration.ofHours(1)),
+        RESET_PER_IP(20, Duration.ofHours(1)),
+        PROBLEM_PER_IP(20, Duration.ofHours(1));
 
         private final int attempts;
         private final Duration window;

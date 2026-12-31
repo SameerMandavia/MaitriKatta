@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { earlyScript } from './src/lib/early.js';
 import { photoCopiesPlugin } from './vite-photos.js';
 
 const PUBLIC_PAGES = ['/', '/menu', '/policies/terms', '/policies/privacy', '/policies/cancellation-refund'];
@@ -40,24 +42,54 @@ function seoFiles(siteUrl) {
   };
 }
 
-/** Opens the connection to the API while the scripts are still loading. */
-const preconnect = (apiUrl) => ({
-  name: 'preconnect',
-  transformIndexHtml: () => (apiUrl ? [{ tag: 'link', attrs: { rel: 'preconnect', href: new URL(apiUrl).origin, crossorigin: 'use-credentials' }, injectTo: 'head' }] : []),
-});
+/**
+ * Asks the API for the first dishes while the scripts are still loading, and tells the browser what this page may load
+ * and run, so that text which slips through somewhere can never become a script. The build only: while developing, Vite
+ * needs scripts of its own.
+ */
+function firstLines(apiUrl) {
+  const api = apiUrl ? new URL(apiUrl).origin : '';
+  const early = earlyScript(apiUrl);
+  const policy = [
+    "default-src 'none'",
+    // Turnstile, which keeps robots from asking for text messages
+    'frame-src https://challenges.cloudflare.com',
+    `script-src 'self' https://challenges.cloudflare.com 'sha256-${createHash('sha256').update(early).digest('base64')}'`,
+    "style-src 'self'",
+    "font-src 'self' data:",
+    `img-src 'self' data: blob: ${api}`,
+    `connect-src 'self' ${api}`,
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "form-action 'self'",
+    "base-uri 'none'",
+  ].map((line) => line.trim()).join('; ');
+  return {
+    name: 'first-lines',
+    apply: 'build',
+    transformIndexHtml: (html) => html.replace(/<meta charset[^>]*>/, (charset) => `${charset}
+    <meta http-equiv="Content-Security-Policy" content="${policy}" />
+    <script>${early}</script>`),
+  };
+}
 
-export default defineConfig(({ mode }) => ({
-  plugins: [
-    react(),
-    tailwindcss(),
-    photoCopiesPlugin(),
-    preconnect(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL),
-    seoFiles((loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL ?? '').replace(/\/+$/, '')),
-  ],
-  // The backend only accepts its configured origin, so do not drift to another port
-  server: { port: 5173, strictPort: true },
-  test: {
-    environment: 'jsdom',
-    setupFiles: './src/test/setup.js',
-  },
-}));
+export default defineConfig(({ mode }) => {
+  const { VITE_API_URL: apiUrl = 'http://localhost:8080', VITE_SITE_URL: siteUrl = '' } = loadEnv(mode, process.cwd(), 'VITE_');
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      photoCopiesPlugin(),
+      firstLines(apiUrl),
+      seoFiles(siteUrl.replace(/\/+$/, '')),
+    ],
+    // The backend only accepts its configured origin, so do not drift to another port
+    server: { port: 5173, strictPort: true },
+    // Lets a reported problem be traced to the line it came from. Browsers fetch these only for their developer tools.
+    build: { sourcemap: true },
+    test: {
+      environment: 'jsdom',
+      setupFiles: './src/test/setup.js',
+    },
+  };
+});

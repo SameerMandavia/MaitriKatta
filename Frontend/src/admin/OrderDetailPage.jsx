@@ -120,7 +120,7 @@ function OrderDetail({ data, refresh }) {
                 {order.review.comment && <p className="mt-1 text-xl leading-snug break-words whitespace-pre-line">“{order.review.comment}”</p>}
               </section>
             )}
-            <section aria-labelledby="deliver-to" className="rounded-[2rem] bg-rose p-6 text-[#5a0c26]">
+            <section aria-labelledby="deliver-to" className="rounded-[2rem] bg-rose p-6 text-wine">
               <h2 id="deliver-to" className="mb-2 text-3xl leading-none font-extrabold">Deliver to</h2>
               <p className="text-xl font-semibold break-words">{order.customerName}</p>
               <p className="break-words">{order.deliveryAddress}</p>

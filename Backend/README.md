@@ -2,6 +2,8 @@
 
 Spring Boot 4.1, Java 17+, MySQL 8, Flyway.
 
+To put the site online, see [HOSTING.md](../HOSTING.md).
+
 ## Run locally
 
 1. Create the database and its user (run as the MySQL root user, with your own password):
@@ -41,7 +43,10 @@ With no profile the app uses the secure settings, so browser logins over plain H
 
 | Method and path | Access |
 |---|---|
-| `POST /api/auth/register`, `/login`, `/logout` | Public |
+| `POST /api/auth/register`, `/login`, `/logout` | Public. `code` is the code from the text message for a sign-up, and that of the authenticator app for staff who have one |
+| `POST /api/auth/codes` | Public. Sends a code by text message. `purpose`: `SIGN_UP` or `PASSWORD_RESET` |
+| `POST /api/auth/password-reset` | Public. A new password for a customer, with the code |
+| `POST /api/problems` | Public. An error in somebody's browser. At most 20 an hour per visitor |
 | `GET /api/categories`, `/api/dishes`, `/api/dishes/{id}` | Public. Dish filters: `q`, `category` (slug), `veg`, `popular`, `minPricePaise`, `maxPricePaise` |
 | `GET /api/restaurant/status`, `/api/restaurant/delivery-slots` | Public. Open or closed now, next opening, times for scheduled orders |
 | `GET /api/offers`, `/api/testimonials` | Public. Running offers and approved testimonials |
@@ -83,6 +88,9 @@ With no profile the app uses the secure settings, so browser logins over plain H
 | `GET`, `POST` on `/api/admin/staff` | Admin. A new account needs `yourPassword`, that of the admin who asks |
 | `PUT /api/admin/staff/{id}/enabled` | Admin. Switching an account off logs that person out at once |
 | `PUT /api/admin/staff/{id}/password` | Admin. Your own, or a new one for somebody who forgot theirs. Needs `yourPassword` |
+| `POST /api/admin/staff/me/two-step`, and `.../confirm` | Admin. Sets up a second step for your own login |
+| `POST /api/admin/staff/{id}/two-step/off` | Admin. For yourself, or for somebody who lost their phone. Needs `yourPassword` |
+| `GET /api/admin/problems`, `DELETE .../{id}` | Admin. Errors of the server and the website |
 | `GET /api/admin/stock-movements` | Admin. Filters: `dishId`, `reason` |
 
 List endpoints take `page`, `size` (at most 100) and `sort`, for example `sort=pricePaise,desc`.
@@ -142,6 +150,28 @@ audit log.
 All admins have the same rights. The first account comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD`; admins add the others.
 Accounts are switched off, not deleted, so the audit log stays complete. Nobody can switch off their own account, so one
 always works. If every password is lost, there is no way back in through the website.
+
+A second step is optional for each account: codes of an authenticator app (TOTP), with 8 recovery codes that work once
+each. Switching it on ends the other sessions of that account. The secrets are encrypted with a key made from
+`JWT_SECRET`, so after changing `JWT_SECRET` everybody
+gets in with a recovery code and sets it up again. How to get in without a phone is in
+[HOSTING.md](../HOSTING.md).
+
+### Text messages
+
+`SMS_PROVIDER` is `off`, `msg91`, or `fake`, which writes the messages to the log and only works for development. While
+it is off, phone numbers are not checked at sign-up and customers cannot reset a password. Codes have 6 digits, last 10
+minutes and allow 5 tries. The number of messages is limited per phone, per visitor and in total, as each costs money.
+Set the two `TURNSTILE_` keys (Cloudflare Turnstile) as well: without that check, a script with many addresses can use
+up the messages of an hour.
+With `MSG91_ORDER_TEMPLATE_ID` set, customers also get a message when their order is on its way or was cancelled by the
+restaurant. To use another provider, implement `SmsSender`.
+
+### Problems
+
+Unexpected errors of the server, and those that browsers report, are kept for 30 days and shown in the dashboard. The
+same error is counted instead of listed again. They hold no messages of the database, which could contain details of
+customers.
 
 ### Reviews and deleted accounts
 

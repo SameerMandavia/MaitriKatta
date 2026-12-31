@@ -1,0 +1,108 @@
+# The whole site on one server. See HOSTING.md.
+name: maitri-katta
+
+services:
+  web: # website, HTTPS certificates, and the way to the API
+    build:
+      context: Frontend
+      args:
+        SITE_URL: https://${DOMAIN:?}
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - certificates:/data
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+    logging: &logs
+      options: { max-size: 10m, max-file: "5" }
+
+  api: # not reachable from outside
+    build: Backend
+    environment:
+      DB_URL: jdbc:mysql://db:3306/maitri_katta?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      DB_USERNAME: maitri
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      FRONTEND_ORIGINS: https://${DOMAIN:?}
+      PUBLIC_API_URL: https://${DOMAIN:?}
+      NOMINATIM_USER_AGENT: ${NOMINATIM_USER_AGENT:?}
+      ADMIN_NAME: ${ADMIN_NAME:-Restaurant Admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      PUSH_PUBLIC_KEY: ${PUSH_PUBLIC_KEY:-}
+      PUSH_PRIVATE_KEY: ${PUSH_PRIVATE_KEY:-}
+      PUSH_CONTACT: ${PUSH_CONTACT:-}
+      SMS_PROVIDER: ${SMS_PROVIDER:-off}
+      MSG91_AUTH_KEY: ${MSG91_AUTH_KEY:-}
+      MSG91_CODE_TEMPLATE_ID: ${MSG91_CODE_TEMPLATE_ID:-}
+      MSG91_ORDER_TEMPLATE_ID: ${MSG91_ORDER_TEMPLATE_ID:-}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *logs
+
+  db: # not reachable from outside
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: maitri_katta
+      MYSQL_USER: maitri
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      # Over the network, as the server that only prepares the first start does not listen there
+      test: ["CMD-SHELL", "mysqladmin ping --protocol=tcp -h 127.0.0.1 -u maitri -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+    logging: *logs
+
+  backup: # one a day, in ./backups
+    image: mysql:8.4
+    entrypoint: ["bash", "/deploy/backup.sh"]
+    environment: &backup
+      DB_HOST: db
+      DB_NAME: maitri_katta
+      DB_USERNAME: maitri
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      KEEP_DAYS: ${KEEP_DAYS:-14}
+    volumes:
+      - ./deploy:/deploy:ro
+      - ./backups:/backups
+      - uploads:/uploads:ro
+    healthcheck:
+      test: ["CMD", "bash", "/deploy/backup.sh", "check"]
+      interval: 5m
+      start_period: 2m
+      start_interval: 5s
+    depends_on:
+      db: { condition: service_healthy }
+      api: { condition: service_started } # first, so that the folder for photos belongs to it
+    restart: unless-stopped
+    logging: *logs
+
+  restore: # only runs when it is asked to, see HOSTING.md
+    profiles: [tools]
+    image: mysql:8.4
+    entrypoint: ["bash", "/deploy/restore.sh"]
+    environment: *backup
+    volumes:
+      - ./deploy:/deploy:ro
+      - ./backups:/backups
+      - uploads:/uploads
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  certificates:
+  database:
+  uploads:

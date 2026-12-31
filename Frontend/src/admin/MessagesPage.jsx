@@ -7,14 +7,13 @@ import Pager from '../components/Pager.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
+import { GREEN, PINK } from '../lib/colours.js';
 import { formatPhone, formatStamp } from '../lib/format.js';
 import { Band, Body } from './Band.jsx';
 import { LINK, SOLID } from './buttons.js';
 import { Loading, Title } from './parts.jsx';
 import Pills from './Pills.jsx';
 
-const GREEN = { bg: '#0f6b4f', ink: '#fff3d6' };
-const PINK = { bg: '#f7a3b5', ink: '#5a0c26' };
 const FILTERS = [['false', 'Waiting'], ['true', 'Answered'], ['', 'All']];
 const EMPTY = { false: 'No message is waiting for an answer.', true: 'No answered messages.', '': 'No messages yet. They come from the contact form on your homepage.' };
 

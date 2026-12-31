@@ -41,7 +41,7 @@ const list = new Intl.ListFormat('en-IN', { style: 'long', type: 'conjunction' }
 function AgainNotice({ missing, fewer, maxQuantity }) {
   return (
     <div role="status" className="mx-auto mt-8 -mb-2 max-w-7xl px-4 text-maroon-deep sm:px-6">
-      <div className="rounded-[2rem] bg-rose px-6 py-5 text-[#5a0c26]">
+      <div className="rounded-[2rem] bg-rose px-6 py-5 text-wine">
         <p className="font-display text-2xl leading-tight font-extrabold">Your earlier order is in the cart</p>
         <p>These are today’s prices.</p>
         {missing.length > 0 && <p className="font-semibold">Not available right now, so left out: {list.format(missing)}.</p>}

@@ -12,6 +12,7 @@ import { api } from '../lib/api.js';
 import { formatPaise } from '../lib/format.js';
 import Photo from '../components/Photo.jsx';
 import { loadMenu, photoOf } from '../lib/menu.js';
+import { searchDishes } from '../lib/search.js';
 import { Band, Body } from './Band.jsx';
 import { SOLID } from './buttons.js';
 import Pills from './Pills.jsx';
@@ -109,8 +110,9 @@ export default function MenuBoardPage() {
   const [title, mood] = headline(dishes);
   const problem = error ?? categoryError;
 
-  const words = search.trim().toLowerCase();
-  const shown = dishes?.filter((dish) => (!show || stockState(dish) === show) && dish.name.toLowerCase().includes(words)) ?? [];
+  const words = search.trim();
+  const named = searchDishes(dishes ?? [], words).dishes;
+  const shown = dishes?.filter((dish) => (!show || stockState(dish) === show) && named.has(dish)) ?? [];
   const filtering = Boolean(show || words);
   const count = (state) => dishes?.filter((dish) => stockState(dish) === state).length ?? 0;
   const groups = (categoryPage?.items ?? [])

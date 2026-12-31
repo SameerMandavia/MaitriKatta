@@ -1,21 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import AddressFields from '../components/AddressFields.jsx';
 import { buttonClass } from '../components/ButtonLink.jsx';
 import ConsentBox from '../components/ConsentBox.jsx';
 import Dropdown from '../components/Dropdown.jsx';
 import Field from '../components/Field.jsx';
-import OrderLines from '../components/OrderLines.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
-import Totals from '../components/Totals.jsx';
+import AddressChoice from '../components/checkout/AddressChoice.jsx';
+import OrderSummary from '../components/checkout/OrderSummary.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useForm } from '../hooks/useForm.js';
 import { useQuote } from '../hooks/useQuote.js';
-import { addressLine, addressOf, EMPTY_ADDRESS, sameAddress, toFormErrors, validateAddress } from '../lib/address.js';
+import { addressOf, EMPTY_ADDRESS, sameAddress, toFormErrors, validateAddress } from '../lib/address.js';
 import { api } from '../lib/api.js';
 import { checkoutKey, forgetCheckoutKey } from '../lib/checkoutKey.js';
 import { formatDateTime, formatPaise } from '../lib/format.js';
@@ -30,61 +30,7 @@ function Group({ title, children }) {
   );
 }
 
-function PromoCode({ applied, problem, loading, onApply }) {
-  const [code, setCode] = useState(applied);
-  const apply = () => onApply(code.trim().toUpperCase());
-  return (
-    <div className="mt-5">
-      <label htmlFor="promo" className="mb-1 block font-display font-bold">Promo code</label>
-      <div className="flex gap-2">
-        <input
-          id="promo"
-          value={code}
-          maxLength={40}
-          autoComplete="off"
-          aria-describedby="promo-result"
-          onChange={(event) => setCode(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault(); // would submit the order form
-              apply();
-            }
-          }}
-          className="min-h-12 w-full min-w-0 rounded-full bg-white px-5 text-ink uppercase"
-        />
-        {applied ? (
-          <button type="button" onClick={() => { setCode(''); onApply(''); }} className={`${buttonClass('outline')} cursor-pointer`}>Remove</button>
-        ) : (
-          <button type="button" disabled={!code.trim()} onClick={apply} className={`${buttonClass('outline')} cursor-pointer disabled:cursor-not-allowed disabled:opacity-60`}>Apply</button>
-        )}
-      </div>
-      <p id="promo-result" role="status" className="mt-1 font-semibold">
-        {applied && !loading && (problem ?? `${applied} applied.`)}
-      </p>
-    </div>
-  );
-}
-
 const MAX_ADDRESSES = 10;
-
-/** Lets the customer pick a saved address, or type another one. `chosen` is an id, or null for another one. */
-function AddressChoice({ addresses, chosen, onChange }) {
-  const option = (id, title, text) => (
-    <label key={id} className="flex cursor-pointer items-start gap-3 rounded-3xl border-3 border-maroon-deep/20 px-5 py-4 leading-snug hover:bg-turmeric-soft/50 has-checked:border-maroon has-checked:bg-turmeric-soft has-focus-visible:outline-3">
-      <input type="radio" name="savedAddress" checked={chosen === id} onChange={() => onChange(id)} className="mt-0.5 shrink-0 outline-none!" />
-      <span className="min-w-0 break-words">
-        <strong className="block font-display text-xl">{title}</strong>
-        {text}
-      </span>
-    </label>
-  );
-  return (
-    <div role="radiogroup" aria-label="Address" className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
-      {addresses.map(({ id, label, address }) => option(id, label ?? address.line1, addressLine(address)))}
-      {option(null, 'Another address', 'Type it in')}
-    </div>
-  );
-}
 
 function CheckoutForm({ addresses, onPlaced }) {
   const { quantities } = useCart();
@@ -107,7 +53,6 @@ function CheckoutForm({ addresses, onPlaced }) {
   const [promoCode, setPromoCode] = useState('');
   const [failure, setFailure] = useState(null);
   const [placing, setPlacing] = useState(false);
-  const failureRef = useRef(null);
 
   const order = {
     items: Object.entries(quantities).map(([dishId, quantity]) => ({ dishId: Number(dishId), quantity })),
@@ -119,7 +64,6 @@ function CheckoutForm({ addresses, onPlaced }) {
   useEffect(() => {
     if (quoteError?.status === 401) sessionEnded();
   }, [quoteError, sessionEnded]);
-  useEffect(() => failureRef.current?.focus(), [failure]);
 
   // The fee on show must belong to the address in the form
   const address = chosen === null ? addressOf(values) : savedAddress(chosen);
@@ -129,7 +73,6 @@ function CheckoutForm({ addresses, onPlaced }) {
   const prices = quote && (deliveryKnown
     ? quote
     : { ...quote, distanceKm: null, deliveryFeePaise: null, totalPaise: quote.totalPaise - (quote.deliveryFeePaise ?? 0) });
-  const promoProblem = quote?.problems.find(({ code }) => code === 'PROMO_INVALID');
   // Nothing in the form can solve this one, except a later delivery time where those are offered
   const closed = quote?.problems.find(({ code }) => ['CLOSED', 'PAUSED'].includes(code));
   const problems = (quote?.problems ?? []).filter(
@@ -252,50 +195,19 @@ function CheckoutForm({ addresses, onPlaced }) {
         </Group>
       </div>
 
-      <section aria-labelledby="summary" className="self-start rounded-[2rem] bg-turmeric p-6">
-        <h2 id="summary" className="mb-4 text-3xl leading-none font-extrabold">Your order</h2>
-        {!quote && loading && <div aria-busy="true" className="h-48 animate-pulse rounded-3xl bg-white/50" />}
-        {quote && (
-          <div aria-busy={loading} className={loading ? 'opacity-60' : ''}>
-            <OrderLines items={quote.items} />
-            <p className="mt-2"><Link to="/cart" className="font-bold underline underline-offset-4">Change dishes</Link></p>
-            <PromoCode applied={promoCode} problem={promoProblem?.message} loading={loading} onApply={setPromoCode} />
-            <div className="mt-5 border-t-2 border-maroon-deep/20 pt-5"><Totals prices={prices} totalLabel="To pay in cash" /></div>
-            {deliveryKnown && (
-              <p className="mt-3 text-base">
-                {quote.distanceApproximate ? 'We found your area but not the exact address, so the distance is approximate. ' : ''}
-                Distances use map data ©{' '}
-                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap contributors</a>.
-              </p>
-            )}
-          </div>
-        )}
-        <div role="status">
-          {problems.length > 0 && (
-            <ul className="mt-5 space-y-2 rounded-3xl bg-white p-4 font-semibold text-chilli">
-              {problems.map(({ code, message, dishId }) => <li key={`${code}-${dishId}`}>{message}</li>)}
-            </ul>
-          )}
-        </div>
-        {(failure || quoteError) && (
-          <p ref={failureRef} tabIndex={-1} role="alert" className="mt-5 rounded-3xl bg-white p-4 font-semibold text-chilli outline-none">
-            {failure ?? quoteError.message}
-          </p>
-        )}
-
-        <p className="mt-5">
-          You pay in cash when the food arrives
-          {quote && !values.scheduledFor && `, usually in about ${quote.estimatedDeliveryMinutes} minutes`}.
-          {' '}You can cancel for free until we start preparing your order.
-        </p>
-        <div className="mt-5">
-          <ConsentBox {...checkbox('consent')}>
-            I accept the <Link to="/policies/terms" target="_blank">Terms & Conditions</Link>, the{' '}
-            <Link to="/policies/privacy" target="_blank">Privacy Policy</Link> and the{' '}
-            <Link to="/policies/cancellation-refund" target="_blank">Cancellation & Refund Policy</Link>.
-          </ConsentBox>
-        </div>
-      </section>
+      <OrderSummary
+        quote={quote}
+        prices={prices}
+        loading={loading}
+        deliveryKnown={deliveryKnown}
+        scheduled={Boolean(values.scheduledFor)}
+        promoCode={promoCode}
+        onPromoCode={setPromoCode}
+        problems={problems}
+        failure={failure}
+        quoteError={quoteError?.message}
+        consent={checkbox('consent')}
+      />
 
       {/* On phones and tablets the next step stays in reach at the bottom */}
       <div data-next-step className="sticky bottom-0 z-30 -mx-4 -mt-5 flex items-center gap-4 border-t-2 border-maroon-deep/15 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:m-0 lg:self-start lg:border-0 lg:p-0">

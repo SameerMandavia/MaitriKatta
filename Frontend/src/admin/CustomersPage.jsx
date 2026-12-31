@@ -7,14 +7,18 @@ import PageMeta from '../components/PageMeta.jsx';
 import Pager from '../components/Pager.jsx';
 import { useLastData } from '../hooks/useLastData.js';
 import { useLive } from '../hooks/useLive.js';
+import { PINK } from '../lib/colours.js';
 import { formatDay, formatPaise } from '../lib/format.js';
 import { Band, Body } from './Band.jsx';
 import { Loading, Title } from './parts.jsx';
 import Pills from './Pills.jsx';
 import { useSearchText } from './useSearchText.js';
 
-const PINK = { bg: '#f7a3b5', ink: '#5a0c26' };
 const SORTS = [['LATEST_ORDER', 'Ordered last'], ['MOST_SPENT', 'Spent most'], ['NEWEST', 'Joined last']];
+
+/** `orders` leaves out the cancelled ones, but the last order may be one of them. */
+export const orderCount = ({ orders, cancelledOrders: cancelled }) =>
+  [orders > 0 && `${orders} ${orders === 1 ? 'order' : 'orders'}`, cancelled > 0 && `${cancelled} cancelled`].filter(Boolean).join(', ');
 
 function CustomerRow({ customer }) {
   return (
@@ -26,7 +30,7 @@ function CustomerRow({ customer }) {
         <p className="leading-snug">{customer.maskedPhone}</p>
       </div>
       <p className="leading-snug max-md:col-span-2 max-md:col-start-2 max-md:row-start-2">
-        {customer.lastOrderAt ? `${customer.orders} ${customer.orders === 1 ? 'order' : 'orders'}, the last on ${formatDay(customer.lastOrderAt)}` : `Joined ${formatDay(customer.joinedAt)}, no order yet`}
+        {customer.lastOrderAt ? `${orderCount(customer)}, the last on ${formatDay(customer.lastOrderAt)}` : `Joined ${formatDay(customer.joinedAt)}, no order yet`}
       </p>
       <p className="text-right font-display text-2xl leading-none font-extrabold max-md:col-start-3 max-md:row-start-1">{formatPaise(customer.spentPaise)}</p>
     </li>

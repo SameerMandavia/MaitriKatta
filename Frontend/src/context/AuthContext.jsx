@@ -52,8 +52,9 @@ export function AuthProvider({ children }) {
       /** Why it is not known who is logged in, such as no connection. */
       failure,
       tryAgain: () => { setFailure(null); setUserState(undefined); },
-      logIn: async (login, password) => setUser(await api.post('/api/auth/login', { login, password })),
+      logIn: async (login, password, code) => setUser(await api.post('/api/auth/login', { login, password, code })),
       signUp: async (details) => setUser(await api.post('/api/auth/register', details)),
+      resetPassword: async (details) => setUser(await api.post('/api/auth/password-reset', details)),
       logOut: async () => {
         try {
           await api.post('/api/auth/logout');

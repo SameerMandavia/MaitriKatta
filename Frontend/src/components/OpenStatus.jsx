@@ -14,7 +14,7 @@ export default function OpenStatus({ detailed = false }) {
     <span className="inline-flex items-center gap-2 font-semibold">
       <span
         aria-hidden="true"
-        className={`size-3.5 shrink-0 rounded-full border-2 border-white ${status.open ? 'bg-[#1fa35b]' : 'bg-chilli'}`}
+        className={`size-3.5 shrink-0 rounded-full border-2 border-white ${status.open ? 'bg-fresh' : 'bg-chilli'}`}
       />
       <span>
         {status.open ? 'Open now' : pause ? 'On a short break' : 'Closed'}

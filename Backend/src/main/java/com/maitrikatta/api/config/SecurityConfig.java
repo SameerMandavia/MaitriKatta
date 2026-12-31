@@ -61,7 +61,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/checkout/**", "/api/orders/**", "/api/account/**").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.POST,
                                 "/api/auth/register", "/api/auth/login", "/api/auth/logout",
-                                "/api/contact-messages").permitAll()
+                                "/api/auth/codes", "/api/auth/password-reset",
+                                "/api/contact-messages", "/api/problems").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/settings", "/api/policies", "/api/policies/*",
                                 "/api/restaurant/*", "/api/offers", "/api/testimonials",

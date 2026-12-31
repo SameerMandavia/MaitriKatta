@@ -142,6 +142,27 @@ function useCancelledByCustomer(orders) {
   return [cancelled, (orderNumber) => setCancelled((old) => old.filter((order) => order.orderNumber !== orderNumber))];
 }
 
+/** One tab per column, for screens that are too narrow for all of them. The numbers tell what happens in the others. */
+function ColumnTabs({ shown, count, onChange }) {
+  return (
+    <div role="group" aria-label="Orders to show" className="sticky top-27 z-30 -mx-4 mb-4 grid grid-cols-3 gap-1.5 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:hidden">
+      {COLUMNS.map((status) => (
+        <button
+          key={status}
+          type="button"
+          aria-pressed={shown === status}
+          onClick={() => onChange(status)}
+          style={shown === status ? statusStyle(status) : undefined}
+          className="flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-maroon-deep/20 px-1 font-display leading-none font-bold aria-pressed:border-transparent"
+        >
+          <span key={count(status)} className="bump text-2xl font-extrabold">{count(status) ?? '…'}</span>
+          {status === 'OUT_FOR_DELIVERY' ? 'On the way' : STATUS_LABELS[status]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function LiveOrdersPage() {
   const { data, error, loading, refresh, waiting, fresh, sound, toggleSound, ringing } = useOpenOrders();
   const boardRef = useRef(null);
@@ -151,6 +172,8 @@ export default function LiveOrdersPage() {
   const control = usePause();
   const alerts = usePushAlerts();
   const [title, mood] = headline(orders);
+  const [shown, setShown] = useState('PLACED'); // phones have room for one column
+  const inColumn = (status) => orders?.filter((order) => order.status === status) ?? [];
   const cashOut = orders?.filter((order) => order.status === 'OUT_FOR_DELIVERY' && order.codPaymentStatus === 'PENDING')
     .reduce((sum, order) => sum + order.totalPaise, 0);
 
@@ -198,12 +221,14 @@ export default function LiveOrdersPage() {
         </div>
         {error && <div className="mb-5"><ErrorNotice message={data ? `${error.message} The orders below may be out of date.` : error.message} onRetry={() => refresh()} /></div>}
         {(loading || data) && (
+          <>
+          <ColumnTabs shown={shown} onChange={setShown} count={(status) => (loading ? null : inColumn(status).length)} />
           <div ref={boardRef} aria-busy={loading} className="grid items-start gap-x-6 gap-y-10 lg:grid-cols-3">
             {COLUMNS.map((status) => {
-              const column = orders?.filter((order) => order.status === status) ?? [];
+              const column = inColumn(status);
               return (
-                <section key={status} aria-labelledby={`column-${status}`}>
-                  <h2 id={`column-${status}`} className="flex items-center justify-between border-b-3 border-dashed border-maroon-deep/40 pb-2 text-3xl leading-none font-extrabold">
+                <section key={status} aria-labelledby={`column-${status}`} className={shown === status ? '' : 'max-lg:hidden'}>
+                  <h2 id={`column-${status}`} className="max-lg:sr-only flex items-center justify-between border-b-3 border-dashed border-maroon-deep/40 pb-2 text-3xl leading-none font-extrabold">
                     {STATUS_LABELS[status]}{' '}
                     {!loading && <span key={column.length} style={statusStyle(status)} className="bump grid h-11 min-w-11 place-items-center rounded-full px-2 text-2xl">{column.length}</span>}
                   </h2>
@@ -220,6 +245,7 @@ export default function LiveOrdersPage() {
               );
             })}
           </div>
+          </>
         )}
         {data?.totalPages > 1 && <p className="mt-6 font-semibold">Showing the oldest 100 of {data.totalItems} orders in progress.</p>}
       </Body>

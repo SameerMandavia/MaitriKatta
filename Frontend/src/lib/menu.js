@@ -32,11 +32,9 @@ export function groupByCategory(dishes) {
   }));
 }
 
-/** Every word of the search must appear in the name or the description. */
-export function matches(dish, { search, diet, maxPrice }) {
-  const text = `${dish.name} ${dish.description ?? ''}`.toLowerCase();
+/** Whether a dish passes the filters. The words of the search are up to `search.js`. */
+export function matches(dish, { diet, maxPrice }) {
   return (
-    search.toLowerCase().split(/\s+/).every((word) => text.includes(word)) &&
     (!diet || dish.veg === (diet === 'veg')) &&
     (!maxPrice || dish.pricePaise <= maxPrice * 100)
   );

@@ -1,9 +1,6 @@
+import { GREEN, GREY, YELLOW } from '../lib/colours.js';
 import { formatPaise } from '../lib/format.js';
 import { indiaDay } from '../lib/indiaDays.js';
-
-const GREEN = { bg: '#0f6b4f', ink: '#fff3d6' };
-const YELLOW = { bg: '#f7b51d', ink: '#48111b' };
-export const GREY = { bg: '#6f4a50', ink: '#fff3d6' };
 
 /** Where an offer stands. Visitors only see the ones that are ON. */
 export const OFFER_STATES = {

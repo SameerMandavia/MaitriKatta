@@ -17,15 +17,18 @@ and change `VITE_API_URL`.
 
 Set `VITE_SITE_URL` to the public address before a production build. Link previews in WhatsApp, `sitemap.xml` and the
 canonical links need it, and the build warns when it is missing. The web server must answer every unknown path with
-`index.html`, and must not let browsers cache `index.html` or `admin-sw.js`.
+`index.html`, and must not let browsers cache `index.html` or `admin-sw.js`. The `Caddyfile` here does all of that.
 
-`npm test` runs the tests and `npm run build` creates the production files in `dist`.
+`npm test` runs the tests, `npm run lint` checks the code and `npm run build` creates the production files in `dist`.
+GitHub runs all three, and the tests of the API, after every push. To put the site online, see [HOSTING.md](../HOSTING.md).
 
 ## Where to change things
 
 | What | Where |
 |---|---|
-| Colours, fonts, shadows | `@theme` in `src/index.css` |
+| Colours, fonts, shadows | `@theme` in `src/index.css`. `src/lib/colours.js` names the pairs that go together |
+| Which spellings the search forgives | `src/lib/search.js` |
+| What is asked for before the scripts have loaded, for speed | `src/lib/early.js` |
 | Staff dashboard, at `/admin` (log in with an admin's email) | `src/admin` |
 | Pages and their addresses | `src/routes.jsx` |
 | Name, text and picture of link previews | `index.html` and `public/images/share.jpg` (1200 by 630) |

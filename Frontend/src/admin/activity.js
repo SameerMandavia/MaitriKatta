@@ -1,25 +1,26 @@
 import { STATUS_LABELS } from '../components/orderStatus.jsx';
+import { DARK, GREEN, GREY, PINK, RED, YELLOW } from '../lib/colours.js';
 import { formatDay, formatPaise, formatStamp } from '../lib/format.js';
 import { DAYS, dayName, describeSlots } from '../lib/openingHours.js';
 import { REASONS } from './stock.js';
 
 /** What the log can be narrowed down to. The server is asked for the actions of a group. */
 export const GROUPS = {
-  orders: { label: 'Orders', theme: { bg: '#c9252d', ink: '#fff3d6' }, actions: ['ORDER_STATUS_CHANGED', 'ORDER_CASH_CHANGED', 'ORDER_CANCELLED'] },
+  orders: { label: 'Orders', theme: RED, actions: ['ORDER_STATUS_CHANGED', 'ORDER_CASH_CHANGED', 'ORDER_CANCELLED'] },
   menu: {
     label: 'Menu and stock',
-    theme: { bg: '#f7b51d', ink: '#48111b' },
+    theme: YELLOW,
     actions: ['CATEGORY_CREATED', 'CATEGORY_UPDATED', 'CATEGORY_DELETED', 'DISH_CREATED', 'DISH_UPDATED', 'DISH_PRICE_CHANGED', 'DISH_DELETED', 'STOCK_CHANGED'],
   },
-  offers: { label: 'Offers', theme: { bg: '#0f6b4f', ink: '#fff3d6' }, actions: ['PROMO_CODE_CREATED', 'PROMO_CODE_UPDATED', 'OFFER_CREATED', 'OFFER_UPDATED', 'OFFER_DELETED'] },
+  offers: { label: 'Offers', theme: GREEN, actions: ['PROMO_CODE_CREATED', 'PROMO_CODE_UPDATED', 'OFFER_CREATED', 'OFFER_UPDATED', 'OFFER_DELETED'] },
   customers: {
     label: 'Customers',
-    theme: { bg: '#f7a3b5', ink: '#5a0c26' },
+    theme: PINK,
     actions: ['CUSTOMER_PHONE_REVEALED', 'CONTACT_MESSAGE_HANDLED', 'CONTACT_MESSAGE_REOPENED', 'CONTACT_MESSAGE_DELETED', 'REVIEW_STATUS_CHANGED',
       'TESTIMONIAL_CREATED', 'TESTIMONIAL_UPDATED', 'TESTIMONIAL_DELETED', 'TESTIMONIALS_REORDERED'],
   },
-  settings: { label: 'Settings', theme: { bg: '#6f4a50', ink: '#fff3d6' }, actions: ['SETTING_UPDATED', 'POLICY_PAGE_UPDATED'] },
-  staff: { label: 'Staff', theme: { bg: '#48111b', ink: '#fff3d6' }, actions: ['ADMIN_CREATED', 'ADMIN_ENABLED', 'ADMIN_DISABLED', 'ADMIN_PASSWORD_CHANGED'] },
+  settings: { label: 'Settings', theme: GREY, actions: ['SETTING_UPDATED', 'POLICY_PAGE_UPDATED'] },
+  staff: { label: 'Staff', theme: DARK, actions: ['ADMIN_CREATED', 'ADMIN_ENABLED', 'ADMIN_DISABLED', 'ADMIN_PASSWORD_CHANGED', 'ADMIN_TWO_STEP_ON', 'ADMIN_TWO_STEP_OFF'] },
 };
 
 export const groupOf = (action) => Object.keys(GROUPS).find((key) => GROUPS[key].actions.includes(action));
@@ -84,6 +85,8 @@ export function describe({ action, entityId: id, actorId, oldValue: old, newValu
     case 'ADMIN_ENABLED': return say('switched on the account of', now);
     case 'ADMIN_DISABLED': return say('switched off the account of', now);
     case 'ADMIN_PASSWORD_CHANGED': return String(actorId) === id ? say('changed their own password') : say('set a new password for', now);
+    case 'ADMIN_TWO_STEP_ON': return say('added a second step to their login');
+    case 'ADMIN_TWO_STEP_OFF': return String(actorId) === id ? say('removed the second step of their login') : say('removed the second step of', now);
     default: return say(action.toLowerCase().replaceAll('_', ' '), id);
   }
 }

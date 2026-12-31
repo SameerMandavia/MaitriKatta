@@ -42,6 +42,9 @@ import org.testcontainers.mysql.MySQLContainer;
         "app.geocoding.provider=fake",
         "app.push.public-key=",
         "app.push.private-key=",
+        "app.sms.provider=off",
+        "app.robots.site-key=",
+        "app.robots.secret-key=",
         "app.admin-seed.name=Test Admin",
         "app.admin-seed.email=" + IntegrationTest.ADMIN_EMAIL,
         "app.admin-seed.password=" + IntegrationTest.ADMIN_PASSWORD})
@@ -112,7 +115,7 @@ public abstract class IntegrationTest {
 
     /** Started on first use and shared by all integration tests; Testcontainers removes it at exit. */
     private static final class Container {
-        static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.0")
+        static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.4")
                 .withUrlParam("connectionTimeZone", "UTC")
                 .withUrlParam("forceConnectionTimeZoneToSession", "true");
 

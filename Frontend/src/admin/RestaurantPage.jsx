@@ -1,9 +1,9 @@
 import Field from '../components/Field.jsx';
+import { PINK } from '../lib/colours.js';
 import { Body } from './Band.jsx';
 import { SaveBar, SettingsBand, SettingsPage } from './SettingsFrame.jsx';
 import { useSettingsForm } from './useSettingsForm.js';
 
-const PINK = { bg: '#f7a3b5', ink: '#5a0c26' };
 const FIELDS = {
   announcementText: 'text',
   restaurantName: 'text',

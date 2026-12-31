@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -43,6 +44,20 @@ public class AuthController {
         rateLimiter.check(Limit.LOGIN_PER_IP, request.getRemoteAddr());
         rateLimiter.check(Limit.LOGIN_PER_ACCOUNT, AuthService.canonicalLogin(body.login()));
         return withSession(HttpStatus.OK, authService.login(body));
+    }
+
+    @PostMapping("/codes")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void sendCode(@Valid @RequestBody CodeRequest body, HttpServletRequest request) {
+        rateLimiter.check(Limit.CODE_PER_IP, request.getRemoteAddr());
+        authService.sendCode(body);
+    }
+
+    @PostMapping("/password-reset")
+    ResponseEntity<UserResponse> resetPassword(@Valid @RequestBody PasswordResetRequest body,
+                                               HttpServletRequest request) {
+        rateLimiter.check(Limit.RESET_PER_IP, request.getRemoteAddr());
+        return withSession(HttpStatus.OK, authService.resetPassword(body));
     }
 
     @PostMapping("/logout")

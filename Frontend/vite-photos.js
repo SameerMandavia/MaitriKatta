@@ -6,7 +6,7 @@ const NOT_COPIED = 'share.jpg'; // for link previews only
 
 async function copyOf(file, width) {
   const { default: sharp } = await import('sharp');
-  return sharp(await readFile(file)).resize({ width, withoutEnlargement: true }).webp({ quality: 66 }).toBuffer();
+  return sharp(await readFile(file)).resize({ width, withoutEnlargement: true }).webp({ quality: 58, effort: 6 }).toBuffer();
 }
 
 /** Makes small WebP copies of the photos in `public/images`, so that a photo is replaced by replacing one file. */

@@ -14,7 +14,16 @@
   font-display: swap;
 }
 
-@theme {
+/* Only the ₹, so that prices do not load all the accented letters. */
+@font-face {
+  font-family: 'Baloo 2 Variable';
+  src: url('./assets/baloo-rupee.woff2') format('woff2-variations');
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
+
+@theme static {
   --font-katta: 'Katta', 'Baloo 2 Variable', system-ui, sans-serif;
   --font-katta-text: 'Katta Text', 'Mukta', system-ui, sans-serif;
   --color-turmeric: #f7b51d;
@@ -25,6 +34,8 @@
   --color-maroon-deep: #48111b;
   --color-cream: #fff3d6;
   --color-leaf: #0f6b4f;
+  --color-fresh: #1fa35b;
+  --color-wine: #5a0c26; /* text on rose */
   --color-ink: #35121a;
   --color-ink-soft: #6f4a50;
 

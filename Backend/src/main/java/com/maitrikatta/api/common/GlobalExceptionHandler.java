@@ -1,5 +1,6 @@
 package com.maitrikatta.api.common;
 
+import com.maitrikatta.api.problems.ProblemLog;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import java.util.TreeMap;
@@ -24,6 +25,12 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    private final ProblemLog problems;
+
+    GlobalExceptionHandler(ProblemLog problems) {
+        this.problems = problems;
+    }
 
     @ExceptionHandler
     ResponseEntity<ApiError> handleApi(ApiException ex, HttpServletRequest request) {
@@ -62,6 +69,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
         log.error("Unhandled error on {} {}", request.getMethod(), request.getRequestURI(), ex);
+        problems.server(ex, request.getMethod(), request.getRequestURI());
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
                 "Something went wrong. Please try again.", request);
     }

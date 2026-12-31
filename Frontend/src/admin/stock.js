@@ -1,9 +1,11 @@
+import { GREEN, GREY, RED, YELLOW } from '../lib/colours.js';
+
 /** How a dish is doing. Its colour is the same on the menu board and in the dish's own page. */
 export const STOCK_STATES = {
-  OK: { label: 'In stock', theme: { bg: '#0f6b4f', ink: '#fff3d6' } },
-  LOW: { label: 'Running low', theme: { bg: '#f7b51d', ink: '#48111b' } },
-  OUT: { label: 'Sold out', theme: { bg: '#c9252d', ink: '#fff3d6' } },
-  HIDDEN: { label: 'Hidden', theme: { bg: '#6f4a50', ink: '#fff3d6' } },
+  OK: { label: 'In stock', theme: GREEN },
+  LOW: { label: 'Running low', theme: YELLOW },
+  OUT: { label: 'Sold out', theme: RED },
+  HIDDEN: { label: 'Hidden', theme: GREY },
 };
 
 export function stockState(dish) {

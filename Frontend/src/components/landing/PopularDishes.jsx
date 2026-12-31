@@ -10,7 +10,7 @@ import VegMark from '../VegMark.jsx';
 import Photo from '../Photo.jsx';
 import Section from './Section.jsx';
 
-const GRID = 'mt-24 grid grid-cols-2 gap-x-3 gap-y-20 sm:gap-x-5 lg:grid-cols-4 lg:gap-y-24';
+const GRID = 'mt-24 grid grid-cols-[repeat(auto-fit,minmax(max(8rem,40%),1fr))] gap-x-3 gap-y-20 sm:gap-x-5 lg:grid-cols-4 lg:gap-y-24';
 const TILE = 'flex flex-col rounded-3xl px-3 pb-4 text-center sm:rounded-[2rem] sm:px-5 sm:pb-6';
 const PLATE = 'mx-auto -mt-14 w-[84%] sm:-mt-18';
 

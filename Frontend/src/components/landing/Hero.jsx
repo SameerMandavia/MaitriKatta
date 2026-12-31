@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useDishColours } from '../../hooks/useDishColours.js';
 import { dishTheme } from '../../lib/dishThemes.js';
+import { HERO_SIZES } from '../../lib/early.js';
 import { formatPaise } from '../../lib/format.js';
 import { photoOf } from '../../lib/menu.js';
 import AddToCartButton from '../AddToCartButton.jsx';
@@ -141,7 +142,7 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
                   url={loading || (offset && !largeLoaded) ? undefined : photoOf(plate)}
                   onLoad={offset ? undefined : onLargeLoaded}
                   onError={offset ? undefined : onLargeLoaded}
-                  sizes={offset ? '(min-width: 64rem) 20vw, 38vw' : '(min-width: 64rem) 39vw, 74vw'}
+                  sizes={offset ? '(min-width: 64rem) 20vw, 38vw' : HERO_SIZES}
                   fetchPriority={offset ? 'low' : 'high'}
                   draggable="false"
                   className="plate size-full bg-white"

@@ -6,7 +6,7 @@ export default function Story() {
     <Section
       id="story"
       title="What is a katta?"
-      className="overflow-hidden bg-rose text-[#5a0c26]"
+      className="overflow-hidden bg-rose text-wine"
       intro={
         <div className="space-y-4">
           <p>

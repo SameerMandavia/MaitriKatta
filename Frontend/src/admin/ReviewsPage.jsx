@@ -8,15 +8,13 @@ import { Stars } from '../components/Stars.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
+import { GREEN, RED, YELLOW } from '../lib/colours.js';
 import { formatStamp } from '../lib/format.js';
 import { Band, Body } from './Band.jsx';
 import { LINK, SOLID } from './buttons.js';
 import { Loading, Title } from './parts.jsx';
 import Pills from './Pills.jsx';
 
-const GREEN = { bg: '#0f6b4f', ink: '#fff3d6' };
-const YELLOW = { bg: '#f7b51d', ink: '#48111b' };
-const RED = { bg: '#c9252d', ink: '#fff3d6' };
 const moodOf = (rating) => (rating >= 4 ? GREEN : rating === 3 ? YELLOW : RED);
 
 const FILTERS = [['PENDING', 'New'], ['APPROVED', 'On the homepage'], ['HIDDEN', 'Private'], ['', 'All']];

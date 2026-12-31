@@ -1,0 +1,5 @@
+# These run on Linux, also when this folder was copied from Windows
+*.sh text eol=lf
+mvnw text eol=lf
+Caddyfile text eol=lf
+Dockerfile text eol=lf

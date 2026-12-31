@@ -9,7 +9,10 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import { SiteProvider } from './context/SiteContext.jsx';
+import { watchForProblems } from './lib/problems.js';
 import { routes } from './routes.jsx';
+
+watchForProblems();
 
 // The tags for visitors that do not run scripts. From here on each page has its own.
 document.querySelectorAll('head [data-default]').forEach((tag) => tag.remove());

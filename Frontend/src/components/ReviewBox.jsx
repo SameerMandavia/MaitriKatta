@@ -51,7 +51,7 @@ export default function ReviewBox({ order, refresh }) {
   const [editing, setEditing] = useState(false);
   const { review } = order;
   return (
-    <section aria-labelledby="review" className="mb-12 rounded-[2rem] bg-rose p-6 text-[#5a0c26] sm:p-8">
+    <section aria-labelledby="review" className="mb-12 rounded-[2rem] bg-rose p-6 text-wine sm:p-8">
       <h2 id="review" className="mb-3 text-4xl leading-none font-extrabold">{review ? 'Thank you for your rating' : 'How was it?'}</h2>
       {review && !editing ? (
         <div role="status">

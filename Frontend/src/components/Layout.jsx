@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration } from 'react-router-dom';
+import { scrollKey } from '../lib/scrollKey.js';
 import AnnouncementBar from './AnnouncementBar.jsx';
 import Footer from './Footer.jsx';
 import Navbar from './Navbar.jsx';
@@ -25,7 +26,7 @@ export default function Layout() {
       <div className="print:hidden"><Footer /></div>
       <Toasts />
       <AskDialog />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   );
 }

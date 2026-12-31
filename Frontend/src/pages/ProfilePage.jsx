@@ -15,11 +15,11 @@ import { useForm } from '../hooks/useForm.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { addressLine, addressOf, EMPTY_ADDRESS, toFormErrors, validateAddress } from '../lib/address.js';
 import { api } from '../lib/api.js';
+import { PINK } from '../lib/colours.js';
 import { dishTheme } from '../lib/dishThemes.js';
 import { formatPhone } from '../lib/format.js';
 
 const MAX_ADDRESSES = 10;
-const HEADER = { bg: '#f7a3b5', ink: '#5a0c26' };
 const LINK = 'inline-flex min-h-11 cursor-pointer items-center py-1 font-bold underline underline-offset-4';
 const BUTTON = `${buttonClass()} cursor-pointer aria-disabled:cursor-wait aria-disabled:opacity-60`;
 const OUTLINE = `${buttonClass('outline')} cursor-pointer`;
@@ -217,7 +217,7 @@ function DeleteAccount() {
 
 export default function ProfilePage() {
   const { user, logOut } = useAuth();
-  useDishColours(HEADER);
+  useDishColours(PINK);
   return (
     <>
       <PageMeta title="Profile" description="Your details and saved addresses." hidden />

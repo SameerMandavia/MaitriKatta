@@ -5,6 +5,7 @@ import ConsentBox from '../components/ConsentBox.jsx';
 import Field from '../components/Field.jsx';
 import TimeField from '../components/TimeField.jsx';
 import { useUnsaved } from '../hooks/useUnsaved.js';
+import { GREEN, RED } from '../lib/colours.js';
 import { formatDate } from '../lib/format.js';
 import { indiaDay, isDay } from '../lib/indiaDays.js';
 import { dayName, DAYS, describeSlots, todayInIndia, upcomingClosedDays } from '../lib/openingHours.js';
@@ -13,8 +14,6 @@ import { LINK } from './buttons.js';
 import { SaveBar, SettingsBand, SettingsPage } from './SettingsFrame.jsx';
 import { useSaveSettings } from './useSettingsForm.js';
 
-const GREEN = { bg: '#0f6b4f', ink: '#fff3d6' };
-const RED = { bg: '#c9252d', ink: '#fff3d6' };
 const ALL_DAY = [{ open: '11:00', close: '23:00' }];
 const TIME = 'w-40 rounded-2xl border-2 border-ink-soft/60 bg-white px-4 py-2 text-ink aria-invalid:border-chilli';
 

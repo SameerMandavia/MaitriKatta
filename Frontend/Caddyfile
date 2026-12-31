@@ -1,0 +1,63 @@
+# Serves the built site, and passes /api and /uploads on to the API. Caddy gets and renews the HTTPS certificate itself.
+
+(as_api) {
+	reverse_proxy {$API_ADDRESS:api:8080}
+}
+
+(site_headers) {
+	header {
+		Strict-Transport-Security max-age=31536000
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Content-Security-Policy "frame-ancestors 'none'"
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
+		-Server
+	}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	root * {$SITE_FILES:/srv}
+
+	# For a service that watches whether the site is up. Answers 503 when the database is not.
+	handle /healthz {
+		rewrite * /actuator/health
+		import as_api
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 20MB # the API itself refuses photos over 2 MB, with words
+		}
+		import as_api
+	}
+
+	handle /uploads/* {
+		import as_api
+	}
+
+	# Their names change with their contents. A missing one must be a 404: after an update, old pages then load again
+	handle /assets/* {
+		import site_headers
+		@found file
+		header @found Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	@pictures path /images/* /icons/*
+	handle @pictures {
+		import site_headers
+		@found file
+		header @found Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	# Every other address is a page of the app
+	handle {
+		import site_headers
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

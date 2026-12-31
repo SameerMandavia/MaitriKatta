@@ -5,6 +5,6 @@ package com.maitrikatta.api.sales;
  * without anybody marking the cash as collected.
  */
 public record OverviewResponse(long newOrders, long openOrders, long openMessages, long newReviews,
-                               long lowStockDishes, long uncollectedOrders, long uncollectedPaise,
+                               long lowStockDishes, long problems, long uncollectedOrders, long uncollectedPaise,
                                long deliveredToday, long salesTodayPaise) {
 }

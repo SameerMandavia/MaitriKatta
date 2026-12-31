@@ -4,12 +4,13 @@ import { useForm } from '../hooks/useForm.js';
 import { buttonClass } from './ButtonLink.jsx';
 import Field from './Field.jsx';
 
-/** Customers log in with a mobile number, admins with an email address. */
+/** Customers log in with a mobile number, admins with an email address and maybe a second step. */
 export default function LoginForm({ loginLabel, loginType }) {
   const { logIn } = useAuth();
-  const { values, formRef, showErrors, field } = useForm({ login: '', password: '' });
+  const { values, formRef, showErrors, field } = useForm({ login: '', password: '', code: '' });
   const [failure, setFailure] = useState(null);
   const [sending, setSending] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -17,13 +18,15 @@ export default function LoginForm({ loginLabel, loginType }) {
     const valid = showErrors({
       ...(!values.login.trim() && { login: `Enter your ${loginLabel.toLowerCase()}.` }),
       ...(!values.password && { password: 'Enter your password.' }),
+      ...(needsCode && !values.code.trim() && { code: 'Enter the code from your app.' }),
     });
     if (!valid) return;
     setSending(true);
     try {
-      await logIn(values.login.trim(), values.password);
+      await logIn(values.login.trim(), values.password, values.code.trim() || undefined);
     } catch (error) {
-      setFailure(error.message);
+      if (error.code === 'CODE_NEEDED') setNeedsCode(true);
+      else setFailure(error.message);
       setSending(false);
     }
   };
@@ -32,6 +35,9 @@ export default function LoginForm({ loginLabel, loginType }) {
     <form ref={formRef} noValidate onSubmit={submit} className="grid gap-5">
       <Field label={loginLabel} type={loginType} autoComplete="username" maxLength={190} {...field('login')} />
       <Field label="Password" type="password" autoComplete="current-password" maxLength={200} {...field('password')} />
+      {needsCode && (
+        <Field label="Code from your authenticator app" hint="No phone at hand? Enter one of your recovery codes." autoFocus autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} maxLength={40} {...field('code')} />
+      )}
       {failure && <p role="alert" className="font-semibold text-chilli">{failure}</p>}
       <button type="submit" disabled={sending} className={`${buttonClass()} cursor-pointer disabled:cursor-wait disabled:opacity-60`}>
         {sending ? 'Logging in…' : 'Log in'}

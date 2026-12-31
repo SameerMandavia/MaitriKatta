@@ -3,6 +3,7 @@ import { useRouteError } from 'react-router-dom';
 import { buttonClass } from '../components/ButtonLink.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import PlatePage from '../components/PlatePage.jsx';
+import { reportProblem } from '../lib/problems.js';
 
 const KEY = 'mk_reloaded_at';
 const ONCE_IN_MS = 60_000;
@@ -24,6 +25,7 @@ function reloadedJustNow() {
 export default function CrashPage() {
   const error = useRouteError();
   useEffect(() => {
+    reportProblem(error);
     if (isOldVersion(error) && navigator.onLine && !reloadedJustNow()) window.location.reload();
   }, [error]);
   return (

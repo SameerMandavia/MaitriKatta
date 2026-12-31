@@ -11,6 +11,7 @@ import AskDialog from '../components/AskDialog.jsx';
 import Photo from '../components/Photo.jsx';
 import Toasts, { OfflineBar } from '../components/Toasts.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { scrollKey } from '../lib/scrollKey.js';
 import { OpenOrdersProvider, useOpenOrders } from './OpenOrders.jsx';
 import { useInstall } from './useInstall.js';
 import { stopAlerts } from './usePushAlerts.js';
@@ -135,7 +136,7 @@ function Frame({ isAdmin }) {
       </main>
       <Toasts place="top-32 lg:top-20" />
       <AskDialog />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   );
 }

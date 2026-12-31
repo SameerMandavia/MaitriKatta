@@ -251,9 +251,11 @@ describe('checkout', () => {
     renderApp('/checkout', {
       ...API, 'POST /api/checkout/quote': closedQuote, '/api/settings': { ...settings, scheduledOrdersEnabled: true }, '/api/restaurant/delivery-slots': ['2027-01-04T06:30:00Z'],
     });
-    await click('Choose a delivery time');
-    const times = screen.getByRole('combobox', { name: 'Delivery time' });
-    expect(times).toHaveFocus();
+    const times = await screen.findByRole('combobox', { name: 'Delivery time' });
+    await vi.waitFor(async () => { // the times may still be loading
+      await click('Choose a delivery time');
+      expect(times).toHaveFocus();
+    });
     await userEvent.click(times);
     await userEvent.click(screen.getByRole('option', { name: /Monday/ }));
     expect(await screen.findByRole('button', { name: 'Check delivery fee' })).toBeInTheDocument();

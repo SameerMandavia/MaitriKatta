@@ -8,6 +8,7 @@ import { useForm } from '../hooks/useForm.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
+import { YELLOW } from '../lib/colours.js';
 import { Band, Body } from './Band.jsx';
 import OneThing from './OneThing.jsx';
 import { BackLink, Title } from './parts.jsx';
@@ -31,7 +32,7 @@ function PolicyEditor({ policy }) {
   return (
     <>
       <PageMeta title={policy.title} description="One policy page." />
-      <Band theme={{ bg: '#f7b51d', ink: '#48111b' }}>
+      <Band theme={YELLOW}>
         <BackLink to="/admin/settings/policies">Back to the policy pages</BackLink>
         <Title>{values.title.trim() || policy.title}</Title>
         <p className="mt-3"><Link to={`/policies/${policy.slug}`} target="_blank" className="font-bold underline underline-offset-4">Open the page as customers see it</Link></p>

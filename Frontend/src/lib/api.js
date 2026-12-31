@@ -1,3 +1,5 @@
+import { takeEarly } from './early.js';
+
 export const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
 
 /** Every failed request becomes one of these. `message` is safe to show to the user. */
@@ -14,13 +16,13 @@ async function request(path, { method = 'GET', body, signal, headers, asFile } =
   const isForm = body instanceof FormData; // the browser sets the header of a form by itself
   let response;
   try {
-    response = await fetch(BASE_URL + path, {
+    response = await ((method === 'GET' && takeEarly(path)) || fetch(BASE_URL + path, {
       method,
       signal,
       credentials: 'include', // sends the HTTP-only session cookie
       headers: { ...(body && !isForm && { 'Content-Type': 'application/json' }), ...headers },
       body: body && !isForm ? JSON.stringify(body) : body,
-    });
+    }));
   } catch (error) {
     if (error.name === 'AbortError') throw error;
     throw new ApiError({

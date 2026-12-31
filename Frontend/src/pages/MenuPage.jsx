@@ -17,6 +17,7 @@ import { useDishColours } from '../hooks/useDishColours.js';
 import { dishTheme } from '../lib/dishThemes.js';
 import { formatPaise } from '../lib/format.js';
 import { groupByCategory, loadMenu, matches, photoOf } from '../lib/menu.js';
+import { searchDishes } from '../lib/search.js';
 
 const CONTROL = 'min-h-12 w-full rounded-full bg-white px-5 text-ink';
 const GRID = 'grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3';
@@ -145,8 +146,9 @@ export default function MenuPage() {
     jump.current = false;
   }, [chosen]);
 
+  const { dishes: named, guessed } = useMemo(() => searchDishes(data ?? [], filters.search), [data, filters.search]);
   const groups = (chosen ? [chosen] : categories)
-    .map((group) => ({ ...group, dishes: group.dishes.filter((dish) => matches(dish, filters)) }))
+    .map((group) => ({ ...group, dishes: group.dishes.filter((dish) => named.has(dish) && matches(dish, filters)) }))
     .filter((group) => group.dishes.length > 0);
   const found = groups.reduce((sum, group) => sum + group.dishes.length, 0);
 
@@ -181,9 +183,10 @@ export default function MenuPage() {
             )}
           </div>
         )}
+        {guessed && found > 0 && <p className="mb-6 text-xl">We have no “{filters.search}”. Did you mean one of these?</p>}
         {groups.map((group) => (
           <section key={group.slug} aria-labelledby={`category-${group.slug}`} className="mb-9 md:mb-12">
-            <h2 id={`category-${group.slug}`} className="mb-3 text-4xl md:mb-5 leading-none font-extrabold">{group.name}</h2>
+            <h2 id={`category-${group.slug}`} className="mb-3 text-[min(2.25rem,18vw)] wrap-break-word md:mb-5 leading-none font-extrabold">{group.name}</h2>
             <ul className={GRID}>
               {group.dishes.map((dish) => <DishCard key={dish.id} dish={dish} colour={dishTheme(group.index).bg} />)}
             </ul>

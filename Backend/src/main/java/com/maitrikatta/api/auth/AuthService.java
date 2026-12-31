@@ -4,6 +4,10 @@ import com.maitrikatta.api.common.ApiException;
 import com.maitrikatta.api.common.PhoneNumbers;
 import com.maitrikatta.api.common.TextSanitizer;
 import com.maitrikatta.api.security.JwtService;
+import com.maitrikatta.api.security.RobotCheck;
+import com.maitrikatta.api.sms.PhoneCodes;
+import com.maitrikatta.api.sms.PhoneCodes.Purpose;
+import com.maitrikatta.api.twostep.TwoStepService;
 import com.maitrikatta.api.user.RoleName;
 import com.maitrikatta.api.user.RoleRepository;
 import com.maitrikatta.api.user.User;
@@ -17,6 +21,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class AuthService {
@@ -28,14 +34,23 @@ public class AuthService {
     private final RoleRepository roles;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final TwoStepService twoStep;
+    private final PhoneCodes phoneCodes;
+    private final RobotCheck robots;
+    private final TransactionTemplate transaction;
     private final String dummyHash;
 
     public AuthService(UserRepository users, RoleRepository roles, PasswordEncoder passwordEncoder,
-                       JwtService jwtService) {
+                       JwtService jwtService, TwoStepService twoStep, PhoneCodes phoneCodes, RobotCheck robots,
+                       PlatformTransactionManager transactionManager) {
         this.users = users;
         this.roles = roles;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.twoStep = twoStep;
+        this.phoneCodes = phoneCodes;
+        this.robots = robots;
+        this.transaction = new TransactionTemplate(transactionManager);
         this.dummyHash = passwordEncoder.encode("no-such-user");
     }
 
@@ -43,13 +58,13 @@ public class AuthService {
     }
 
     public Session register(RegisterRequest request) {
-        String phone = PhoneNumbers.normalize(request.phone()).orElseThrow(() -> ApiException.validation(
-                Map.of("phone", "Enter a valid 10-digit Indian mobile number.")));
-        if (request.password().getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
-            throw ApiException.validation(Map.of("password", "This password is too long."));
-        }
+        String phone = normalize(request.phone());
+        checkLength(request.password());
         if (users.existsByPhone(phone)) {
             throw phoneTaken();
+        }
+        if (phoneCodes.isOn()) {
+            phoneCodes.use(phone, Purpose.SIGN_UP, request.code());
         }
         User user = User.customer(roles.getByName(RoleName.CUSTOMER), TextSanitizer.singleLine(request.name()),
                 phone, passwordEncoder.encode(request.password()), Instant.now());
@@ -71,9 +86,55 @@ public class AuthService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "Incorrect login or password.");
         }
         if (!found.get().isActive()) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "This account has been disabled.");
+            throw disabled();
         }
+        twoStep.check(found.get().getId(), request.code());
         return startSession(found.get());
+    }
+
+    /** Sends a code by text message. For a reset, the answer does not tell whether the number has an account. */
+    public void sendCode(CodeRequest request) {
+        if (!phoneCodes.isOn()) {
+            throw new ApiException(HttpStatus.CONFLICT, "SMS_OFF", "We cannot send text messages at the moment.");
+        }
+        robots.check(request.robotToken());
+        String phone = normalize(request.phone());
+        boolean hasAccount = users.existsByPhone(phone);
+        if (request.purpose() == Purpose.SIGN_UP && hasAccount) {
+            throw phoneTaken();
+        }
+        phoneCodes.checkLimits(phone);
+        if (request.purpose() == Purpose.SIGN_UP || hasAccount) {
+            phoneCodes.send(phone, request.purpose());
+        }
+    }
+
+    /** Ends every other session, so whoever knew the old password is logged out. */
+    public Session resetPassword(PasswordResetRequest request) {
+        String phone = normalize(request.phone());
+        checkLength(request.password());
+        phoneCodes.use(phone, Purpose.PASSWORD_RESET, request.code());
+        String hash = passwordEncoder.encode(request.password());
+        return transaction.execute(tx -> {
+            User user = users.findByPhone(phone).map(User::getId).flatMap(users::lockById).flatMap(users::findById)
+                    .orElseThrow(() -> ApiException.notFound("Account not found."));
+            if (!user.isActive()) {
+                throw disabled();
+            }
+            user.changePassword(hash);
+            return startSession(user);
+        });
+    }
+
+    private static String normalize(String phone) {
+        return PhoneNumbers.normalize(phone).orElseThrow(() -> ApiException.validation(
+                Map.of("phone", "Enter a valid 10-digit Indian mobile number.")));
+    }
+
+    private static void checkLength(String password) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
+            throw ApiException.validation(Map.of("password", "This password is too long."));
+        }
     }
 
     public UserResponse currentUser(Long userId) {
@@ -95,6 +156,10 @@ public class AuthService {
 
     private Session startSession(User user) {
         return new Session(UserMapper.toResponse(user), jwtService.issue(user));
+    }
+
+    private static ApiException disabled() {
+        return new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "This account has been disabled.");
     }
 
     private static ApiException phoneTaken() {

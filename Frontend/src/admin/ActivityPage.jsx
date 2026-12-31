@@ -9,6 +9,7 @@ import Pager from '../components/Pager.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useLastData } from '../hooks/useLastData.js';
 import { useLive } from '../hooks/useLive.js';
+import { PINK } from '../lib/colours.js';
 import { formatClock, formatDay } from '../lib/format.js';
 import { indiaDay } from '../lib/indiaDays.js';
 import { changes, describe, groupOf, GROUPS } from './activity.js';
@@ -17,7 +18,6 @@ import { Loading } from './parts.jsx';
 import Pills from './Pills.jsx';
 import { SettingsBand } from './SettingsFrame.jsx';
 
-const PINK = { bg: '#f7a3b5', ink: '#5a0c26' };
 const ICONS = { orders: ReceiptText, menu: UtensilsCrossed, offers: Tag, customers: MessageCircle, settings: Settings, staff: Users };
 const MOST_LINES = 6;
 

@@ -10,6 +10,7 @@ import { usePhoto } from '../hooks/usePhoto.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
+import { PINK } from '../lib/colours.js';
 import { endOfDay, indiaDay, isDay, startOfDay } from '../lib/indiaDays.js';
 import { paise, rupees } from '../lib/money.js';
 import { Band, Body } from './Band.jsx';
@@ -19,7 +20,6 @@ import OneThing from './OneThing.jsx';
 import { BackLink, DeleteBox, Failure, PhotoButton, Title } from './parts.jsx';
 
 const URL = '/api/admin/offers';
-const PINK = { bg: '#f7a3b5', ink: '#5a0c26' };
 
 function validate({ title, big, discountText, price, from, to }) {
   const errors = {};

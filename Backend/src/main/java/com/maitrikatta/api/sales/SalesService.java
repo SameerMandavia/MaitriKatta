@@ -47,6 +47,7 @@ public class SalesService {
                                (SELECT COUNT(*) FROM reviews WHERE status = 'PENDING') AS new_reviews,
                                (SELECT COUNT(*) FROM dishes WHERE deleted_at IS NULL AND active
                                    AND stock_quantity <= low_stock_threshold) AS low_stock_dishes,
+                               (SELECT COUNT(*) FROM problems) AS problems,
                                due.orders AS uncollected_orders, due.paise AS uncollected_paise,
                                today.orders AS delivered_today, today.paise AS sales_today_paise
                           FROM (SELECT COUNT(*) AS orders, COALESCE(SUM(p.amount_paise), 0) AS paise

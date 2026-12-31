@@ -5,6 +5,7 @@ import com.maitrikatta.api.audit.AuditService;
 import com.maitrikatta.api.common.ApiException;
 import com.maitrikatta.api.common.TextSanitizer;
 import com.maitrikatta.api.security.JwtService;
+import com.maitrikatta.api.twostep.TwoStepService;
 import com.maitrikatta.api.user.RoleName;
 import com.maitrikatta.api.user.RoleRepository;
 import com.maitrikatta.api.user.User;
@@ -32,21 +33,23 @@ public class StaffService {
     private final RoleRepository roles;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final TwoStepService twoStep;
     private final AuditService audit;
 
     StaffService(UserRepository users, RoleRepository roles, PasswordEncoder passwordEncoder, JwtService jwtService,
-                 AuditService audit) {
+                 TwoStepService twoStep, AuditService audit) {
         this.users = users;
         this.roles = roles;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.twoStep = twoStep;
         this.audit = audit;
     }
 
     @Transactional(readOnly = true)
     public List<StaffResponse> list() {
         return users.findByRole_NameAndDeletedAtIsNullOrderById(RoleName.ADMIN).stream()
-                .map(StaffService::toResponse).toList();
+                .map(this::toResponse).toList();
     }
 
     @Transactional
@@ -92,6 +95,41 @@ public class StaffService {
         return id.equals(actorId) ? jwtService.issue(user) : null;
     }
 
+    /** Returns the secret for the authenticator app. */
+    @Transactional
+    public String prepareTwoStep(String password, Long actorId) {
+        checkPassword(lock(actorId).actor(), password);
+        return twoStep.prepare(actorId);
+    }
+
+    public record TwoStepStart(List<String> recoveryCodes, String token) {
+
+        @Override
+        public String toString() {
+            return "TwoStepStart[redacted]";
+        }
+    }
+
+    @Transactional
+    public TwoStepStart confirmTwoStep(String code, Long actorId) {
+        User actor = lock(actorId).actor();
+        List<String> recoveryCodes = twoStep.confirm(actorId, code);
+        actor.endSessions();
+        audit.record(AuditAction.ADMIN_TWO_STEP_ON, "User", actorId, null, actor.getName());
+        return new TwoStepStart(recoveryCodes, jwtService.issue(actor));
+    }
+
+    /** For yourself, or for somebody who lost their phone. */
+    @Transactional
+    public void switchOffTwoStep(Long id, String password, Long actorId) {
+        Staff staff = lock(actorId);
+        checkPassword(staff.actor(), password);
+        User user = staff.find(id);
+        if (twoStep.switchOff(id)) {
+            audit.record(AuditAction.ADMIN_TWO_STEP_OFF, "User", id, null, user.getName());
+        }
+    }
+
     private record Staff(List<User> all, User actor) {
 
         User find(Long id) {
@@ -122,7 +160,8 @@ public class StaffService {
         return passwordEncoder.encode(password);
     }
 
-    private static StaffResponse toResponse(User user) {
-        return new StaffResponse(user.getId(), user.getName(), user.getEmail(), user.isActive(), user.getCreatedAt());
+    private StaffResponse toResponse(User user) {
+        return new StaffResponse(user.getId(), user.getName(), user.getEmail(), user.isActive(),
+                twoStep.isOn(user.getId()), user.getCreatedAt());
     }
 }

@@ -27,7 +27,7 @@ export default function StockHistory({ dishId, reason }) {
       <ul aria-label="Stock changes" className="divide-y-3 divide-dashed divide-maroon-deep/20">
         {data.items.map((entry) => (
           <li key={entry.id} className="flex items-center gap-4 py-2.5">
-            <strong className={`w-20 shrink-0 rounded-full py-1 text-center font-display text-2xl leading-tight font-extrabold ${entry.quantityChange > 0 ? 'bg-leaf text-cream' : 'bg-rose text-[#5a0c26]'}`}>
+            <strong className={`w-20 shrink-0 rounded-full py-1 text-center font-display text-2xl leading-tight font-extrabold ${entry.quantityChange > 0 ? 'bg-leaf text-cream' : 'bg-rose text-wine'}`}>
               {entry.quantityChange > 0 ? '+' : '−'}{Math.abs(entry.quantityChange)}
             </strong>
             <div className="min-w-0 flex-1 leading-snug">

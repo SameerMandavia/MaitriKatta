@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -31,14 +32,16 @@ public class AdminOrderService {
     private final UserRepository users;
     private final OrderCancellation cancellation;
     private final AuditService audit;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     AdminOrderService(OrderRepository orders, UserRepository users, OrderCancellation cancellation,
-                      AuditService audit, Clock clock) {
+                      AuditService audit, ApplicationEventPublisher events, Clock clock) {
         this.orders = orders;
         this.users = users;
         this.cancellation = cancellation;
         this.audit = audit;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -71,6 +74,9 @@ public class AdminOrderService {
             }
             order.moveTo(to, adminId, clock.instant());
             audit.record(AuditAction.ORDER_STATUS_CHANGED, "Order", orderNumber, from.name(), to.name());
+            if (to == OrderStatus.OUT_FOR_DELIVERY) {
+                tellCustomer(OrderUpdate.Kind.ON_ITS_WAY, order);
+            }
         }
         if (request.withCash()) {
             collect(order, true, adminId);
@@ -105,7 +111,12 @@ public class AdminOrderService {
         cancellation.cancel(order, reason, request.returnToStock(), adminId);
         audit.record(AuditAction.ORDER_CANCELLED, "Order", orderNumber, from.name(), reason
                 + (request.returnToStock() ? " (dishes returned to stock)" : " (dishes not returned to stock)"));
+        tellCustomer(OrderUpdate.Kind.CANCELLED, order);
         return toResponse(order);
+    }
+
+    private void tellCustomer(OrderUpdate.Kind kind, CustomerOrder order) {
+        events.publishEvent(new OrderUpdate(kind, order.getOrderNumber(), order.getCustomerPhone()));
     }
 
     private void collect(CustomerOrder order, boolean collected, Long adminId) {

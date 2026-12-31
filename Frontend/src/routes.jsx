@@ -49,6 +49,7 @@ export const routes = [
       { path: 'settings/policies', lazy: page(() => import('./admin/PoliciesPage.jsx')) },
       { path: 'settings/policies/:slug', lazy: page(() => import('./admin/PolicyEditPage.jsx')) },
       { path: 'settings/staff', lazy: page(() => import('./admin/StaffPage.jsx')) },
+      { path: 'settings/problems', lazy: page(() => import('./admin/ProblemsPage.jsx')) },
       { path: 'settings/activity', lazy: page(() => import('./admin/ActivityPage.jsx')) },
       { path: 'orders/:orderNumber', lazy: page(() => import('./admin/OrderDetailPage.jsx')) },
       { path: 'orders/:orderNumber/ticket', lazy: page(() => import('./admin/TicketPage.jsx')) },
@@ -65,6 +66,7 @@ export const routes = [
       { path: 'cart', element: <CartPage /> },
       { path: 'login', lazy: page(() => import('./pages/LoginPage.jsx')) },
       { path: 'signup', lazy: page(() => import('./pages/SignUpPage.jsx')) },
+      { path: 'reset-password', lazy: page(() => import('./pages/ResetPasswordPage.jsx')) },
       {
         element: <RequireCustomer />,
         children: [

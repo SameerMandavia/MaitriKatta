@@ -14,7 +14,10 @@ public record RegisterRequest(
         @NotNull(message = "Enter a password.")
         @Size(min = 8, max = 72, message = "Use 8 to 72 characters.") String password,
 
-        @AssertTrue(message = "Please accept the terms and privacy policy.") boolean consent) {
+        @AssertTrue(message = "Please accept the terms and privacy policy.") boolean consent,
+
+        /** From a text message. Only needed when the server sends those. */
+        @Size(max = 20) String code) {
 
     /** Records print every field by default, which could put the password in a log. */
     @Override

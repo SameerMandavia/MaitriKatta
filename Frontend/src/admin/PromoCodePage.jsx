@@ -8,6 +8,7 @@ import { useForm } from '../hooks/useForm.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
+import { YELLOW } from '../lib/colours.js';
 import { endOfDay, isDay } from '../lib/indiaDays.js';
 import { paise, rupees } from '../lib/money.js';
 import { Band, Body } from './Band.jsx';
@@ -86,7 +87,7 @@ function PromoEditor({ promo: loaded }) {
   return (
     <>
       <PageMeta title={promo?.code ?? 'New promo code'} description="One promo code." />
-      <Band theme={promo ? CODE_STATES[codeState(promo)].theme : { bg: '#f7b51d', ink: '#48111b' }}>
+      <Band theme={promo ? CODE_STATES[codeState(promo)].theme : YELLOW}>
         <BackLink to="/admin/offers">Back to the offers</BackLink>
         <Title>{promo?.code ?? 'New promo code'}</Title>
         {promo && <p className="mt-3 text-xl">{CODE_STATES[codeState(promo)].label}</p>}

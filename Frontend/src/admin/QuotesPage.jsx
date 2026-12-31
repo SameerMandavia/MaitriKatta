@@ -11,10 +11,10 @@ import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
+import { GREY, PINK } from '../lib/colours.js';
 import { dishTheme } from '../lib/dishThemes.js';
 import { Band, Body } from './Band.jsx';
 import { ARROW, LINK, SAVE } from './buttons.js';
-import { GREY } from './offers.js';
 import { BackLink, Failure, Loading, Title } from './parts.jsx';
 
 const URL = '/api/admin/testimonials';
@@ -130,7 +130,7 @@ export default function QuotesPage() {
   return (
     <>
       <PageMeta title="Homepage quotes" description="What people say, on the homepage." />
-      <Band theme={{ bg: '#f7a3b5', ink: '#5a0c26' }}>
+      <Band theme={PINK}>
         <BackLink to="/admin/reviews">Back to the reviews</BackLink>
         <Title>Homepage quotes</Title>
         <p className="mt-3 text-xl">Visitors see the first {ON_HOMEPAGE}, in this order.</p>

@@ -9,12 +9,12 @@ import Pager from '../components/Pager.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
+import { PINK } from '../lib/colours.js';
 import { formatDay, formatPaise, formatPhone, formatStamp } from '../lib/format.js';
 import { Band, Body } from './Band.jsx';
 import { SOLID } from './buttons.js';
 import { BackLink, Loading, Title } from './parts.jsx';
 
-const PINK = { bg: '#f7a3b5', ink: '#5a0c26' };
 const BACK = <BackLink to="/admin/customers">All customers</BackLink>;
 
 function PhoneNumber({ customer }) {

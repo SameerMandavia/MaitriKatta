@@ -37,11 +37,13 @@ function validate(values, isNew) {
 /** The server's field names, as the form calls them. */
 const toFormErrors = ({ pricePaise, veg, initialStock, ...same } = {}) => ({ ...same, price: pricePaise, diet: veg, stock: initialStock });
 
-function StockPanel({ dish, onChanged }) {
+function StockPanel({ dish, onChanged, onDirty }) {
   const arrived = useForm({ change: '' });
   const counted = useForm({ actual: '', note: '' });
   const adding = useRequest(arrived.showErrors);
   const correcting = useRequest((errors = {}) => counted.showErrors({ actual: errors.change, note: errors.note }));
+  const dirty = arrived.dirty || counted.dirty;
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
   const send = async (body) => onChanged(await api.post(`/api/admin/dishes/${dish.id}/stock`, body));
 
   const add = async (event) => {
@@ -105,7 +107,8 @@ function DishEditor({ dish, categories, onChanged }) {
   });
   const { busy, failure, run } = useRequest((errors) => showErrors(toFormErrors(errors)));
   const photo = usePhoto(photoProblem);
-  const leave = useUnsaved(dirty || Boolean(photo.url));
+  const [stockDirty, setStockDirty] = useState(false);
+  const leave = useUnsaved(dirty || stockDirty || Boolean(photo.url));
   const [saved, setSaved] = useState(false);
   const [stockChanges, setStockChanges] = useState(0);
 
@@ -199,7 +202,7 @@ function DishEditor({ dish, categories, onChanged }) {
           </div>
           {dish && (
             <div className="grid gap-8">
-              <StockPanel dish={dish} onChanged={(changed) => { onChanged(changed); setStockChanges((n) => n + 1); }} />
+              <StockPanel dish={dish} onDirty={setStockDirty} onChanged={(changed) => { onChanged(changed); setStockChanges((n) => n + 1); }} />
               <section aria-labelledby="history">
                 <h2 id="history" className="mb-2 text-3xl leading-none font-extrabold">Stock history</h2>
                 <StockHistory key={stockChanges} dishId={dish.id} />

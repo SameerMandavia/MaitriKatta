@@ -26,7 +26,7 @@ group('staff accounts', () => {
     await userEvent.type(screen.getByLabelText('First password'), 'short');
     await userEvent.type(screen.getByLabelText('Your own password'), 'my-own-password');
     await click('Add account');
-    expect(screen.getByLabelText('First password')).toHaveAccessibleDescription(/Use 12 to 72/);
+    expect(screen.getByLabelText('First password')).toHaveAccessibleDescription(/Use at least 12/);
     expect(sent(fetchMock, 'POST')).toHaveLength(0);
     await userEvent.type(screen.getByLabelText('First password'), '-but-longer');
     await click('Add account');
