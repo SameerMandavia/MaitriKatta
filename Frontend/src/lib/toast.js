@@ -8,8 +8,7 @@ const change = (next) => {
   listeners.forEach((listener) => listener());
 };
 
-/** `about` replaces an earlier message about the same thing. A message with `stay` waits until it is closed.
- * `notOnPhones` is for what a phone shows in another way. */
+/** `about` replaces an earlier message about the same thing. A message with `stay` waits until it is closed. */
 export function showToast({ about, ...toast }) {
   const rest = about ? toasts.filter((old) => old.about !== about) : toasts;
   change([...rest.slice(-2), { id: nextId++, about, ...toast }]);

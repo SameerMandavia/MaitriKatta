@@ -3,8 +3,8 @@ import { useCart } from '../context/CartContext.jsx';
 import { flyToCart } from '../lib/flyToCart.js';
 import { showToast } from '../lib/toast.js';
 
-/** `getImage` returns the photo that flies into the cart. `hasBar` is for pages where phones show the cart at the bottom. */
-export default function AddToCartButton({ dish, getImage, label = 'Add', hasBar = false, className = '', ...props }) {
+/** `getImage` returns the photo that flies into the cart. `cartShown` is for pages that show the cart anyway, so they need no message. */
+export default function AddToCartButton({ dish, getImage, label = 'Add', cartShown = false, className = '', ...props }) {
   const { quantities, maxQuantity, add } = useCart();
   const full = (quantities[dish.id] ?? 0) >= maxQuantity;
   const text = !dish.inStock ? 'Sold out' : full ? `Limit of ${maxQuantity}` : label;
@@ -16,7 +16,7 @@ export default function AddToCartButton({ dish, getImage, label = 'Add', hasBar 
       onClick={() => {
         add(dish.id);
         flyToCart(getImage?.());
-        showToast({ about: 'cart', text: `${dish.name} is in your cart`, imageUrl: dish.imageUrl, notOnPhones: hasBar, link: { to: '/cart', label: 'View cart' } });
+        if (!cartShown) showToast({ about: 'cart', text: `${dish.name} is in your cart`, imageUrl: dish.imageUrl, link: { to: '/cart', label: 'View cart' } });
       }}
       {...props}
       className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-full px-6 py-1 font-display text-lg font-bold transition-transform duration-200 enabled:hover:scale-105 enabled:active:scale-95 disabled:cursor-not-allowed ${className}`}

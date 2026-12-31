@@ -30,7 +30,7 @@ export default function Footer() {
           <ul>
             <li><Link className={LINK} to="/menu">Menu</Link></li>
             <li><Link className={LINK} to="/#story">Our story</Link></li>
-            <li><Link className={LINK} to="/#hours">Opening hours</Link></li>
+            <li><Link className={LINK} to="/#visit">Opening hours</Link></li>
           </ul>
         </nav>
         <div>

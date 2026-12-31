@@ -23,7 +23,7 @@ describe('the cart in two tabs', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Add: Naan' }));
     otherTabSaves({ 1: 1, 2: 1 });
     expect(screen.getByRole('link', { name: 'Cart, 2 items' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'One more Naan' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'One more Naan' })[0]);
     expect(saved()).toEqual({ 1: 2, 2: 1 });
   });
 
@@ -36,7 +36,7 @@ describe('the cart in two tabs', () => {
   });
 });
 
-describe('the menu on phones', () => {
+describe('the menu', () => {
   it('shows what is in the cart at the bottom', async () => {
     renderApp('/menu', API);
     await userEvent.click(await screen.findByRole('button', { name: 'Add: Naan' }));

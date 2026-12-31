@@ -38,7 +38,7 @@ const DEFAULTS = {
   '/api/restaurant/status': { open: true, nextOpening: null, scheduledOrdersEnabled: false },
   '/api/offers': page(),
   '/api/testimonials': page(),
-  '/api/dishes': page({ id: 1, name: 'Paneer Tikka', pricePaise: 24950, veg: true, inStock: false, imageUrl: '/x.jpg' }),
+  '/api/dishes': page({ id: 1, name: 'Paneer Tikka', pricePaise: 24950, veg: true, inStock: false, imageUrl: '/x.jpg', category: { slug: 'starters', name: 'Starters' } }),
 };
 
 export const reply = (status, body) => ({ status, body });

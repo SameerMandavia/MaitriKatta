@@ -21,7 +21,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('messages', () => {
   it('confirms a dish that was added, with a way to the cart', async () => {
-    renderApp('/menu', { '/api/dishes': page(naan) });
+    renderApp('/', { '/api/dishes': page(naan) });
     await userEvent.click(await screen.findByRole('button', { name: 'Add: Naan' }));
     expect(screen.getByText('Naan is in your cart')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'View cart' }));

@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import { formatPaise } from '../lib/format.js';
 
-/** On phones: what is in the cart, always in reach at the bottom of the menu. */
+/** On phones and tablets: what is in the cart, always in reach at the bottom of the menu. */
 export default function CartBar({ dishes }) {
   const { quantities, count } = useCart();
   const total = dishes.reduce((sum, dish) => sum + dish.pricePaise * (quantities[dish.id] ?? 0), 0);
   return (
-    <div role="status" className="pointer-events-none sticky bottom-0 z-30 px-3 pb-3 md:hidden">
+    <div role="status" className="pointer-events-none sticky bottom-(--tabs) z-30 mx-auto max-w-xl px-3 pb-3 lg:hidden">
       {count > 0 && (
         <Link
           to="/cart"

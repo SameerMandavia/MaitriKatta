@@ -101,7 +101,7 @@ describe('profile', () => {
     await userEvent.type(screen.getByLabelText('Your password'), 'right-password');
     await click('Delete my account for good');
     expect(await screen.findByRole('heading', { name: 'Your account is deleted' })).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: 'Log in' })).toBeInTheDocument();
+    expect(await screen.findAllByRole('link', { name: 'Log in' })).not.toHaveLength(0);
   });
 });
 

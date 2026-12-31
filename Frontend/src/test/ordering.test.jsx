@@ -45,14 +45,16 @@ const sent = (fetchMock, path) => fetchMock.mock.calls.filter(([url, { method }]
 const cart = (quantities) => localStorage.setItem('mk_cart', JSON.stringify(quantities));
 
 describe('menu', () => {
-  const names = () => screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.firstChild.textContent);
+  const names = () => screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
 
   it('groups dishes by category and filters by category, diet, price and words', async () => {
     renderApp('/menu', MENU);
     expect(await screen.findByRole('region', { name: 'Breads' })).toHaveTextContent('Garlic Naan');
     await click('Starters');
     expect(names()).toEqual(['Paneer Tikka', 'Chicken Tikka']);
-    await choose('Veg or non-veg', 'Veg only');
+    await click('Non-veg');
+    expect(names()).toEqual(['Chicken Tikka']);
+    await click('Veg');
     expect(names()).toEqual(['Paneer Tikka']);
     await choose('Price', 'Up to ₹100');
     expect(screen.getByRole('heading', { name: 'No dish matches' })).toBeInTheDocument();
@@ -72,15 +74,38 @@ describe('menu', () => {
     renderApp('/menu', MENU);
     await screen.findByText('Free delivery today');
     await click('Add: Garlic Naan');
-    const more = screen.getByRole('button', { name: 'One more Garlic Naan' });
+    const card = within(screen.getByRole('region', { name: 'Breads' }));
+    const more = card.getByRole('button', { name: 'One more Garlic Naan' });
     expect(more).toHaveFocus();
     await userEvent.click(more);
     expect(more).toBeDisabled();
     expect(screen.getByRole('link', { name: 'Cart, 2 items' })).toBeInTheDocument();
-    await click('One less Garlic Naan');
-    await click('One less Garlic Naan');
+    await userEvent.click(card.getByRole('button', { name: 'One less Garlic Naan' }));
+    await userEvent.click(card.getByRole('button', { name: 'One less Garlic Naan' }));
     expect(screen.getByRole('button', { name: 'Add: Garlic Naan' })).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Sold out: Lachha Paratha' })).toBeDisabled();
+  });
+});
+
+describe('the order next to the menu', () => {
+  const panel = () => within(screen.getByRole('region', { name: 'Your order' }));
+
+  it('follows the menu, and leads to checkout once the order is large enough', async () => {
+    renderApp('/menu', MENU);
+    await click('Add: Garlic Naan');
+    expect(panel().getByText(/more to reach the ₹199 minimum/)).toBeInTheDocument();
+    expect(panel().queryByRole('link', { name: 'Go to checkout' })).not.toBeInTheDocument();
+    await click('Add: Paneer Tikka');
+    expect(panel().getByRole('link', { name: 'Go to checkout' })).toHaveAttribute('href', '/checkout');
+  });
+
+  it('takes a dish out and keeps the keyboard focus in the order', async () => {
+    cart({ 1: 1, 3: 1 });
+    renderApp('/menu', MENU);
+    await screen.findByRole('region', { name: 'Your order' });
+    await userEvent.click(panel().getByRole('button', { name: 'One less Garlic Naan' }));
+    expect(panel().queryByText('Garlic Naan')).not.toBeInTheDocument();
+    expect(panel().getByRole('heading', { name: 'Your order' })).toHaveFocus();
   });
 });
 

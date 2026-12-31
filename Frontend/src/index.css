@@ -53,21 +53,34 @@
     /* The hero replaces these with the colours of the dish on show; the navigation follows. */
     --dish-bg: var(--color-turmeric);
     --dish-ink: var(--color-maroon-deep);
+    /* The heights of what stays in place while the page scrolls: `Navbar`, `TabBar` and the categories of the menu */
+    --nav: 4rem;
+    --tabs: 0rem;
+    --categories: 4rem;
+  }
+
+  @media (width >= 40rem) {
+    :root {
+      --nav: 4.5rem;
+    }
+  }
+
+  @media (width < 64rem) {
+    :root:has([data-tabs]) {
+      --tabs: calc(4rem + 1px + env(safe-area-inset-bottom));
+    }
   }
 
   html {
     scroll-behavior: smooth;
     /* Keeps section headings clear of the sticky navigation */
-    scroll-padding-top: 5rem;
+    scroll-padding-top: calc(var(--nav) + 1rem);
     /* Keeps a focused field clear of the bar that saves the page */
-    scroll-padding-bottom: 7rem;
+    scroll-padding-bottom: calc(var(--tabs) + 6rem);
   }
 
-  /* On phones the categories of the menu stay under the navigation */
-  @media (width < 48rem) {
-    html:has([data-categories]) {
-      scroll-padding-top: 9.5rem;
-    }
+  html:has([data-categories]) {
+    scroll-padding-top: calc(var(--nav) + var(--categories) + 1rem);
   }
 
   body {
@@ -192,13 +205,14 @@
     color 0.5s;
 }
 
-/* A wheel of plates. Its hub is below the hero, so only the plates near the top are seen. */
+/* A wheel of plates. Its hub is below the hero, or on small screens to the right of it, so only the nearest plates are seen. */
 @utility wheel {
-  --plate: min(74vw, 25rem);
-  --radius: min(104vw, 35rem);
+  --plate: min(66vw, 24rem);
+  --radius: min(104vw, 38rem);
+  --lean: -90deg;
   position: absolute;
-  left: 50%;
-  top: calc(50% + var(--radius));
+  left: calc(72% + var(--radius));
+  top: 45%;
   rotate: calc(var(--at) * -45deg);
   transition: rotate 1s var(--ease-bounce);
   animation: wheel-in 1.3s var(--ease-bounce) both;
@@ -206,6 +220,9 @@
   @media (min-width: 64rem) {
     --plate: min(39vw, 34rem, 66vh);
     --radius: min(58vw, 49rem);
+    --lean: 0deg;
+    left: 50%;
+    top: calc(47% + var(--radius));
   }
 }
 
@@ -220,7 +237,7 @@
   position: absolute;
   inset: calc(var(--plate) / -2);
   border-radius: 50%;
-  transform: rotate(calc(var(--slot) * 45deg)) translateY(calc(var(--radius) * -1)) scale(var(--size));
+  transform: rotate(calc(var(--slot) * 45deg + var(--lean))) translateY(calc(var(--radius) * -1)) rotate(calc(var(--lean) * -1)) scale(var(--size));
   transition: transform 1s var(--ease-bounce);
 }
 

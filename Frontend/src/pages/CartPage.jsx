@@ -1,15 +1,14 @@
-import { Plus, ShoppingBag, Trash2, UtensilsCrossed } from 'lucide-react';
+import { Plus, Trash2, UtensilsCrossed } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import ButtonLink from '../components/ButtonLink.jsx';
+import CartSummary, { useCartLines } from '../components/CartSummary.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
-import OpenStatus from '../components/OpenStatus.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import Photo from '../components/Photo.jsx';
 import QuantityControl from '../components/QuantityControl.jsx';
 import VegMark from '../components/VegMark.jsx';
 import { useCart } from '../context/CartContext.jsx';
-import { useSite } from '../context/SiteContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { formatPaise } from '../lib/format.js';
 import { loadAll, photoOf } from '../lib/menu.js';
@@ -51,24 +50,14 @@ function AgainNotice({ missing, fewer, maxQuantity }) {
   );
 }
 
-/** Prices here come from the menu. Checkout asks the server for the exact total. */
+/** Prices here come from the menu. */
 function CartContents({ dishes }) {
   const { quantities, remove } = useCart();
-  const { settings, status } = useSite();
-  const lines = dishes.filter((dish) => quantities[dish.id]);
-  const known = new Set(dishes.map((dish) => String(dish.id)));
-  const goneIds = Object.keys(quantities).filter((id) => !known.has(id));
-
-  const subtotal = lines.reduce((sum, dish) => sum + dish.pricePaise * quantities[dish.id], 0);
-  const minimum = settings?.minOrderValuePaise ?? 0;
-  const missing = Math.max(0, minimum - subtotal);
-  const later = status?.scheduledOrdersEnabled;
-  const soldOut = lines.some((dish) => !dish.inStock);
-
+  const cart = useCartLines(dishes);
   return (
     <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 text-maroon-deep sm:px-6 lg:grid-cols-[1fr_24rem]">
       <ul className="divide-y-2 divide-turmeric-soft">
-        {lines.map((dish) => (
+        {cart.lines.map((dish) => (
           <li key={dish.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4 first:pt-0">
             <Photo url={photoOf(dish)} sizes="5rem" className={`plate size-20 bg-white ${dish.inStock ? '' : 'grayscale'}`} />
             <div className="min-w-0 flex-1 basis-32">
@@ -83,7 +72,7 @@ function CartContents({ dishes }) {
             </div>
           </li>
         ))}
-        {goneIds.map((id) => (
+        {cart.goneIds.map((id) => (
           <li key={id} className="flex items-center justify-between gap-4 py-4">
             <p className="font-semibold text-chilli">A dish in your cart is no longer on the menu.</p>
             <Remove name="unavailable dish" onClick={() => remove(id)} />
@@ -93,28 +82,9 @@ function CartContents({ dishes }) {
 
       <section aria-labelledby="summary" className="self-start rounded-[2rem] bg-turmeric p-6 lg:sticky lg:top-24">
         <h2 id="summary" className="sr-only">Summary</h2>
-        <p className="flex items-end justify-between gap-4 font-display font-extrabold">
-          <span className="text-xl">Dishes</span>
-          <span className="text-4xl leading-none">{formatPaise(subtotal)}</span>
-        </p>
-        <p className="mt-2 leading-snug">Delivery is worked out from your address at checkout, where you can also use a promo code.</p>
-        {missing > 0 && (
-          <div className="mt-4">
-            <p className="font-bold">Add {formatPaise(missing)} more to reach the {formatPaise(minimum)} minimum.</p>
-            <div aria-hidden="true" className="mt-2 h-3 overflow-hidden rounded-full bg-white">
-              <div className="h-full rounded-full bg-leaf transition-[width] duration-700 ease-bounce" style={{ width: `${(subtotal / minimum) * 100}%` }} />
-            </div>
-          </div>
-        )}
-        {status && !status.open && (
-          <p className="mt-4 rounded-3xl bg-white p-4 leading-snug">
-            <OpenStatus detailed />. {later ? 'You can choose a later delivery time at checkout.' : 'Your cart is kept until then.'}
-          </p>
-        )}
-        <div className="mt-6 grid gap-3">
-          {missing === 0 && !soldOut && (!status || status.open || later) && goneIds.length === 0 && <ButtonLink to="/checkout"><ShoppingBag aria-hidden="true" className="size-5 shrink-0" /> Go to checkout</ButtonLink>}
+        <CartSummary {...cart}>
           <ButtonLink to="/menu" variant="outline"><Plus aria-hidden="true" className="size-5 shrink-0" /> Add more dishes</ButtonLink>
-        </div>
+        </CartSummary>
       </section>
     </div>
   );

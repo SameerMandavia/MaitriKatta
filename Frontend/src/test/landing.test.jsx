@@ -1,6 +1,8 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { offerDish } from '../lib/offerDish.js';
+import { closingTime, groupDays } from '../lib/openingHours.js';
 import { page, renderApp, reply, settings } from './renderApp.jsx';
 
 const popular = () => within(screen.getByRole('region', { name: 'Popular right now' }));
@@ -32,6 +34,21 @@ describe('landing page', () => {
     expect(offer).toHaveTextContent('Until 20 January');
   });
 
+  it('leads into the categories of the menu once the large photo is there', async () => {
+    renderApp('/', { '/api/dishes': page(dish(1, 'Naan', { category: { slug: 'breads', name: 'Breads' } }), dish(2, 'Lassi', { category: { slug: 'drinks', name: 'Drinks' } })) });
+    await hero().findByText('About Naan');
+    const section = within(screen.getByRole('region', { name: 'What are you hungry for?' }));
+    expect(section.queryByRole('link')).not.toBeInTheDocument();
+    fireEvent.load(document.querySelector('img[fetchpriority=high]'));
+    expect(await section.findByRole('link', { name: 'Drinks' })).toHaveAttribute('href', '/menu?category=drinks');
+  });
+
+  it('finds the dish that an offer is about', () => {
+    const dishes = [dish(1, 'Dal Makhani'), dish(2, 'Chicken Biryani')];
+    expect(offerDish({ title: 'Family night', description: 'On any two biryanis' }, dishes).id).toBe(2);
+    expect(offerDish({ title: 'Lunch thali', description: 'Two curries and rice' }, dishes)).toBeUndefined();
+  });
+
   it('lets the visitor retry when dishes cannot be loaded', async () => {
     let calls = 0;
     renderApp('/', {
@@ -47,14 +64,20 @@ describe('landing page', () => {
     renderApp('/');
     const table = await screen.findByRole('table');
     expect(within(table).getByRole('row', { name: /Monday/ })).toHaveTextContent('Closed');
-    expect(within(table).getByRole('row', { name: /Tuesday/ })).toHaveTextContent('11:00 am to 3:00 pm, 6:00 pm to 11:00 pm');
+    expect(within(table).getByRole('row', { name: /Tuesday to Sunday/ })).toHaveTextContent('11:00 am to 3:00 pm, 6:00 pm to 11:00 pm');
     expect(screen.getByText(/Republic Day/)).toBeInTheDocument();
     expect(screen.queryByText(/Past holiday/)).not.toBeInTheDocument();
   });
 
+  it('takes days with the same hours together, and knows when it closes', () => {
+    expect(groupDays(settings.openingHours).map(([first, last]) => [first, last])).toEqual([['MONDAY', 'MONDAY'], ['TUESDAY', 'SUNDAY']]);
+    const at = (time) => closingTime(settings.openingHours, new Date(`2027-01-05T${time}:00+05:30`)); // a Tuesday
+    expect([at('12:00'), at('16:00'), at('22:59'), at('23:00')]).toEqual(['3 pm', undefined, '11 pm', undefined]);
+  });
+
   it('says when a closed restaurant opens next, in Indian time', async () => {
     renderApp('/', { '/api/restaurant/status': { open: false, nextOpening: '2027-01-04T05:30:00Z' } });
-    expect(await screen.findByText(/Closed\. Opens Monday,? (at )?11:00\s?am/i)).toBeInTheDocument();
+    expect(await screen.findByText(/^Closed\. Opens Monday,? (at )?11:00\s?am/i)).toBeInTheDocument();
   });
 
   it('keeps a dismissed announcement hidden until the text changes', async () => {
@@ -113,10 +136,13 @@ describe('contact form', () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Message' }), 'Hello');
     await userEvent.click(screen.getByRole('button', { name: 'Send message' }));
   };
+  const open = () => userEvent.click(screen.getByRole('button', { name: 'Write to us' }));
   const posts = (fetchMock) => fetchMock.mock.calls.filter(([, { method }]) => method === 'POST');
 
   it('checks the fields before sending and focuses the first mistake', async () => {
     const fetchMock = renderApp('/');
+    await open();
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
     await fill({ phone: '12345' });
     const phone = screen.getByRole('textbox', { name: 'Mobile number' });
     expect(phone).toHaveFocus();
@@ -126,13 +152,21 @@ describe('contact form', () => {
 
   it('sends the message and confirms it', async () => {
     const fetchMock = renderApp('/', { 'POST /api/contact-messages': reply(204) });
+    await open();
     await fill();
     expect(await screen.findByText('Message sent')).toBeInTheDocument();
     expect(JSON.parse(posts(fetchMock)[0][1].body)).toEqual({ name: 'Asha', phone: '98123 45678', message: 'Hello' });
   });
 
+  it('opens from the link in the footer', async () => {
+    renderApp('/menu');
+    await userEvent.click(screen.getByRole('link', { name: 'Send a message' }));
+    expect(await screen.findByRole('textbox', { name: 'Mobile number' })).toBeInTheDocument();
+  });
+
   it('keeps what was typed when the server refuses', async () => {
     renderApp('/', { 'POST /api/contact-messages': reply(429, { code: 'RATE_LIMITED', message: 'Too many attempts. Please try again later.' }) });
+    await open();
     await fill();
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts');
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Hello');

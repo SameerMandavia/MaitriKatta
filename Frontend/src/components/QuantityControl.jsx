@@ -3,10 +3,10 @@ import { useEffect, useRef } from 'react';
 import { useCart } from '../context/CartContext.jsx';
 import AddToCartButton from './AddToCartButton.jsx';
 
-const STEP = 'grid size-11 cursor-pointer place-items-center rounded-full transition-colors duration-200 enabled:hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50';
+const STEP = 'grid size-11 cursor-pointer place-items-center rounded-full transition-colors duration-200 enabled:hover:bg-white/50 disabled:cursor-not-allowed disabled:opacity-50';
 
 /** "Add" until the dish is in the cart, then buttons for less and more. */
-export default function QuantityControl({ dish, getImage }) {
+export default function QuantityControl({ dish, getImage, cartShown }) {
   const { quantities, maxQuantity, add, takeOne } = useCart();
   const quantity = quantities[dish.id] ?? 0;
   const boxRef = useRef(null);
@@ -17,11 +17,15 @@ export default function QuantityControl({ dish, getImage }) {
   useEffect(() => {
     if (usedRef.current) boxRef.current?.querySelector('[data-focus]')?.focus();
   }, [inCart]);
+  // Only right after a press here: the dish can also be changed elsewhere on the page
+  useEffect(() => {
+    usedRef.current = false;
+  }, [quantity]);
 
   return (
     <div ref={boxRef} onClick={() => (usedRef.current = true)}>
       {inCart ? (
-        <div role="group" aria-label={`Quantity of ${dish.name}`} className="flex items-center rounded-full bg-maroon p-0.5 text-white">
+        <div role="group" aria-label={`Quantity of ${dish.name}`} className="flex items-center w-fit rounded-full bg-turmeric p-0.5 text-maroon-deep">
           <button type="button" aria-label={`One less ${dish.name}`} onClick={() => takeOne(dish.id)} className={STEP}>
             <Minus aria-hidden="true" className="size-5" strokeWidth={3} />
           </button>
@@ -38,7 +42,7 @@ export default function QuantityControl({ dish, getImage }) {
           </button>
         </div>
       ) : (
-        <AddToCartButton data-focus hasBar dish={dish} getImage={getImage} className="bg-maroon text-white disabled:bg-black/10 disabled:text-ink" />
+        <AddToCartButton data-focus cartShown={cartShown} dish={dish} getImage={getImage} className="bg-maroon text-white disabled:bg-black/10 disabled:text-ink" />
       )}
     </div>
   );

@@ -4,7 +4,6 @@ import { api } from '../../lib/api.js';
 import { isIndianMobile, PHONE_ERROR } from '../../lib/validation.js';
 import { buttonClass } from '../ButtonLink.jsx';
 import Field from '../Field.jsx';
-import Section from './Section.jsx';
 
 const EMPTY = { name: '', phone: '', message: '' };
 
@@ -55,12 +54,12 @@ export default function ContactForm() {
   });
 
   return (
-    <Section
-      id="contact"
-      title="Send us a message"
-      className="text-maroon-deep"
-      intro={<p>Ask about a dish, a large order or a delivery. We will call you back.</p>}
-    >
+    <section aria-labelledby="contact-title" className="lg:grid lg:grid-cols-[5fr_7fr] lg:gap-12">
+      <div className="mb-5 text-xl">
+        <h3 id="contact-title" className="mb-2 text-3xl leading-none font-extrabold">Send us a message</h3>
+        <p>Ask about a dish, a large order or a delivery. We will call you back.</p>
+      </div>
+      <div>
       <div role="status">
         {state === 'sent' && (
           <div className="rounded-3xl bg-leaf p-6 text-cream">
@@ -89,6 +88,7 @@ export default function ContactForm() {
           </div>
         </form>
       )}
-    </Section>
+      </div>
+    </section>
   );
 }

@@ -1,14 +1,18 @@
 import Photo from '../Photo.jsx';
-import Section from './Section.jsx';
 
 export default function Story() {
   return (
-    <Section
-      id="story"
-      title="What is a katta?"
-      className="overflow-hidden bg-rose text-wine"
-      intro={
-        <div className="space-y-4">
+    <section id="story" aria-labelledby="story-title" className="mt-14 overflow-hidden bg-turmeric text-maroon-deep lg:mt-20">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-x-16 gap-y-8 px-4 py-10 sm:px-6 md:flex-row lg:py-14">
+        <Photo
+          url="/images/story-chai.jpg"
+          alt="Two cups of milky chai on a woven mat"
+          sizes="(min-width: 64rem) 22rem, 16rem"
+          loading="lazy"
+          className="plate tilt size-64 shrink-0 lg:size-88"
+        />
+        <div className="max-w-2xl space-y-4 text-xl">
+          <h2 id="story-title" className="text-4xl leading-none font-extrabold sm:text-5xl">What is a katta?</h2>
           <p>
             In Marathi, a <span lang="mr" className="font-katta-text">कट्टा</span> (katta) is the low wall or stone step where friends stop to sit
             and talk. Nobody plans it. Someone brings tea, someone brings samosas, and an hour goes by.
@@ -18,15 +22,7 @@ export default function Story() {
             food we would want to share there.
           </p>
         </div>
-      }
-    >
-      <Photo
-        url="/images/story-chai.jpg"
-        alt="Two cups of milky chai on a woven mat"
-        sizes="(min-width: 36rem) 32rem, 92vw"
-        loading="lazy"
-        className="plate tilt mx-auto w-full max-w-lg"
-      />
-    </Section>
+      </div>
+    </section>
   );
 }

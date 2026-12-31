@@ -1,5 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from './renderApp.jsx';
 
@@ -22,14 +21,26 @@ describe('policy pages', () => {
 });
 
 describe('navigation', () => {
-  it('opens the mobile menu and closes it with Escape', async () => {
-    renderApp('/nope');
-    const toggle = screen.getByRole('button', { name: 'Open menu' });
-    await userEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await userEvent.keyboard('{Escape}');
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).toHaveFocus();
+  const customer = { id: 7, name: 'Asha', phone: '+919800000001', email: null, role: 'CUSTOMER' };
+  const tabs = () => within(screen.getByRole('navigation', { name: 'Main pages' })).getAllByRole('link').map((link) => link.textContent);
+
+  it.each([
+    ['a visitor', null, ['Home', 'Menu', 'Orders', 'Log in']],
+    ['a customer', customer, ['Home', 'Menu', 'Orders', 'Account']],
+    ['an admin', { ...customer, role: 'ADMIN' }, ['Home', 'Menu', 'Dashboard']],
+  ])('has the main pages at the bottom for %s', async (_, user, expected) => {
+    if (user) localStorage.setItem('mk_logged_in', '1');
+    renderApp('/menu', user ? { '/api/auth/me': user } : {});
+    await waitFor(() => expect(tabs()).toEqual(expected));
+    expect(within(screen.getByRole('navigation', { name: 'Main pages' })).getByRole('link', { name: 'Menu' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('leaves the bottom of the checkout to its own bar', async () => {
+    localStorage.setItem('mk_logged_in', '1');
+    localStorage.setItem('mk_cart', '{"1":1}');
+    renderApp('/checkout', { '/api/auth/me': customer });
+    await screen.findByRole('heading', { level: 1, name: 'Checkout' });
+    expect(screen.queryByRole('navigation', { name: 'Main pages' })).not.toBeInTheDocument();
   });
 
   it('shows the FSSAI number and links to every policy', async () => {

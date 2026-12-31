@@ -7,7 +7,7 @@ import Photo from './Photo.jsx';
 const SHOWN_MS = 5000;
 
 function Toast({ toast }) {
-  const { id, text, link, imageUrl, stay, notOnPhones } = toast;
+  const { id, text, link, imageUrl, stay } = toast;
   const [held, setHeld] = useState(false);
   useEffect(() => {
     // Stays while it is pointed at or used with the keyboard
@@ -21,7 +21,7 @@ function Toast({ toast }) {
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
-      className={`toast-in pointer-events-auto flex w-full ${notOnPhones ? 'max-md:hidden' : ''} max-w-md items-center gap-3 rounded-full border-2 border-white/25 bg-maroon-deep py-1.5 pr-1.5 pl-3 text-cream shadow-soft`}
+      className="toast-in pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-full border-2 border-white/25 bg-maroon-deep py-1.5 pr-1.5 pl-3 text-cream shadow-soft"
     >
       {imageUrl && <Photo url={imageUrl} sizes="4rem" className="plate -my-3 -ml-2 size-16 shrink-0 border-[3px]! bg-white" />}
       <p className="min-w-0 flex-1 leading-tight font-semibold break-words">{text}</p>
@@ -32,7 +32,7 @@ function Toast({ toast }) {
 }
 
 /** `place` puts the messages where they cover nothing important. */
-export default function Toasts({ place = 'bottom-4' }) {
+export default function Toasts({ place = 'bottom-[calc(var(--tabs)+1rem)]' }) {
   const toasts = useSyncExternalStore(onToasts, currentToasts);
   return (
     <div role="status" className={`pointer-events-none fixed inset-x-0 z-50 px-4 print:hidden ${place}`}>
