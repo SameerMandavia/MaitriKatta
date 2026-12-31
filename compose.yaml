@@ -48,7 +48,7 @@ services:
     logging: *logs
 
   db: # not reachable from outside
-    image: mysql:8.4
+    image: mysql:26.10
     environment:
       MYSQL_DATABASE: maitri_katta
       MYSQL_USER: maitri
@@ -67,7 +67,7 @@ services:
     logging: *logs
 
   backup: # one a day, in ./backups
-    image: mysql:8.4
+    image: mysql:26.10
     entrypoint: ["bash", "/deploy/backup.sh"]
     environment: &backup
       DB_HOST: db
@@ -92,7 +92,7 @@ services:
 
   restore: # only runs when it is asked to, see HOSTING.md
     profiles: [tools]
-    image: mysql:8.4
+    image: mysql:26.10
     entrypoint: ["bash", "/deploy/restore.sh"]
     environment: *backup
     volumes:
