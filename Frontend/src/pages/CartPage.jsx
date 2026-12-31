@@ -5,6 +5,7 @@ import ErrorNotice from '../components/ErrorNotice.jsx';
 import OpenStatus from '../components/OpenStatus.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
+import Photo from '../components/Photo.jsx';
 import QuantityControl from '../components/QuantityControl.jsx';
 import VegMark from '../components/VegMark.jsx';
 import { useCart } from '../context/CartContext.jsx';
@@ -68,7 +69,7 @@ function CartContents({ dishes }) {
       <ul className="divide-y-2 divide-turmeric-soft">
         {lines.map((dish) => (
           <li key={dish.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4 first:pt-0">
-            <img src={photoOf(dish)} alt="" width="800" height="800" className={`plate size-20 bg-white ${dish.inStock ? '' : 'grayscale'}`} />
+            <Photo url={photoOf(dish)} sizes="5rem" className={`plate size-20 bg-white ${dish.inStock ? '' : 'grayscale'}`} />
             <div className="min-w-0 flex-1 basis-32">
               <h2 className="text-xl leading-tight font-bold">{dish.name}</h2>
               <p className="mt-1 flex items-center gap-2"><VegMark veg={dish.veg} /> {formatPaise(dish.pricePaise)} each</p>

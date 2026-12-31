@@ -6,9 +6,9 @@ const STORAGE_KEY = 'mk_cart';
 const DEFAULT_MAX_QUANTITY = 10; // until the settings have loaded
 
 /** Reads saved quantities, ignoring anything that is not a positive whole number. */
-function readCart() {
+function readCart(text) {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
+    const saved = JSON.parse(text === undefined ? localStorage.getItem(STORAGE_KEY) : text) ?? {};
     return Object.fromEntries(Object.entries(saved).filter(([, quantity]) => Number.isInteger(quantity) && quantity > 0));
   } catch {
     return {};
@@ -18,7 +18,7 @@ function readCart() {
 /** Keeps `{ dishId: quantity }` only. Names, prices and stock always come from the server. */
 export function CartProvider({ children }) {
   const maxQuantity = useSite().settings?.maxQuantityPerItem ?? DEFAULT_MAX_QUANTITY;
-  const [quantities, setQuantities] = useState(readCart);
+  const [quantities, setQuantities] = useState(() => readCart());
 
   useEffect(() => {
     try {
@@ -27,6 +27,28 @@ export function CartProvider({ children }) {
       // Storage is blocked: the cart lasts for this visit only
     }
   }, [quantities]);
+
+  // Another tab changed the cart. Without this, the next change here would undo that one.
+  useEffect(() => {
+    const onStorage = ({ key, newValue }) => {
+      if (key === STORAGE_KEY || key === null) setQuantities(readCart(newValue));
+    };
+    // A page that comes back with the Back button was not told about changes
+    const onPageShow = ({ persisted }) => {
+      if (!persisted) return;
+      try {
+        setQuantities(readCart(localStorage.getItem(STORAGE_KEY)));
+      } catch {
+        // Storage is blocked: what this page remembers is all there is
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', onPageShow);
+    };
+  }, []);
 
   /** `change` turns the old quantity into the new one. Zero takes the dish out of the cart. */
   const update = useCallback(

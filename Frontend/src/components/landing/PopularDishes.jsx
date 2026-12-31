@@ -7,24 +7,23 @@ import AddToCartButton from '../AddToCartButton.jsx';
 import ButtonLink from '../ButtonLink.jsx';
 import ErrorNotice from '../ErrorNotice.jsx';
 import VegMark from '../VegMark.jsx';
+import Photo from '../Photo.jsx';
 import Section from './Section.jsx';
 
 const GRID = 'mt-24 grid grid-cols-2 gap-x-3 gap-y-20 sm:gap-x-5 lg:grid-cols-4 lg:gap-y-24';
 const TILE = 'flex flex-col rounded-3xl px-3 pb-4 text-center sm:rounded-[2rem] sm:px-5 sm:pb-6';
 const PLATE = 'mx-auto -mt-14 w-[84%] sm:-mt-18';
 
-function DishTile({ dish, index }) {
+function DishTile({ dish, index, showPhoto }) {
   const photoRef = useRef(null);
   const { bg, ink } = dishTheme(index);
   return (
     <li className={`group ${TILE}`} style={{ backgroundColor: bg, color: ink }}>
       <div className={`roll-in ${PLATE}`}>
-        <img
+        <Photo
           ref={photoRef}
-          src={photoOf(dish)}
-          alt=""
-          width="800"
-          height="800"
+          url={showPhoto ? photoOf(dish) : undefined}
+          sizes="(min-width: 64rem) 15rem, 38vw"
           loading="lazy"
           className={`plate w-full bg-white transition-transform duration-700 ease-bounce group-hover:scale-105 group-hover:rotate-45 ${dish.inStock ? '' : 'grayscale'}`}
         />
@@ -41,7 +40,7 @@ function DishTile({ dish, index }) {
   );
 }
 
-export default function PopularDishes({ dishes, loading, error, retry }) {
+export default function PopularDishes({ dishes, loading, error, retry, showPhotos }) {
   const { settings } = useSite();
   if (!loading && !error && dishes.length === 0) return null;
   return (
@@ -63,7 +62,7 @@ export default function PopularDishes({ dishes, loading, error, retry }) {
                   <div className={`plate bg-turmeric-soft ${PLATE}`} />
                 </li>
               ))
-            : dishes.map((dish, i) => <DishTile key={dish.id} dish={dish} index={i} />)}
+            : dishes.map((dish, i) => <DishTile key={dish.id} dish={dish} index={i} showPhoto={showPhotos} />)}
         </ul>
       )}
     </Section>

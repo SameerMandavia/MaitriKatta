@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import PageMeta from '../components/PageMeta.jsx';
+import Photo from '../components/Photo.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { formatPaise } from '../lib/format.js';
 import { Band, Body } from './Band.jsx';
@@ -58,7 +59,7 @@ export default function OverviewPage() {
       <PageMeta title="Overview" description="How the restaurant is doing." />
       <Band theme={theme}>
         <div className="relative">
-          <img src="/images/dishes/paneer-tikka.jpg" alt="" width="800" height="800" className="plate plate-in absolute -top-6 -right-24 w-[30rem] max-xl:hidden" />
+          <Photo url="/images/dishes/paneer-tikka.jpg" sizes="30rem" className="plate plate-in absolute -top-6 -right-24 w-[30rem] max-xl:hidden" />
           <div className="relative xl:pr-[25rem]">{data ? <Today now={data} /> : <Title>Overview</Title>}</div>
         </div>
         {error && <div className="mt-6"><ErrorNotice message={error.message} onRetry={() => refresh()} /></div>}

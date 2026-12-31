@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { useApi } from '../hooks/useApi.js';
 import { loadMenu } from '../lib/menu.js';
+import Photo from './Photo.jsx';
 
 const DishPhotos = createContext(new Map());
 
@@ -15,7 +16,7 @@ export function DishPlate({ dish, className = '' }) {
   const photo = useContext(DishPhotos).get(dish.dishId);
   const look = `plate shrink-0 border-[3px]! bg-white ${className}`;
   return photo ? (
-    <img src={photo} alt="" width="800" height="800" className={look} />
+    <Photo url={photo} sizes="8rem" className={look} />
   ) : (
     <span aria-hidden="true" className={`${look} grid place-items-center bg-turmeric-soft! font-display text-2xl font-extrabold text-maroon-deep`}>
       {dish.name[0]}

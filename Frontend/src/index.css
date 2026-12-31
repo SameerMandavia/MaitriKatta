@@ -1,6 +1,22 @@
 @import 'tailwindcss';
 
+/* Only the letters of मैत्री कट्टा, cut from Baloo 2 (weight 800) and Mukta. The full Marathi fonts are 20 times as large. */
+@font-face {
+  font-family: 'Katta';
+  src: url('./assets/katta-baloo.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Katta Text';
+  src: url('./assets/katta-mukta.woff2') format('woff2');
+  font-display: swap;
+}
+
 @theme {
+  --font-katta: 'Katta', 'Baloo 2 Variable', system-ui, sans-serif;
+  --font-katta-text: 'Katta Text', 'Mukta', system-ui, sans-serif;
   --color-turmeric: #f7b51d;
   --color-turmeric-soft: #ffe8ad;
   --color-rose: #f7a3b5;
@@ -32,6 +48,13 @@
     scroll-padding-top: 5rem;
     /* Keeps a focused field clear of the bar that saves the page */
     scroll-padding-bottom: 7rem;
+  }
+
+  /* On phones the categories of the menu stay under the navigation */
+  @media (width < 48rem) {
+    html:has([data-categories]) {
+      scroll-padding-top: 9.5rem;
+    }
   }
 
   body {

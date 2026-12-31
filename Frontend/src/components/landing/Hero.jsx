@@ -6,6 +6,7 @@ import { formatPaise } from '../../lib/format.js';
 import { photoOf } from '../../lib/menu.js';
 import AddToCartButton from '../AddToCartButton.jsx';
 import ButtonLink from '../ButtonLink.jsx';
+import Photo from '../Photo.jsx';
 import VegMark from '../VegMark.jsx';
 
 const TAGLINE = 'Hot Indian food, delivered to your door';
@@ -44,8 +45,11 @@ function DishName({ name }) {
   );
 }
 
-/** A turntable of the popular dishes. The dish at the top of the wheel sets the colours of the page's top. */
-export default function Hero({ dishes, loading }) {
+/**
+ * A turntable of the popular dishes. The dish at the top of the wheel sets the colours of the page's top. Its photo
+ * gets the connection to itself; the other ones follow once it is `largeLoaded`.
+ */
+export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
   // Counts turns without wrapping, so that the wheel never spins back the long way round
   const [at, setAt] = useState(0);
   const photoRef = useRef(null);
@@ -132,13 +136,13 @@ export default function Hero({ dishes, loading }) {
                 className={`wheel-plate ${dish && offset ? 'cursor-pointer' : ''}`}
                 style={{ '--slot': slot, '--size': offset ? 0.52 : 1 }}
               >
-                <img
+                <Photo
                   ref={offset ? undefined : photoRef}
-                  src={photoOf(plate)}
-                  alt=""
-                  width="800"
-                  height="800"
-                  fetchPriority={offset ? 'auto' : 'high'}
+                  url={loading || (offset && !largeLoaded) ? undefined : photoOf(plate)}
+                  onLoad={offset ? undefined : onLargeLoaded}
+                  onError={offset ? undefined : onLargeLoaded}
+                  sizes={offset ? '(min-width: 64rem) 20vw, 38vw' : '(min-width: 64rem) 39vw, 74vw'}
+                  fetchPriority={offset ? 'low' : 'high'}
                   draggable="false"
                   className="plate size-full bg-white"
                 />

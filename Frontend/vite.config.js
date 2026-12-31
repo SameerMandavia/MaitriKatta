@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { photoCopiesPlugin } from './vite-photos.js';
 
 const PUBLIC_PAGES = ['/', '/menu', '/policies/terms', '/policies/privacy', '/policies/cancellation-refund'];
 const PRIVATE_PAGES = ['/admin', '/cart', '/checkout', '/orders', '/profile'];
@@ -39,8 +40,20 @@ function seoFiles(siteUrl) {
   };
 }
 
+/** Opens the connection to the API while the scripts are still loading. */
+const preconnect = (apiUrl) => ({
+  name: 'preconnect',
+  transformIndexHtml: () => (apiUrl ? [{ tag: 'link', attrs: { rel: 'preconnect', href: new URL(apiUrl).origin, crossorigin: 'use-credentials' }, injectTo: 'head' }] : []),
+});
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), seoFiles((loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL ?? '').replace(/\/+$/, ''))],
+  plugins: [
+    react(),
+    tailwindcss(),
+    photoCopiesPlugin(),
+    preconnect(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL),
+    seoFiles((loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL ?? '').replace(/\/+$/, '')),
+  ],
   // The backend only accepts its configured origin, so do not drift to another port
   server: { port: 5173, strictPort: true },
   test: {

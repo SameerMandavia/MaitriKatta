@@ -2,6 +2,9 @@
 
 These are placeholders. Replace any file with a photo of the same name and it appears on the site.
 
+`vite-photos.js` makes smaller WebP copies of every JPG here, both while developing and in the build, so there is no need
+to shrink photos by hand.
+
 | File | Used for | Suggested size |
 |---|---|---|
 | `story-chai.jpg` | "What is a katta?" section, shown as a circle | 800 x 800 |

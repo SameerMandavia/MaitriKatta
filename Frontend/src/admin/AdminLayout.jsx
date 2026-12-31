@@ -8,6 +8,7 @@ import Logo from '../components/Logo.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import PlatePage from '../components/PlatePage.jsx';
 import AskDialog from '../components/AskDialog.jsx';
+import Photo from '../components/Photo.jsx';
 import Toasts, { OfflineBar } from '../components/Toasts.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { OpenOrdersProvider, useOpenOrders } from './OpenOrders.jsx';
@@ -42,7 +43,7 @@ function Gate() {
   }
   return (
     <div className="dish-colours relative grid min-h-[calc(100dvh-4rem)] items-center overflow-hidden">
-      <img src="/images/dishes/paneer-tikka.jpg" alt="" width="800" height="800" className="plate plate-in absolute -right-[12vw] w-[min(58vw,54rem)] max-lg:hidden" />
+      <Photo url="/images/dishes/paneer-tikka.jpg" sizes="58vw" className="plate plate-in absolute -right-[12vw] w-[min(58vw,54rem)] max-lg:hidden" />
       <div className="relative mx-4 my-8 max-w-md rounded-[2rem] bg-white p-6 text-maroon-deep sm:mx-auto sm:w-full sm:p-9 lg:mx-[8vw]">
       <PageMeta title="Admin" description="For restaurant staff." />
       {user ? (

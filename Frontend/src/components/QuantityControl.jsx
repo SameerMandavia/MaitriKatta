@@ -38,7 +38,7 @@ export default function QuantityControl({ dish, getImage }) {
           </button>
         </div>
       ) : (
-        <AddToCartButton data-focus dish={dish} getImage={getImage} className="bg-maroon text-white disabled:bg-black/10 disabled:text-ink" />
+        <AddToCartButton data-focus hasBar dish={dish} getImage={getImage} className="bg-maroon text-white disabled:bg-black/10 disabled:text-ink" />
       )}
     </div>
   );

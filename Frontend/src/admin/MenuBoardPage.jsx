@@ -10,6 +10,7 @@ import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
 import { formatPaise } from '../lib/format.js';
+import Photo from '../components/Photo.jsx';
 import { loadMenu, photoOf } from '../lib/menu.js';
 import { Band, Body } from './Band.jsx';
 import { SOLID } from './buttons.js';
@@ -68,7 +69,7 @@ function DishTile({ dish, refresh }) {
   return (
     <li style={{ backgroundColor: theme.bg, color: theme.ink }} className="flex flex-col rounded-[2rem] px-5 pb-5 transition-colors duration-700">
       <div className="flex items-end justify-between gap-3">
-        <img src={photoOf(dish)} alt="" width="800" height="800" loading="lazy" className={`plate -mt-8 size-28 bg-white ${['OUT', 'HIDDEN'].includes(state) ? 'grayscale' : ''}`} />
+        <Photo url={photoOf(dish)} sizes="7rem" loading="lazy" className={`plate -mt-8 size-28 bg-white ${['OUT', 'HIDDEN'].includes(state) ? 'grayscale' : ''}`} />
         <p className="pt-4 text-right font-display leading-none font-bold">
           <span key={dish.stockQuantity} className="bump block text-5xl font-extrabold">{dish.stockQuantity}</span>
           {label}

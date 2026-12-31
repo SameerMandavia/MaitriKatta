@@ -14,8 +14,8 @@ export default function Footer() {
 
   return (
     <footer className="mt-12 rounded-t-[50%_3.5rem] bg-maroon-deep pt-28 pb-10 text-cream">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1.4fr]">
-        <div>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-8 px-4 sm:gap-10 sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1.4fr]">
+        <div className="max-sm:col-span-2">
           <Logo className="text-turmeric" />
           {settings?.restaurantAddress && <p className="mt-4 max-w-xs whitespace-pre-line">{settings.restaurantAddress}</p>}
         </div>
@@ -39,7 +39,7 @@ export default function Footer() {
             ))}
           </ul>
         </div>
-        <nav aria-labelledby="footer-policies">
+        <nav aria-labelledby="footer-policies" className="max-sm:col-span-2">
           <h2 id="footer-policies" className="mb-2 text-xl font-bold text-turmeric">Policies</h2>
           <ul>
             <li><Link className={LINK} to="/policies/terms">Terms & Conditions</Link></li>
