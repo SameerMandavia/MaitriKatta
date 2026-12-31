@@ -1,5 +1,5 @@
 # The built website, with Caddy in front. Used by ../compose.yaml
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 WORKDIR /site
 COPY package.json package-lock.json ./
 RUN npm ci
