@@ -1,5 +1,5 @@
 # The API. Used by ../compose.yaml
-FROM maven:3-eclipse-temurin-21 AS build
+FROM maven:3-eclipse-temurin-27 AS build
 WORKDIR /api
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
