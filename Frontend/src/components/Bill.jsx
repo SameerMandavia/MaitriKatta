@@ -20,6 +20,7 @@ export default function Bill({ order, children }) {
     order.discountPaise > 0 && [`Discount (${order.promoCode})`, -order.discountPaise],
     order.gstPaise > 0 && [`GST on dishes (${Number(order.gstRatePercent)}%)`, order.gstPaise],
     ['Delivery', order.deliveryFeePaise],
+    order.moneyOffPaise > 0 && ['Money off', -order.moneyOffPaise],
   ].filter(Boolean);
   return (
     <>

@@ -69,7 +69,7 @@ public class SalesService {
         var totals = jdbc.sql("""
                         SELECT COUNT(*) AS orders, COALESCE(SUM(o.total_paise), 0) AS sales_paise,
                                COALESCE(SUM(o.subtotal_paise), 0) AS dishes_paise,
-                               COALESCE(SUM(o.discount_paise), 0) AS discount_paise,
+                               COALESCE(SUM(o.discount_paise + o.money_off_paise), 0) AS discount_paise,
                                COALESCE(SUM(o.delivery_fee_paise), 0) AS delivery_fee_paise,
                                COALESCE(SUM(o.gst_paise), 0) AS gst_paise,
                                COALESCE(SUM(IF(p.status = 'PENDING', o.total_paise, 0)), 0) AS cash_due_paise
@@ -102,7 +102,7 @@ public class SalesService {
                         + "ORDER BY o.delivered_at, o.id")
                 .params(period(from, to))
                 .query((row, index) -> String.join(",", row.getString("order_number"), row.getString("day"),
-                        rupees(row.getLong("subtotal_paise")), rupees(row.getLong("discount_paise")),
+                        rupees(row.getLong("subtotal_paise")), rupees(row.getLong("discount_paise") + row.getLong("money_off_paise")),
                         row.getString("promo_code") == null ? "" : row.getString("promo_code"),
                         rupees(row.getLong("delivery_fee_paise")), row.getBigDecimal("gst_rate").toPlainString(),
                         rupees(row.getLong("gst_paise")), rupees(row.getLong("total_paise")),

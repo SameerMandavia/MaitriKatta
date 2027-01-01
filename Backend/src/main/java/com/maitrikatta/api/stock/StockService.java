@@ -93,6 +93,18 @@ public class StockService {
         apply(dish, quantity, StockReason.ORDER_CANCELLED, null, null, orderId);
     }
 
+    /** For a dish that staff add to an order. The dish must be locked and its stock already checked. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void takeForChangedOrder(Dish dish, int quantity, Long orderId) {
+        apply(dish, -quantity, StockReason.ORDER_CHANGED, null, null, orderId);
+    }
+
+    /** For a dish that staff take off an order. The dish must be locked by the calling transaction. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void returnFromChangedOrder(Dish dish, int quantity, Long orderId) {
+        apply(dish, quantity, StockReason.ORDER_CHANGED, null, null, orderId);
+    }
+
     @Transactional(readOnly = true)
     public PageResponse<StockMovementResponse> search(Long dishId, StockReason reason, Pageable pageable) {
         return PageResponse.of(movements.search(dishId, reason, SafeSort.restrict(pageable, SORT_FIELDS)),

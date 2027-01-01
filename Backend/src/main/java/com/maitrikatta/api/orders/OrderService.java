@@ -23,11 +23,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeMap;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -83,7 +81,7 @@ public class OrderService {
 
     public QuoteResponse quote(QuoteRequest request) {
         Optional<Location> location = request.address() == null ? null : locate(request.address());
-        Map<Long, Integer> quantities = quantities(request.items());
+        Map<Long, Integer> quantities = CartItem.quantities(request.items());
         String promoCode = blankToNull(request.promoCode());
         return readOnly.execute(tx -> {
             Map<Long, Dish> found = new HashMap<>();
@@ -117,7 +115,7 @@ public class OrderService {
             return earlier.get();
         }
 
-        Map<Long, Integer> quantities = quantities(request.items());
+        Map<Long, Integer> quantities = CartItem.quantities(request.items());
         // The map is sorted by id: orders that share dishes lock them in the same order and cannot deadlock.
         Map<Long, Dish> locked = new HashMap<>();
         quantities.keySet().forEach(id -> dishes.findForUpdate(id).ifPresent(dish -> locked.put(id, dish)));
@@ -197,6 +195,7 @@ public class OrderService {
     @Transactional
     public void removePersonalDetails(Long userId) {
         orders.removePersonalDetails(userId, User.DELETED_NAME);
+        orders.deleteStaffNotesAbout(userId);
         reviews.deleteCommentsOf(userId); // first, so that nobody can approve one in between
         reviews.deleteTestimonialsOf(userId);
     }
@@ -234,13 +233,6 @@ public class OrderService {
             number = OrderNumbers.random(now);
         } while (orders.existsByOrderNumber(number));
         return number;
-    }
-
-    /** Sorted by dish id, with repeated dishes added together. */
-    private static Map<Long, Integer> quantities(List<CartItem> items) {
-        Map<Long, Integer> quantities = new TreeMap<>();
-        items.forEach(item -> quantities.merge(item.dishId(), item.quantity(), Integer::sum));
-        return quantities;
     }
 
     private static String blankToNull(String value) {

@@ -27,10 +27,12 @@ export function useOrderActions(orderNumber, onDone) {
   };
 
   return {
+    url,
     busy,
     error,
     moveTo: (status, cashCollected = false) => run(() => api.patch(`${url}/status`, { status, cashCollected })),
     setCash: (collected) => run(() => api.put(`${url}/cash`, { collected })),
+    undo: (status) => run(() => api.post(`${url}/undo`, { status })),
     cancel: (reason, returnToStock) => run(() => api.post(`${url}/cancel`, { reason, returnToStock })),
   };
 }

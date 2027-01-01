@@ -6,7 +6,7 @@ import { REASONS } from './stock.js';
 
 /** What the log can be narrowed down to. The server is asked for the actions of a group. */
 export const GROUPS = {
-  orders: { label: 'Orders', theme: ORANGE, actions: ['ORDER_STATUS_CHANGED', 'ORDER_CASH_CHANGED', 'ORDER_CANCELLED'] },
+  orders: { label: 'Orders', theme: ORANGE, actions: ['ORDER_STATUS_CHANGED', 'ORDER_STEP_UNDONE', 'ORDER_CASH_CHANGED', 'ORDER_CANCELLED', 'ORDER_DISHES_CHANGED', 'ORDER_DELIVERY_CHANGED', 'ORDER_MONEY_OFF_CHANGED', 'ORDER_NOTE_ADDED'] },
   menu: {
     label: 'Menu and stock',
     theme: YELLOW,
@@ -55,6 +55,11 @@ export function describe({ action, entityId: id, actorId, oldValue: old, newValu
     case 'ORDER_STATUS_CHANGED': return say('moved', order, `to “${STATUS_LABELS[now] ?? now}”`, orderPage);
     case 'ORDER_CASH_CHANGED': return say('changed the cash of', order, '', orderPage);
     case 'ORDER_CANCELLED': return say('cancelled', order, '', orderPage);
+    case 'ORDER_STEP_UNDONE': return say('moved', order, `back to “${STATUS_LABELS[now] ?? now}”`, orderPage);
+    case 'ORDER_DISHES_CHANGED': return say('changed the dishes of', order, '', orderPage);
+    case 'ORDER_DELIVERY_CHANGED': return say('changed the delivery details of', order, '', orderPage);
+    case 'ORDER_MONEY_OFF_CHANGED': return say('changed the money off for', order, '', orderPage);
+    case 'ORDER_NOTE_ADDED': return say('wrote a staff note on', order, '', orderPage);
     case 'CATEGORY_CREATED': return say('added the category', category, '', '/admin/menu/categories');
     case 'CATEGORY_UPDATED': return say('changed the category', category, '', '/admin/menu/categories');
     case 'CATEGORY_DELETED': return say('deleted the category', category);
@@ -117,7 +122,7 @@ const readable = (line) => line
   .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/, formatStamp);
 
 /** Entries whose sentence says it all */
-const NO_DETAILS = [...GROUPS.staff.actions, 'ORDER_STATUS_CHANGED', 'REVIEW_STATUS_CHANGED', 'TESTIMONIALS_REORDERED'];
+const NO_DETAILS = [...GROUPS.staff.actions, 'ORDER_STATUS_CHANGED', 'ORDER_STEP_UNDONE', 'REVIEW_STATUS_CHANGED', 'TESTIMONIALS_REORDERED'];
 
 /** The lines that differ, as they were and as they are now. */
 export function changes({ action, entityId, oldValue, newValue }) {

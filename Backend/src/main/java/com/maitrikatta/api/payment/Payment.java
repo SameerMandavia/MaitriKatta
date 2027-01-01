@@ -81,6 +81,10 @@ public class Payment {
         return true;
     }
 
+    public void setAmountPaise(long amountPaise) {
+        this.amountPaise = amountPaise;
+    }
+
     /** The money will never arrive, because the order was cancelled. */
     public void fail() {
         status = PaymentStatus.FAILED;

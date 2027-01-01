@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -81,7 +82,7 @@ public class AdminOrderService {
         if (request.withCash()) {
             collect(order, true, adminId);
         }
-        return toResponse(order);
+        return saved(order);
     }
 
     @Transactional
@@ -91,7 +92,7 @@ public class AdminOrderService {
             throw conflict("CASH_NOT_DUE", "This order is " + order.getStatus().label() + ", so no cash is due.");
         }
         collect(order, collected, adminId);
-        return toResponse(order);
+        return saved(order);
     }
 
     @Transactional
@@ -112,7 +113,7 @@ public class AdminOrderService {
         audit.record(AuditAction.ORDER_CANCELLED, "Order", orderNumber, from.name(), reason
                 + (request.returnToStock() ? " (dishes returned to stock)" : " (dishes not returned to stock)"));
         tellCustomer(OrderUpdate.Kind.CANCELLED, order);
-        return toResponse(order);
+        return saved(order);
     }
 
     private void tellCustomer(OrderUpdate.Kind kind, CustomerOrder order) {
@@ -126,21 +127,30 @@ public class AdminOrderService {
         }
     }
 
-    private CustomerOrder lock(String orderNumber) {
+    CustomerOrder lock(String orderNumber) {
         return orders.findForUpdate(orderNumber).orElseThrow(AdminOrderService::notFound);
     }
 
-    private AdminOrderResponse toResponse(CustomerOrder order) {
-        List<Long> ids = order.getStatusHistory().stream().map(OrderStatusHistory::getChangedBy)
-                .filter(Objects::nonNull).distinct().toList();
-        Map<Long, String> names = users.findAllById(ids).stream().collect(Collectors.toMap(User::getId, User::getName));
-        return new AdminOrderResponse(OrderMapper.toResponse(order), order.getUserId(),
-                order.cashPayment().getCollectedAt(),
-                order.getStatusHistory().stream().map(entry -> new AdminOrderResponse.HistoryEntry(
-                        entry.getToStatus(), entry.getCreatedAt(), names.get(entry.getChangedBy()))).toList());
+    /** After a change. Writing it first gives the order its new version. */
+    AdminOrderResponse saved(CustomerOrder order) {
+        orders.flush();
+        return toResponse(order);
     }
 
-    private static ApiException notFound() {
+    private AdminOrderResponse toResponse(CustomerOrder order) {
+        List<Long> ids = Stream.concat(order.getStatusHistory().stream().map(OrderStatusHistory::getChangedBy),
+                        order.getStaffNotes().stream().map(OrderNote::getAuthorId))
+                .filter(Objects::nonNull).distinct().toList();
+        Map<Long, String> names = users.findAllById(ids).stream().collect(Collectors.toMap(User::getId, User::getName));
+        return new AdminOrderResponse(OrderMapper.toResponse(order), order.getVersion(), order.getUserId(),
+                order.cashPayment().getCollectedAt(),
+                order.getStatusHistory().stream().map(entry -> new AdminOrderResponse.HistoryEntry(
+                        entry.getToStatus(), entry.getCreatedAt(), names.get(entry.getChangedBy()))).toList(),
+                order.getStaffNotes().stream().map(note -> new AdminOrderResponse.Note(note.getId(), note.getBody(),
+                        note.getCreatedAt(), names.get(note.getAuthorId()))).toList());
+    }
+
+    static ApiException notFound() {
         return ApiException.notFound("This order does not exist.");
     }
 

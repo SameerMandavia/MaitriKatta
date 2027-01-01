@@ -1,4 +1,4 @@
-import { Banknote, Check, Phone, Printer, ReceiptText, X } from 'lucide-react';
+import { Banknote, Check, Pencil, Phone, Printer, ReceiptText, Tag, Undo2, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import ButtonLink, { buttonClass } from '../components/ButtonLink.jsx';
@@ -14,8 +14,12 @@ import { formatDateTime, formatPhone, formatStamp } from '../lib/format.js';
 import { Body } from './Band.jsx';
 import { CARD, LINK, OUTLINE, SAVE } from './buttons.js';
 import { DishPlate } from '../components/DishPlate.jsx';
+import ChangeDelivery from './ChangeDelivery.jsx';
+import ChangeDishes from './ChangeDishes.jsx';
+import MoneyOff from './MoneyOff.jsx';
 import NextStepButton from './NextStepButton.jsx';
 import { BackLink } from './parts.jsx';
+import StaffNotes from './StaffNotes.jsx';
 import { STATUS_ICONS, STATUS_LABELS, StatusBadge } from '../components/orderStatus.jsx';
 import Top from './Top.jsx';
 import { useOrderActions } from './useOrderActions.js';
@@ -80,13 +84,22 @@ function Journey({ order, history }) {
   );
 }
 
+const EDITS = { dishes: ChangeDishes, delivery: ChangeDelivery, money: MoneyOff };
+
+const EditButton = ({ icon: Icon, children, ...props }) => (
+  <button type="button" className={`${LINK} shrink-0`} {...props}><Icon aria-hidden="true" className="size-5 shrink-0" /> {children}</button>
+);
+
 function OrderDetail({ data, refresh }) {
   const { order, customerId, cashCollectedAt, history } = data;
   const actions = useOrderActions(order.orderNumber, refresh);
   const [cancelling, setCancelling] = useState(Boolean(useLocation().state?.cancel));
+  const [editing, setEditing] = useState(null);
+  const Edit = EDITS[editing];
   const onItsWay = order.status === 'OUT_FOR_DELIVERY';
   const finished = ['DELIVERED', 'CANCELLED'].includes(order.status);
   const collected = order.codPaymentStatus === 'COLLECTED';
+  const canUndo = ['PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status) && !collected && !order.review;
 
   return (
     <>
@@ -114,13 +127,18 @@ function OrderDetail({ data, refresh }) {
           )}
           <ButtonLink to={`/admin/orders/${order.orderNumber}/ticket`} variant="outline"><Printer aria-hidden="true" className="size-5" /> Ticket</ButtonLink>
           {order.status === 'DELIVERED' && <ButtonLink to={`/admin/orders/${order.orderNumber}/bill`} variant="outline"><ReceiptText aria-hidden="true" className="size-5" /> Bill</ButtonLink>}
+          {canUndo && <button type="button" aria-disabled={actions.busy} onClick={() => actions.undo(order.status)} className={OUTLINE}><Undo2 aria-hidden="true" className="size-5 shrink-0" /> Undo last step</button>}
           {!finished && !cancelling && <button type="button" onClick={() => setCancelling(true)} className={OUTLINE}><X aria-hidden="true" className="size-5 shrink-0" /> Cancel order</button>}
         </div>
         {actions.error && <p role="alert" className="mt-4 max-w-xl rounded-2xl bg-white px-4 py-2 font-semibold text-chilli">{actions.error}</p>}
         {!finished && cancelling && <CancelForm order={order} actions={actions} onClose={() => setCancelling(false)} />}
         </section>
         <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
-          <div className={`${CARD} p-5 sm:p-6`}><OrderDishes order={order} title="Dishes" titleSize="text-2xl" /></div>
+          <div className={`${CARD} p-5 sm:p-6`}>
+            <OrderDishes order={order} title="Dishes" titleSize="text-2xl" action={['PLACED', 'PREPARING'].includes(order.status) && <EditButton icon={Pencil} onClick={() => setEditing('dishes')}>Change dishes</EditButton>}>
+              {order.changeReason && <p className="mb-3 break-words"><span className="font-semibold">Changed after it was placed:</span> {order.changeReason}</p>}
+            </OrderDishes>
+          </div>
           <div className="grid gap-5">
             {order.review && (
               <section aria-labelledby="review" className="rounded-3xl bg-leaf p-5 text-cream">
@@ -130,7 +148,10 @@ function OrderDetail({ data, refresh }) {
               </section>
             )}
             <section aria-labelledby="deliver-to" className={`${CARD} p-5 sm:p-6`}>
-              <h2 id="deliver-to" className="mb-2 text-2xl leading-tight font-extrabold">Deliver to</h2>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <h2 id="deliver-to" className="text-2xl leading-tight font-extrabold">Deliver to</h2>
+                {!finished && <EditButton icon={Pencil} aria-label="Change delivery details" onClick={() => setEditing('delivery')}>Change</EditButton>}
+              </div>
               <p className="text-xl font-semibold break-words">{order.customerName}</p>
               <p className="break-words">{order.deliveryAddress}</p>
               {/* Deleted accounts leave no phone number */}
@@ -138,7 +159,10 @@ function OrderDetail({ data, refresh }) {
               {order.customerPhone && customerId && <p className="mt-3"><Link to={`/admin/customers/${customerId}`} className={LINK}><ReceiptText aria-hidden="true" className="size-5 shrink-0" /> All orders of this customer</Link></p>}
             </section>
             <section aria-labelledby="cash" className={`${CARD} p-5 sm:p-6`}>
-              <h2 id="cash" className="mb-3 text-2xl leading-tight font-extrabold">Cash</h2>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 id="cash" className="text-2xl leading-tight font-extrabold">Cash</h2>
+                {order.status !== 'CANCELLED' && !collected && <EditButton icon={Tag} onClick={() => setEditing('money')}>Money off</EditButton>}
+              </div>
               <Totals prices={order} />
               <p className="mt-3 font-semibold">
                 {collected ? `Collected ${formatStamp(cashCollectedAt)}` : order.status === 'CANCELLED' ? 'Nothing to collect' : 'Not collected yet'}
@@ -147,9 +171,22 @@ function OrderDetail({ data, refresh }) {
                 )}
               </p>
             </section>
+            <StaffNotes notes={data.notes} url={actions.url} refresh={refresh} />
           </div>
         </div>
       </Top>
+      {Edit && (
+        <Edit
+          order={order}
+          version={data.version}
+          url={actions.url}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            refresh();
+          }}
+        />
+      )}
     </>
   );
 }

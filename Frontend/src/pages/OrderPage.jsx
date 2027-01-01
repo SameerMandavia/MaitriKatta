@@ -119,7 +119,14 @@ export default function OrderPage() {
               </section>
             </div>
             <div className="lg:col-start-1 lg:row-start-1">
-              <div className={CARD}><OrderDishes order={order} title="What you ordered" titleSize="text-2xl" /></div>
+              <div className={CARD}><OrderDishes order={order} title={order.changeReason ? 'Your dishes' : 'What you ordered'} titleSize="text-2xl">
+                {order.changeReason && (
+                  <div className="mb-3 rounded-3xl bg-peach px-5 py-3 leading-snug">
+                    <p className="font-display text-xl font-bold">We changed the dishes of this order</p>
+                    <p className="break-words">{order.changeReason}</p>
+                  </div>
+                )}
+              </OrderDishes></div>
               <div className="mt-5 flex flex-wrap gap-3">
                 {finished && <OrderAgain order={order} />}
                 <ButtonLink to="/orders" variant={finished ? 'outline' : 'primary'}><ListOrdered aria-hidden="true" className="size-5 shrink-0" /> My orders</ButtonLink>

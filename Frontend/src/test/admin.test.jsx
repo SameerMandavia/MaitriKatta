@@ -114,9 +114,9 @@ describe('one order', () => {
     await click('Cancel order');
     expect(screen.getByRole('checkbox')).not.toBeChecked();
     await click('Cancel order');
-    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Say why the order is cancelled.');
+    expect(screen.getByRole('textbox', { name: /^Reason/ })).toHaveAccessibleDescription('Say why the order is cancelled.');
     expect(calls(fetchMock, 'POST')).toHaveLength(0);
-    await userEvent.type(screen.getByRole('textbox'), 'Gas ran out');
+    await userEvent.type(screen.getByRole('textbox', { name: /^Reason/ }), 'Gas ran out');
     await click('Cancel order');
     expect(await screen.findByText('Cancelled: Gas ran out')).toBeInTheDocument();
     expect(calls(fetchMock, 'POST')).toEqual([['/api/admin/orders/MK-1/cancel', { reason: 'Gas ran out', returnToStock: false }]]);

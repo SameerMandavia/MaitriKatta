@@ -3,11 +3,15 @@ import { formatPaise } from '../lib/format.js';
 import { DishPlate } from './DishPlate.jsx';
 import VegMark from './VegMark.jsx';
 
-/** The dishes of an order with large photos, and the customer's notes. */
-export default function OrderDishes({ order, title, titleSize = 'text-4xl' }) {
+/** The dishes of an order with large photos, and the customer's notes. `action` is next to the title, `children` below it. */
+export default function OrderDishes({ order, title, titleSize = 'text-4xl', action, children }) {
   return (
     <section aria-labelledby="dishes">
-      <h2 id="dishes" className={`mb-3 leading-none font-extrabold ${titleSize}`}>{title}</h2>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 id="dishes" className={`leading-none font-extrabold ${titleSize}`}>{title}</h2>
+        {action}
+      </div>
+      {children}
       {order.notes && (
         <p className="mb-3 flex gap-3 rounded-3xl bg-peach px-5 py-3 text-xl leading-snug font-semibold whitespace-pre-line">
           <StickyNote aria-label="Note" className="shrink-0" /> <span className="min-w-0 break-words">{order.notes}</span>

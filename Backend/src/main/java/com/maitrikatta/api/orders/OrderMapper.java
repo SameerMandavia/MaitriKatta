@@ -19,9 +19,10 @@ final class OrderMapper {
         return new OrderResponse(order.getOrderNumber(), order.getStatus(), order.getPlacedAt(),
                 order.getScheduledFor(), order.getEstimatedMinutes(),
                 order.getItems().stream().map(OrderItem::toLine).toList(),
-                order.getSubtotalPaise(), order.getPromoCode(), order.getDiscountPaise(), order.getDistanceKm(),
+                order.getSubtotalPaise(), order.getPromoCode(), order.getDiscountPaise(),
+                order.getMoneyOffPaise(), order.getMoneyOffReason(), order.getDistanceKm(),
                 order.getDeliveryFeePaise(), order.getGstRate(), order.getGstPaise(), order.getTotalPaise(),
-                order.cashPayment().getStatus(), order.getCancelReason(), order.isCancelledByCustomer(),
+                order.cashPayment().getStatus(), order.getChangeReason(), order.getCancelReason(), order.isCancelledByCustomer(),
                 order.getCancellationFeePaise(),
                 order.getCustomerName(), phone, order.getDeliveryAddress(), order.getNotes(),
                 order.getStatusHistory().stream()

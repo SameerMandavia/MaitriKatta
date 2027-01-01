@@ -16,6 +16,16 @@ public enum OrderStatus {
         };
     }
 
+    /** Where undoing the last step leads. Empty when there is nothing to undo; a cancelled order stays cancelled. */
+    Optional<OrderStatus> previous() {
+        return switch (this) {
+            case PREPARING -> Optional.of(PLACED);
+            case OUT_FOR_DELIVERY -> Optional.of(PREPARING);
+            case DELIVERED -> Optional.of(OUT_FOR_DELIVERY);
+            case PLACED, CANCELLED -> Optional.empty();
+        };
+    }
+
     /** For messages, such as "out for delivery". */
     String label() {
         return name().toLowerCase(Locale.ROOT).replace('_', ' ');

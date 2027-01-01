@@ -50,6 +50,23 @@ public class PromoCodeService {
         redemptions.save(new PromoRedemption(promo.getId(), orderId, userId, discountPaise));
     }
 
+    /**
+     * The discount once staff have changed the dishes of an order. The customer keeps the code even if the
+     * order has become too small for it. If the code's own terms have changed since, the amount stays as it was.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public long discountAfterChange(String code, long oldSubtotalPaise, long oldDiscountPaise, long subtotalPaise) {
+        return promoCodes.findByCode(code)
+                .filter(promo -> promo.discountFor(oldSubtotalPaise) == oldDiscountPaise)
+                .map(promo -> promo.discountFor(subtotalPaise))
+                .orElse(Math.min(oldDiscountPaise, subtotalPaise));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void changeDiscount(Long orderId, long discountPaise) {
+        redemptions.changeDiscount(orderId, discountPaise);
+    }
+
     /** For a cancelled order: its use no longer counts towards the limit. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void release(String code, Long orderId) {

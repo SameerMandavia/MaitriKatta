@@ -17,6 +17,7 @@ export function stockState(dish) {
 export const REASONS = {
   ORDER_PLACED: 'Ordered',
   ORDER_CANCELLED: 'Order cancelled',
+  ORDER_CHANGED: 'Order changed',
   RESTOCK: 'New stock',
   ADJUSTMENT: 'Corrected',
   INITIAL: 'First stock',

@@ -31,6 +31,11 @@ interface OrderRepository extends JpaRepository<CustomerOrder, Long>, JpaSpecifi
             + "o.deliveryLatitude = null, o.deliveryLongitude = null, o.notes = null where o.userId = :userId")
     void removePersonalDetails(Long userId, String name);
 
+    /** Staff may have written about the customer. */
+    @Modifying
+    @Query("delete from OrderNote n where n.order.id in (select o.id from CustomerOrder o where o.userId = :userId)")
+    void deleteStaffNotesAbout(Long userId);
+
     Page<CustomerOrder> findByUserId(Long userId, Pageable pageable);
 
     boolean existsByOrderNumber(String orderNumber);

@@ -41,6 +41,16 @@ public class OrderItem {
         this.lineTotalPaise = line.lineTotalPaise();
     }
 
+    Long getDishId() {
+        return dishId;
+    }
+
+    /** At the price that the customer agreed to. */
+    void setQuantity(int quantity) {
+        this.quantity = quantity;
+        this.lineTotalPaise = Math.multiplyExact(unitPricePaise, (long) quantity);
+    }
+
     QuoteResponse.Line toLine() {
         return new QuoteResponse.Line(dishId, dishName, veg, unitPricePaise, quantity, lineTotalPaise);
     }

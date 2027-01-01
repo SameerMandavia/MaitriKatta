@@ -17,8 +17,12 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
@@ -49,6 +53,8 @@ public class CustomerOrder {
     private String notes;
     private long subtotalPaise;
     private long discountPaise;
+    private long moneyOffPaise;
+    private String moneyOffReason;
     private long deliveryFeePaise;
     private BigDecimal gstRate;
     private long gstPaise;
@@ -62,6 +68,8 @@ public class CustomerOrder {
     private Long cancelledBy;
     private String cancelReason;
     private long cancellationFeePaise;
+    private String changeReason;
+    private Instant changedAt;
 
     @Version
     private long version;
@@ -69,7 +77,7 @@ public class CustomerOrder {
     @UpdateTimestamp
     private Instant updatedAt;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST, orphanRemoval = true)
     @OrderBy("id")
     private List<OrderItem> items = new ArrayList<>();
 
@@ -77,9 +85,13 @@ public class CustomerOrder {
     @OrderBy("id")
     private List<Payment> payments = new ArrayList<>();
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST, orphanRemoval = true)
     @OrderBy("id")
     private List<OrderStatusHistory> statusHistory = new ArrayList<>();
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
+    @OrderBy("id")
+    private List<OrderNote> staffNotes = new ArrayList<>();
 
     /** Empty until the customer has written one. */
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
@@ -135,6 +147,63 @@ public class CustomerOrder {
         cancelledBy = userId;
         cancelReason = reason;
         cashPayment().fail();
+    }
+
+    /** The caller has checked that {@code to} is the status before this one, and that no cash was collected. */
+    void undoLastStep(OrderStatus to) {
+        statusHistory.remove(statusHistory.size() - 1);
+        status = to;
+        deliveredAt = null;
+    }
+
+    /** {@code lines} are all dishes of the order from now on. */
+    void changeDishes(List<QuoteResponse.Line> lines, OrderPrices prices, String reason, Instant now) {
+        Map<Long, QuoteResponse.Line> wanted = new LinkedHashMap<>();
+        lines.forEach(line -> wanted.put(line.dishId(), line));
+        items.removeIf(item -> !wanted.containsKey(item.getDishId()));
+        items.forEach(item -> item.setQuantity(wanted.remove(item.getDishId()).quantity()));
+        wanted.values().forEach(line -> items.add(new OrderItem(this, line)));
+        setPrices(prices);
+        changeReason = reason;
+        changedAt = now;
+    }
+
+    void changeContact(String name, String phone, String address) {
+        customerName = name;
+        customerPhone = phone;
+        deliveryAddress = address;
+    }
+
+    void moveTo(GeoPoint location, OrderPrices prices) {
+        deliveryLatitude = location.latitude();
+        deliveryLongitude = location.longitude();
+        setPrices(prices);
+    }
+
+    void giveMoneyOff(long paise, String reason) {
+        moneyOffReason = reason;
+        setPrices(OrderPrices.of(subtotalPaise, discountPaise, paise, distanceKm, deliveryFeePaise, gstRate));
+    }
+
+    void addNote(String text, Long authorId, Instant now) {
+        staffNotes.add(new OrderNote(this, authorId, text, now));
+    }
+
+    private void setPrices(OrderPrices prices) {
+        subtotalPaise = prices.subtotalPaise();
+        discountPaise = prices.discountPaise();
+        moneyOffPaise = prices.moneyOffPaise();
+        distanceKm = prices.distanceKm();
+        deliveryFeePaise = prices.deliveryFeePaise();
+        gstPaise = prices.gstPaise();
+        totalPaise = prices.totalPaise();
+        cashPayment().setAmountPaise(totalPaise);
+    }
+
+    /** Dish id to quantity. */
+    Map<Long, Integer> quantities() {
+        return items.stream().map(OrderItem::toLine).collect(Collectors.toMap(QuoteResponse.Line::dishId,
+                QuoteResponse.Line::quantity, Integer::sum, TreeMap::new));
     }
 
     /** Writes the review of this order, or changes it. */
@@ -204,6 +273,26 @@ public class CustomerOrder {
 
     long getDiscountPaise() {
         return discountPaise;
+    }
+
+    long getMoneyOffPaise() {
+        return moneyOffPaise;
+    }
+
+    String getMoneyOffReason() {
+        return moneyOffReason;
+    }
+
+    String getChangeReason() {
+        return changeReason;
+    }
+
+    long getVersion() {
+        return version;
+    }
+
+    List<OrderNote> getStaffNotes() {
+        return staffNotes;
     }
 
     long getDeliveryFeePaise() {

@@ -24,9 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminOrderController {
 
     private final AdminOrderService orders;
+    private final OrderEditService edits;
 
-    public AdminOrderController(AdminOrderService orders) {
+    public AdminOrderController(AdminOrderService orders, OrderEditService edits) {
         this.orders = orders;
+        this.edits = edits;
     }
 
     @GetMapping
@@ -59,5 +61,52 @@ public class AdminOrderController {
     AdminOrderResponse cancel(@PathVariable String orderNumber,
             @Valid @RequestBody OrderActionRequests.Cancellation body, @AuthenticationPrincipal AuthUser admin) {
         return orders.cancel(orderNumber, body, admin.id());
+    }
+
+    /** Takes back the last step, which was tapped by mistake. */
+    @PostMapping("/{orderNumber}/undo")
+    AdminOrderResponse undo(@PathVariable String orderNumber, @Valid @RequestBody OrderEditRequests.Undo body) {
+        return edits.undo(orderNumber, body);
+    }
+
+    /** What the order would cost with these dishes. Changes nothing. */
+    @PostMapping("/{orderNumber}/dishes/preview")
+    OrderPrices previewDishes(@PathVariable String orderNumber,
+            @Valid @RequestBody OrderEditRequests.DishesPreview body) {
+        return edits.previewDishes(orderNumber, body);
+    }
+
+    /** Until the order is sent out. */
+    @PutMapping("/{orderNumber}/dishes")
+    AdminOrderResponse changeDishes(@PathVariable String orderNumber,
+            @Valid @RequestBody OrderEditRequests.Dishes body) {
+        return edits.changeDishes(orderNumber, body);
+    }
+
+    /** What the order would cost when it is delivered there. Changes nothing. */
+    @PostMapping("/{orderNumber}/delivery/preview")
+    OrderPrices previewPlace(@PathVariable String orderNumber,
+            @Valid @RequestBody OrderEditRequests.PlacePreview body) {
+        return edits.previewPlace(orderNumber, body);
+    }
+
+    /** Until the order is delivered. */
+    @PutMapping("/{orderNumber}/delivery")
+    AdminOrderResponse changeDelivery(@PathVariable String orderNumber,
+            @Valid @RequestBody OrderEditRequests.Delivery body) {
+        return edits.changeDelivery(orderNumber, body);
+    }
+
+    /** Until the cash is collected. */
+    @PutMapping("/{orderNumber}/money-off")
+    AdminOrderResponse giveMoneyOff(@PathVariable String orderNumber,
+            @Valid @RequestBody OrderEditRequests.MoneyOff body) {
+        return edits.giveMoneyOff(orderNumber, body);
+    }
+
+    @PostMapping("/{orderNumber}/notes")
+    AdminOrderResponse addNote(@PathVariable String orderNumber, @Valid @RequestBody OrderEditRequests.Note body,
+            @AuthenticationPrincipal AuthUser admin) {
+        return edits.addNote(orderNumber, body, admin.id());
     }
 }
