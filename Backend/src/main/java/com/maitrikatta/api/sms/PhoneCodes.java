@@ -57,6 +57,11 @@ public class PhoneCodes {
     /** Replaces an earlier code. Every message costs money, so there is a limit for everybody together too. */
     public void send(String phone, Purpose purpose) {
         rateLimiter.check(Limit.CODE_TOTAL, purpose.name());
+        sms.sendCode(phone, create(phone, purpose));
+    }
+
+    /** Replaces an earlier code, without sending it. Whoever gets it must have proven the number in another way. */
+    public String create(String phone, Purpose purpose) {
         String code = "%06d".formatted(random.nextInt(1_000_000));
         jdbc.sql("""
                         INSERT INTO phone_codes (phone, purpose, code_hash, expires_at)
@@ -65,8 +70,8 @@ public class PhoneCodes {
                         """)
                 .param("phone", phone).param("purpose", purpose.name()).param("hash", hash(phone, purpose, code))
                 .param("expires", now().plus(VALID)).update();
-        sms.sendCode(phone, code);
         jdbc.sql("DELETE FROM phone_codes WHERE expires_at < :now").param("now", now()).update();
+        return code;
     }
 
     /**
@@ -76,7 +81,7 @@ public class PhoneCodes {
     public void use(String phone, Purpose purpose, String code) {
         String entered = code == null ? "" : code.replaceAll("\\s", "");
         if (entered.isEmpty()) {
-            throw wrong("Enter the code from the text message.");
+            throw wrong("Enter the 6-digit code.");
         }
         int allowed = jdbc.sql("UPDATE phone_codes SET attempts = attempts + 1 WHERE phone = :phone AND purpose = :purpose "
                         + "AND attempts < :most AND expires_at > :now")
@@ -89,7 +94,7 @@ public class PhoneCodes {
                 .param("phone", phone).param("purpose", purpose.name()).param("hash", hash(phone, purpose, entered))
                 .update();
         if (right == 0) {
-            throw wrong("This code is not right. Check the text message.");
+            throw wrong("This code is not right. Check it and try again.");
         }
     }
 

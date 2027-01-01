@@ -48,7 +48,7 @@ describe('pages of a list', () => {
     const fetchMock = renderApp('/admin/messages', {
       ...API,
       '/api/admin/contact-messages': () => ({ items: messages.slice(shown * 12, shown * 12 + 12), page: shown, size: 12, totalItems: messages.length, totalPages: Math.ceil(messages.length / 12) }),
-      'DELETE /api/admin/contact-messages/13': () => { messages = messages.slice(0, 12); return reply(204, null); },
+      'DELETE /api/admin/contact-messages/13': () => { messages = messages.slice(0, 12); shown = 0; return reply(204, null); },
     });
     await screen.findByText('1 to 12 of 13 messages');
     shown = 1;
@@ -58,7 +58,6 @@ describe('pages of a list', () => {
     await click('More for Guest 13');
     await click('Delete');
     await click('Yes, delete it');
-    shown = 0;
     expect(await screen.findByRole('heading', { name: 'Guest 1' })).toBeInTheDocument();
     expect(within(screen.getByRole('navigation', { name: 'Pages of messages' })).getByRole('status')).toHaveTextContent('12 messages');
   });

@@ -1,7 +1,7 @@
-import { ArrowLeft, Camera, Trash2 } from 'lucide-react';
+import { ArrowLeft, Camera, PhoneCall, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { buttonClass } from '../components/ButtonLink.jsx';
+import ButtonLink, { buttonClass } from '../components/ButtonLink.jsx';
 import { useRequest } from '../hooks/useRequest.js';
 import { OUTLINE, SAVE } from './buttons.js';
 
@@ -15,6 +15,8 @@ export const Loading = () => <div aria-busy="true" aria-label="Loading" classNam
 
 /** What just happened on the page the user came from. */
 export const Message = ({ children }) => children && <p role="status" className="mb-6 rounded-3xl bg-peach px-5 py-3 text-xl font-semibold">{children}</p>;
+
+export const NewPhoneOrder = () => <ButtonLink to="/admin/orders/new"><PhoneCall aria-hidden="true" className="size-5 shrink-0" /> New phone order</ButtonLink>;
 
 export const PhotoButton = ({ hasPhoto, onChange }) => (
   <label className={`${buttonClass('outline')} cursor-pointer has-focus-visible:outline-3`}>

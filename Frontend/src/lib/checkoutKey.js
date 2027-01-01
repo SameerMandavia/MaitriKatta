@@ -1,6 +1,7 @@
 const STORAGE_KEY = 'mk_checkout';
 
-const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+/** One per order, so that sending it twice places it once. */
+export const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 /**
  * The idempotency key for ordering this cart. It stays the same while the cart does, even after a reload, so

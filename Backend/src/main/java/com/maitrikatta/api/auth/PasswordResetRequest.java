@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 record PasswordResetRequest(
         @NotBlank(message = "Enter your mobile number.") String phone,
-        @NotBlank(message = "Enter the code from the text message.") @Size(max = 20) String code,
+        @NotBlank(message = "Enter the 6-digit code.") @Size(max = 20) String code,
         @NotNull(message = "Enter a password.")
         @Size(min = 8, max = 72, message = "Use 8 to 72 characters.") String password) {
 

@@ -6,7 +6,7 @@ import { REASONS } from './stock.js';
 
 /** What the log can be narrowed down to. The server is asked for the actions of a group. */
 export const GROUPS = {
-  orders: { label: 'Orders', theme: ORANGE, actions: ['ORDER_STATUS_CHANGED', 'ORDER_STEP_UNDONE', 'ORDER_CASH_CHANGED', 'ORDER_CANCELLED', 'ORDER_DISHES_CHANGED', 'ORDER_DELIVERY_CHANGED', 'ORDER_MONEY_OFF_CHANGED', 'ORDER_NOTE_ADDED'] },
+  orders: { label: 'Orders', theme: ORANGE, actions: ['ORDER_TAKEN_BY_PHONE', 'ORDER_STATUS_CHANGED', 'ORDER_STEP_UNDONE', 'ORDER_CASH_CHANGED', 'ORDER_CANCELLED', 'ORDER_DISHES_CHANGED', 'ORDER_DELIVERY_CHANGED', 'ORDER_MONEY_OFF_CHANGED', 'ORDER_NOTE_ADDED'] },
   menu: {
     label: 'Menu and stock',
     theme: YELLOW,
@@ -16,7 +16,7 @@ export const GROUPS = {
   customers: {
     label: 'Customers',
     theme: APRICOT,
-    actions: ['CUSTOMER_PHONE_REVEALED', 'CONTACT_MESSAGE_HANDLED', 'CONTACT_MESSAGE_REOPENED', 'CONTACT_MESSAGE_DELETED', 'REVIEW_STATUS_CHANGED',
+    actions: ['CUSTOMER_PHONE_REVEALED', 'CUSTOMER_BLOCKED', 'CUSTOMER_UNBLOCKED', 'CUSTOMER_LOGIN_CODE', 'CONTACT_MESSAGE_HANDLED', 'CONTACT_MESSAGE_REOPENED', 'CONTACT_MESSAGE_DELETED', 'REVIEW_STATUS_CHANGED',
       'TESTIMONIAL_CREATED', 'TESTIMONIAL_UPDATED', 'TESTIMONIAL_DELETED', 'TESTIMONIALS_REORDERED'],
   },
   settings: { label: 'Settings', theme: GREY, actions: ['SETTING_UPDATED', 'POLICY_PAGE_UPDATED'] },
@@ -52,6 +52,7 @@ export function describe({ action, entityId: id, actorId, oldValue: old, newValu
   const code = found(/^([^:]+):/, now, old);
   const offer = found(/^Title: (.*)$/m, now, old);
   switch (action) {
+    case 'ORDER_TAKEN_BY_PHONE': return say('took', order, 'by phone', orderPage);
     case 'ORDER_STATUS_CHANGED': return say('moved', order, `to “${STATUS_LABELS[now] ?? now}”`, orderPage);
     case 'ORDER_CASH_CHANGED': return say('changed the cash of', order, '', orderPage);
     case 'ORDER_CANCELLED': return say('cancelled', order, '', orderPage);
@@ -74,6 +75,9 @@ export function describe({ action, entityId: id, actorId, oldValue: old, newValu
     case 'OFFER_UPDATED': return say('changed the offer', offer, '', `/admin/offers/${id}`);
     case 'OFFER_DELETED': return say('deleted the offer', offer);
     case 'CUSTOMER_PHONE_REVEALED': return say('looked at the phone number of', `customer ${id}`, '', `/admin/customers/${id}`);
+    case 'CUSTOMER_BLOCKED': return say('blocked', `customer ${id}`, '', `/admin/customers/${id}`);
+    case 'CUSTOMER_UNBLOCKED': return say('unblocked', `customer ${id}`, '', `/admin/customers/${id}`);
+    case 'CUSTOMER_LOGIN_CODE': return say('gave a login code to', `customer ${id}`, '', `/admin/customers/${id}`);
     case 'CONTACT_MESSAGE_HANDLED': return say(`marked message ${id} as answered`);
     case 'CONTACT_MESSAGE_REOPENED': return say(`marked message ${id} as not answered`);
     case 'CONTACT_MESSAGE_DELETED': return say(`deleted message ${id}`);

@@ -37,7 +37,10 @@ public class CustomerOrder {
     private Long id;
 
     private String orderNumber;
+    /** Null when staff took the order by phone, for somebody without an account. */
     private Long userId;
+    /** The admin who took the order by phone. Null when the customer placed it. */
+    private Long takenBy;
     private String idempotencyKey;
 
     @Enumerated(EnumType.STRING)
@@ -102,11 +105,13 @@ public class CustomerOrder {
     }
 
     /** Creates the order with its items, first status entry and pending cash payment. */
-    static CustomerOrder place(String orderNumber, Long userId, String idempotencyKey, Contact contact,
-                               GeoPoint location, QuoteResponse quote, Instant scheduledFor, Instant now) {
+    static CustomerOrder place(String orderNumber, Long userId, Long takenBy, String idempotencyKey,
+                               Contact contact, GeoPoint location, QuoteResponse quote, Instant scheduledFor,
+                               Instant now) {
         CustomerOrder order = new CustomerOrder();
         order.orderNumber = orderNumber;
         order.userId = userId;
+        order.takenBy = takenBy;
         order.idempotencyKey = idempotencyKey;
         order.status = OrderStatus.PLACED;
         order.customerName = contact.name();
@@ -128,7 +133,8 @@ public class CustomerOrder {
         order.placedAt = now;
         quote.items().forEach(line -> order.items.add(new OrderItem(order, line)));
         order.payments.add(Payment.cashOnDelivery(order, quote.totalPaise()));
-        order.statusHistory.add(new OrderStatusHistory(order, null, OrderStatus.PLACED, userId, now));
+        order.statusHistory.add(new OrderStatusHistory(order, null, OrderStatus.PLACED,
+                takenBy == null ? userId : takenBy, now));
         return order;
     }
 
@@ -228,7 +234,7 @@ public class CustomerOrder {
     }
 
     boolean belongsTo(Long customerId) {
-        return userId.equals(customerId);
+        return customerId.equals(userId);
     }
 
     public Long getId() {
@@ -241,6 +247,10 @@ public class CustomerOrder {
 
     Long getUserId() {
         return userId;
+    }
+
+    boolean isTakenByPhone() {
+        return takenBy != null;
     }
 
     OrderStatus getStatus() {
@@ -332,7 +342,7 @@ public class CustomerOrder {
     }
 
     boolean isCancelledByCustomer() {
-        return userId.equals(cancelledBy);
+        return userId != null && userId.equals(cancelledBy);
     }
 
     long getCancellationFeePaise() {

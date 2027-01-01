@@ -2,7 +2,7 @@ export const PHONE_ERROR = 'Enter a valid 10-digit Indian mobile number.';
 
 export const isIndianMobile = (phone) => /^(\+?91|0)?[6-9]\d{9}$/.test(phone.replace(/[\s()-]/g, ''));
 
-export const CODE_ERROR = 'Enter the 6 digits from the message.';
+export const CODE_ERROR = 'Enter the 6 digits of the code.';
 
 export const isCode = (code) => /^\d{6}$/.test(code.replace(/\s/g, ''));
 

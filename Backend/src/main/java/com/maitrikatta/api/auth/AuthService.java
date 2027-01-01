@@ -86,7 +86,7 @@ public class AuthService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "Incorrect login or password.");
         }
         if (!found.get().isActive()) {
-            throw disabled();
+            throw disabled(found.get());
         }
         twoStep.check(found.get().getId(), request.code());
         return startSession(found.get());
@@ -119,7 +119,7 @@ public class AuthService {
             User user = users.findByPhone(phone).map(User::getId).flatMap(users::lockById).flatMap(users::findById)
                     .orElseThrow(() -> ApiException.notFound("Account not found."));
             if (!user.isActive()) {
-                throw disabled();
+                throw disabled(user);
             }
             user.changePassword(hash);
             return startSession(user);
@@ -158,8 +158,10 @@ public class AuthService {
         return new Session(UserMapper.toResponse(user), jwtService.issue(user));
     }
 
-    private static ApiException disabled() {
-        return new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "This account has been disabled.");
+    private static ApiException disabled(User user) {
+        return new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", user.getRoleName() == RoleName.CUSTOMER
+                ? "This account is blocked. Please call us if you think this is a mistake."
+                : "This account has been disabled.");
     }
 
     private static ApiException phoneTaken() {

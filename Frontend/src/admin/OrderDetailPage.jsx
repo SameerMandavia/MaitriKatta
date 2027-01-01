@@ -109,6 +109,7 @@ function OrderDetail({ data, refresh }) {
         text={(
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <StatusBadge status={order.status} />
+            {data.takenByPhone && <p className="font-semibold">Taken by phone</p>}
             {order.scheduledFor && <p className="font-bold">Wanted {formatDateTime(order.scheduledFor)}</p>}
             {order.cancelledByCustomer && <p className="font-semibold">Cancelled by the customer</p>}
             {order.cancelReason && <p className="min-w-0 font-semibold break-words">Cancelled: {order.cancelReason}</p>}

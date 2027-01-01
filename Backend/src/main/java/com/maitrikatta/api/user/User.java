@@ -31,6 +31,7 @@ public class User {
     private String email;
     private String passwordHash;
     private boolean enabled = true;
+    private String blockedReason;
     private int tokenVersion;
     private Instant consentAt;
     private Instant deletedAt;
@@ -87,6 +88,17 @@ public class User {
             tokenVersion++;
         }
         return true;
+    }
+
+    /** Keeps a customer out. Their number stays taken, so that they cannot sign up with it again. */
+    public void block(String reason) {
+        setEnabled(false);
+        blockedReason = reason;
+    }
+
+    public void unblock() {
+        setEnabled(true);
+        blockedReason = null;
     }
 
     public void endSessions() {

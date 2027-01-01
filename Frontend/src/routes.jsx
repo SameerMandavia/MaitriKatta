@@ -30,6 +30,7 @@ export const routes = [
       { path: 'customers/:customerId', lazy: page(() => import('./admin/CustomerPage.jsx')) },
       { path: 'orders', lazy: page(() => import('./admin/LiveOrdersPage.jsx')) },
       { path: 'orders/all', lazy: page(() => import('./admin/AllOrdersPage.jsx')) },
+      { path: 'orders/new', lazy: page(() => import('./admin/PhoneOrderPage.jsx')) },
       { path: 'menu', lazy: page(() => import('./admin/MenuBoardPage.jsx')) },
       { path: 'menu/new', lazy: page(() => import('./admin/DishPage.jsx')) },
       { path: 'menu/categories', lazy: page(() => import('./admin/CategoriesPage.jsx')) },

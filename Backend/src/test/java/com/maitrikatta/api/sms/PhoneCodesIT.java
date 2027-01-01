@@ -172,6 +172,16 @@ class PhoneCodesIT extends OrderingTest {
     }
 
     @Test
+    void staffSendACodeWithoutSeeingIt() throws Exception {
+        String phone = randomPhone();
+        newCustomer(phone);
+        long id = jdbc.queryForObject("SELECT id FROM users WHERE phone = ?", Long.class, "+91" + phone);
+        mvc.perform(json(HttpMethod.POST, "/api/admin/customers/" + id + "/login-code", "").cookie(adminSession()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").isEmpty());
+        reset(phone, lastCode(phone)).andExpect(status().isOk());
+    }
+
+    @Test
     void withoutAProviderEverythingWorksAsBefore() throws Exception {
         when(sms.isOn()).thenReturn(false);
         signUp(randomPhone(), null).andExpect(status().isCreated());

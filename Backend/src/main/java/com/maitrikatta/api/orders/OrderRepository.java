@@ -15,6 +15,10 @@ interface OrderRepository extends JpaRepository<CustomerOrder, Long>, JpaSpecifi
 
     Optional<CustomerOrder> findByUserIdAndIdempotencyKey(Long userId, String idempotencyKey);
 
+    Optional<CustomerOrder> findByTakenByAndIdempotencyKey(Long takenBy, String idempotencyKey);
+
+    Optional<CustomerOrder> findFirstByCustomerPhoneOrderByIdDesc(String customerPhone);
+
     Optional<CustomerOrder> findByOrderNumberAndUserId(String orderNumber, Long userId);
 
     Optional<CustomerOrder> findByOrderNumber(String orderNumber);

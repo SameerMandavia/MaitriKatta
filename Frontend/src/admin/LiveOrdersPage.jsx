@@ -11,6 +11,7 @@ import { DishPlate } from '../components/DishPlate.jsx';
 import NextStepButton from './NextStepButton.jsx';
 import { OPEN_STATUSES as COLUMNS, useOpenOrders } from './OpenOrders.jsx';
 import OrderMenu from './OrderMenu.jsx';
+import { NewPhoneOrder } from './parts.jsx';
 import { OrderTabs } from './Tabs.jsx';
 import PauseNote from './PauseOrders.jsx';
 import Top from './Top.jsx';
@@ -183,6 +184,7 @@ export default function LiveOrdersPage() {
         text={cashOut > 0 && <>Riders are bringing back <strong>{formatPaise(cashOut)}</strong> in cash.</>}
         actions={(
           <>
+            <NewPhoneOrder />
             {/* Without sound an order is easily missed, so then this button stands out */}
             <button type="button" data-sound aria-pressed={sound} onClick={toggleSound} className={`${OUTLINE} ${sound ? 'bg-white' : 'bg-amber'}`}>
               {sound ? <Bell aria-hidden="true" className="size-5 shrink-0" /> : <BellOff aria-hidden="true" className="size-5 shrink-0" />}

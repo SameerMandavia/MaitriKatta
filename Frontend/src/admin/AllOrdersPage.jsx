@@ -11,6 +11,7 @@ import { formatStamp } from '../lib/format.js';
 import { CARD } from './buttons.js';
 import { OrderTabs } from './Tabs.jsx';
 import Pages from './Pages.jsx';
+import { NewPhoneOrder } from './parts.jsx';
 import Pills from './Pills.jsx';
 import Top from './Top.jsx';
 import { useSearchText } from './useSearchText.js';
@@ -45,7 +46,7 @@ export default function AllOrdersPage() {
   return (
     <>
       <PageMeta title="All orders" description="Every order." />
-      <Top title="All orders">
+      <Top title="All orders" actions={<NewPhoneOrder />}>
         <OrderTabs />
         <div role="search" className={`${CARD} mb-5 p-5`}>
           <div className="mb-4">

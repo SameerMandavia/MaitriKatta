@@ -181,10 +181,30 @@ describe('codes by text message', () => {
     await vi.waitFor(() => expect(screen.queryByLabelText(/^New password/)).not.toBeInTheDocument());
   });
 
-  it('does not offer what cannot work while messages are off', async () => {
-    renderApp('/login', { '/api/auth/me': loggedOut });
-    await screen.findByLabelText('Mobile number');
-    expect(screen.queryByRole('link', { name: 'Forgot your password?' })).not.toBeInTheDocument();
+  it('lets staff give the code by phone while messages are off', async () => {
+    const fetchMock = renderApp('/login', { '/api/settings': { ...settings, phoneCodes: false, restaurantPhone: '+919811111111' }, '/api/auth/me': loggedOut, 'POST /api/auth/password-reset': customer });
+    await userEvent.click(await screen.findByRole('link', { name: 'Forgot your password?' }));
+    await screen.findByRole('heading', { level: 1, name: 'Forgot your password?' });
+    expect(screen.getByText(/Call us and we give you a code/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Text me a code' })).not.toBeInTheDocument();
+    await userEvent.type(await screen.findByLabelText('Mobile number'), '9800000001');
+    await click('Save and log in');
+    expect(screen.getByLabelText('Your code')).toHaveAccessibleDescription(/Enter the 6 digits/);
+    await userEvent.type(screen.getByLabelText('Your code'), '123 456');
+    await type(/^New password/, 'a-new-password');
+    await click('Save and log in');
+    await vi.waitFor(() => expect(sent(fetchMock, '/api/auth/password-reset')).toHaveLength(1));
+  });
+
+  it('takes a code that staff sent, without asking for another one', async () => {
+    const fetchMock = renderApp('/reset-password', { ...withCodes, '/api/auth/me': loggedOut, 'POST /api/auth/password-reset': customer });
+    await click('I already have a code');
+    await userEvent.type(screen.getByLabelText('Mobile number'), '9800000001');
+    await userEvent.type(screen.getByLabelText('Your code'), '123456');
+    await type(/^New password/, 'a-new-password');
+    await click('Save and log in');
+    await vi.waitFor(() => expect(sent(fetchMock, '/api/auth/password-reset')).toHaveLength(1));
+    expect(sent(fetchMock, '/api/auth/codes')).toEqual([]);
   });
 });
 

@@ -143,6 +143,7 @@ public class AdminOrderService {
                 .filter(Objects::nonNull).distinct().toList();
         Map<Long, String> names = users.findAllById(ids).stream().collect(Collectors.toMap(User::getId, User::getName));
         return new AdminOrderResponse(OrderMapper.toResponse(order), order.getVersion(), order.getUserId(),
+                order.isTakenByPhone(),
                 order.cashPayment().getCollectedAt(),
                 order.getStatusHistory().stream().map(entry -> new AdminOrderResponse.HistoryEntry(
                         entry.getToStatus(), entry.getCreatedAt(), names.get(entry.getChangedBy()))).toList(),
