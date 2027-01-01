@@ -10,6 +10,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import Photo from '../components/Photo.jsx';
 import QuantityControl from '../components/QuantityControl.jsx';
+import StockNote from '../components/StockNote.jsx';
 import VegMark from '../components/VegMark.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { useApi } from '../hooks/useApi.js';
@@ -97,7 +98,7 @@ function CartContents({ dishes }) {
                 <div className="min-w-0 flex-1 basis-24">
                   <h2 className="text-lg leading-tight font-bold sm:text-xl">{dish.name}</h2>
                   <p className="mt-0.5 flex items-center gap-2"><VegMark veg={dish.veg} /> <span className="sm:hidden">{formatPaise(dish.pricePaise * quantities[dish.id])}</span><span className="max-sm:hidden">{formatPaise(dish.pricePaise)} each</span></p>
-                  {!dish.inStock && <p className="leading-tight font-semibold text-chilli">Sold out. Remove it to continue.</p>}
+                  <StockNote toDo dish={dish} className="mt-1" />
                 </div>
                 <div className="ml-auto flex items-center gap-2">
                   <QuantityControl dish={dish} />

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useApi } from '../hooks/useApi.js';
+import { soldOutLast } from '../lib/menu.js';
 import PageMeta from '../components/PageMeta.jsx';
 import Categories from '../components/landing/Categories.jsx';
 import Facts from '../components/landing/Facts.jsx';
@@ -13,14 +14,14 @@ import Visit from '../components/landing/Visit.jsx';
 
 export default function HomePage() {
   const { data, ...popular } = useApi('/api/dishes?popular=true&size=8');
-  const dishes = data?.items ?? [];
+  const dishes = soldOutLast(data?.items ?? []);
   const [largeLoaded, setLargeLoaded] = useState(false);
   const onLargeLoaded = useCallback(() => setLargeLoaded(true), []);
   return (
     <>
       <PageMeta description="Order curries, biryani, breads and sweets online. Cooked to order, delivered to your door, and paid for in cash on delivery." />
       <RestaurantData />
-      <Hero dishes={dishes} loading={popular.loading} largeLoaded={largeLoaded} onLargeLoaded={onLargeLoaded} />
+      <Hero dishes={dishes.filter((dish) => dish.inStock)} loading={popular.loading} largeLoaded={largeLoaded} onLargeLoaded={onLargeLoaded} />
       <Facts />
       <Categories ready={largeLoaded} />
       <PopularDishes dishes={dishes} {...popular} showPhotos={largeLoaded} />

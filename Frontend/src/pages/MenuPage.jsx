@@ -11,12 +11,13 @@ import PageMeta from '../components/PageMeta.jsx';
 import Photo from '../components/Photo.jsx';
 import QuantityControl from '../components/QuantityControl.jsx';
 import SearchField from '../components/SearchField.jsx';
+import StockNote from '../components/StockNote.jsx';
 import VegMark from '../components/VegMark.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useWide } from '../hooks/useWide.js';
 import { formatPaise } from '../lib/format.js';
-import { groupByCategory, loadAll, matches, photoOf } from '../lib/menu.js';
+import { groupByCategory, loadAll, matches, photoOf, soldOutLast } from '../lib/menu.js';
 import { searchDishes } from '../lib/search.js';
 
 const CONTROL = 'min-h-12 w-full rounded-full bg-white px-5 text-ink';
@@ -36,6 +37,7 @@ function DishCard({ dish }) {
           {dish.name}
         </h3>
         <p className="mt-1.5 mb-3 text-base leading-snug text-ink-soft">{dish.description}</p>
+        <StockNote dish={dish} className="mb-3" />
         <p className="mt-auto font-display text-2xl leading-none font-extrabold">{formatPaise(dish.pricePaise)}</p>
       </div>
       <div className="flex flex-col items-center gap-2.5">
@@ -190,7 +192,7 @@ export default function MenuPage() {
 
   const { dishes: named, guessed } = useMemo(() => searchDishes(data ?? [], filters.search), [data, filters.search]);
   const filled = categories
-    .map((group) => ({ ...group, dishes: group.dishes.filter((dish) => named.has(dish) && matches(dish, filters)) }))
+    .map((group) => ({ ...group, dishes: soldOutLast(group.dishes.filter((dish) => named.has(dish) && matches(dish, filters))) }))
     .filter((group) => group.dishes.length > 0);
   const groups = chosen ? filled.filter(({ slug }) => slug === chosen.slug) : filled;
   const found = groups.reduce((sum, group) => sum + group.dishes.length, 0);

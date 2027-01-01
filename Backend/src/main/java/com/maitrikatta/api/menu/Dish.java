@@ -17,6 +17,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Table(name = "dishes")
 public class Dish {
 
+    private static final int MAX_SHOWN_LEFT = 10;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -86,6 +88,11 @@ public class Dish {
 
     public boolean isLowStock() {
         return stockQuantity <= lowStockThreshold;
+    }
+
+    /** How many portions customers are told are left: only when it runs low, and never a large number. */
+    Integer portionsLeft() {
+        return stockQuantity > 0 && stockQuantity <= MAX_SHOWN_LEFT && isLowStock() ? stockQuantity : null;
     }
 
     /** Whether customers can see it. It may still be out of stock. */

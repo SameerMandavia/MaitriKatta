@@ -26,7 +26,7 @@ function start(apiUrl, requests, widths, sizes) {
   window.early = early;
   if (location.pathname !== '/') return;
   early[requests['/'][1]].then((response) => response.clone().json()).then(({ items }) => {
-    const name = items[0].imageUrl.match(/^(\/images\/.+)\.jpg$/)[1];
+    const name = items.find((dish) => dish.inStock).imageUrl.match(/^(\/images\/.+)\.jpg$/)[1];
     const link = document.createElement('link');
     Object.assign(link, { rel: 'preload', as: 'image', fetchPriority: 'low', imageSizes: sizes, imageSrcset: widths.map((width) => `${name}-${width}.webp ${width}w`).join(', ') });
     document.head.append(link);

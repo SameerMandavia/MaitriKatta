@@ -75,6 +75,21 @@ class StockIT extends IntegrationTest {
     }
 
     @Test
+    void customersSeeHowManyAreLeftOnlyWhenItRunsLow() throws Exception {
+        jdbc.update("UPDATE dishes SET low_stock_threshold = 3 WHERE id = ?", dish);
+        mvc.perform(get("/api/dishes/" + dish)).andExpect(jsonPath("$.left").doesNotExist());
+        change("ADJUSTMENT", -3, "Spilled");
+        mvc.perform(get("/api/dishes/" + dish)).andExpect(jsonPath("$.left").value(2));
+        change("ADJUSTMENT", -2, "Spilled");
+        mvc.perform(get("/api/dishes/" + dish)).andExpect(jsonPath("$.left").doesNotExist());
+
+        // A high threshold does not tell everybody how large the stock is
+        jdbc.update("UPDATE dishes SET low_stock_threshold = 100 WHERE id = ?", dish);
+        change("RESTOCK", 50, "");
+        mvc.perform(get("/api/dishes/" + dish)).andExpect(jsonPath("$.left").doesNotExist());
+    }
+
+    @Test
     void simultaneousChangesNeverLoseStockOrGoBelowZero() throws Exception {
         List<Callable<Integer>> work = new ArrayList<>();
         for (int i = 0; i < 8; i++) {

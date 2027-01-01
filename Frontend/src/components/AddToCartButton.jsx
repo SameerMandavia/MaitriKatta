@@ -6,8 +6,9 @@ import { showToast } from '../lib/toast.js';
 /** `getImage` returns the photo that flies into the cart. `cartShown` is for pages that show the cart anyway, so they need no message. */
 export default function AddToCartButton({ dish, getImage, label = 'Add', cartShown = false, className = '', ...props }) {
   const { quantities, maxQuantity, add } = useCart();
-  const full = (quantities[dish.id] ?? 0) >= maxQuantity;
-  const text = !dish.inStock ? 'Sold out' : full ? `Limit of ${maxQuantity}` : label;
+  const limit = Math.min(maxQuantity, dish.left ?? maxQuantity);
+  const full = (quantities[dish.id] ?? 0) >= limit;
+  const text = !dish.inStock ? 'Sold out' : full ? (limit < maxQuantity ? `Only ${limit} left` : `Limit of ${maxQuantity}`) : label;
   return (
     <button
       type="button"

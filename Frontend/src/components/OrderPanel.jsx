@@ -6,6 +6,7 @@ import { photoOf } from '../lib/menu.js';
 import CartSummary, { useCartLines } from './CartSummary.jsx';
 import Photo from './Photo.jsx';
 import QuantityControl from './QuantityControl.jsx';
+import StockNote from './StockNote.jsx';
 
 /** The cart next to the menu, on wide screens. */
 export default function OrderPanel({ dishes }) {
@@ -36,7 +37,7 @@ export default function OrderPanel({ dishes }) {
                 <Photo url={photoOf(dish)} sizes="3rem" className={`plate size-12 border-[3px]! bg-white ${dish.inStock ? '' : 'grayscale'}`} />
                 <div className="col-span-2">
                   <h3 className="leading-tight font-bold wrap-anywhere">{dish.name}</h3>
-                  {!dish.inStock && <p className="leading-tight font-semibold text-chilli">Sold out</p>}
+                  <StockNote dish={dish} className="mt-1" />
                 </div>
                 <div className="col-start-2 w-fit"><QuantityControl dish={dish} /></div>
                 <p className="font-display text-xl font-extrabold">{formatPaise(dish.pricePaise * quantities[dish.id])}</p>

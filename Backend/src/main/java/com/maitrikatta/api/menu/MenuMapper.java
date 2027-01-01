@@ -21,7 +21,7 @@ public class MenuMapper {
     DishResponse toPublicResponse(Dish dish) {
         return new DishResponse(dish.getId(), dish.getName(), dish.getDescription(), dish.getPricePaise(),
                 dish.isVeg(), images.publicUrl(dish.getImageUrl()), dish.isPopular(), dish.getStockQuantity() > 0,
-                summary(dish.getCategory()));
+                dish.portionsLeft(), summary(dish.getCategory()));
     }
 
     public AdminDishResponse toAdminResponse(Dish dish) {

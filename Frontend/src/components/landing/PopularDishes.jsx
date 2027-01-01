@@ -5,6 +5,7 @@ import ButtonLink from '../ButtonLink.jsx';
 import ErrorNotice from '../ErrorNotice.jsx';
 import Photo from '../Photo.jsx';
 import QuantityControl from '../QuantityControl.jsx';
+import StockNote from '../StockNote.jsx';
 import VegMark from '../VegMark.jsx';
 import Section from './Section.jsx';
 
@@ -27,6 +28,7 @@ function DishTile({ dish, showPhoto }) {
         />
       </div>
       <h3 className="mt-3 mb-3 text-lg leading-tight font-bold sm:text-xl">{dish.name}</h3>
+      <StockNote dish={dish} className="mx-auto -mt-1 mb-3" />
       <div className="mt-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-3 lg:justify-between">
         <p className="flex items-center gap-2 font-display text-2xl leading-none font-extrabold max-lg:w-full max-lg:justify-center">
           <VegMark veg={dish.veg} className="mb-1" />

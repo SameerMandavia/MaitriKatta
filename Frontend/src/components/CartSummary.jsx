@@ -21,10 +21,11 @@ export function useCartLines(dishes) {
 /** Whether the order can go to checkout now, and how much is missing to the minimum. */
 export function useCheckoutReady({ lines, goneIds, subtotal }) {
   const { settings, status } = useSite();
+  const { quantities } = useCart();
   const minimum = settings?.minOrderValuePaise ?? 0;
   const missing = Math.max(0, minimum - subtotal);
   const later = status?.scheduledOrdersEnabled;
-  const ready = missing === 0 && goneIds.length === 0 && lines.every((dish) => dish.inStock) && (!status || status.open || later);
+  const ready = missing === 0 && goneIds.length === 0 && lines.every((dish) => dish.inStock && (!dish.left || quantities[dish.id] <= dish.left)) && (!status || status.open || later);
   return { ready, minimum, missing, later };
 }
 

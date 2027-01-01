@@ -34,7 +34,7 @@ export default function QuantityControl({ dish, getImage, cartShown }) {
             type="button"
             data-focus
             aria-label={`One more ${dish.name}`}
-            disabled={quantity >= maxQuantity || !dish.inStock}
+            disabled={quantity >= Math.min(maxQuantity, dish.left ?? maxQuantity) || !dish.inStock}
             onClick={() => add(dish.id)}
             className={STEP}
           >

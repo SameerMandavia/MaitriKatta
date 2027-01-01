@@ -17,6 +17,9 @@ export async function loadAll(path, options) {
 /** An empty plate stands in for a dish without a photo. */
 export const photoOf = ({ imageUrl }) => imageUrl ?? '/images/empty-plate.svg';
 
+/** The dishes that can be ordered come first. Otherwise they keep their order. */
+export const soldOutLast = (dishes) => [...dishes.filter((dish) => dish.inStock), ...dishes.filter((dish) => !dish.inStock)];
+
 /** Groups dishes by category, in the order the server sent them. Each group's photo is of a popular dish. */
 export function groupByCategory(dishes) {
   const groups = new Map();

@@ -105,7 +105,7 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
                   dish={dish}
                   label="Add to cart"
                   getImage={() => photoRef.current}
-                  className="bg-(--button) text-(--button-ink) max-sm:px-4"
+                  className="bg-(--button) text-(--button-ink) enabled:max-sm:px-4 disabled:bg-transparent disabled:px-0 disabled:text-white"
                 />
                 <ButtonLink to="/menu" variant="outline" className="max-lg:hidden">View Menu</ButtonLink>
               </div>
