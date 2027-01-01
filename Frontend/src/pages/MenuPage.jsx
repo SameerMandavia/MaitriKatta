@@ -80,7 +80,7 @@ function CategoryButton({ name, imageUrl, selected, onClick }) {
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-full p-1 pr-4 font-display font-bold whitespace-nowrap transition-colors duration-300 ${selected ? 'bg-white text-coal' : 'hover:bg-black/10'}`}
+      className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-full p-1 pr-4 font-display text-button font-bold whitespace-nowrap transition-colors duration-300 ${selected ? 'bg-white text-coal' : 'hover:bg-white/20'}`}
     >
       <Photo url={photoOf({ imageUrl })} sizes="2.5rem" className={`plate size-10 border-[3px]! bg-white transition-transform duration-700 ease-bounce ${selected ? 'rotate-[360deg]' : ''}`} />
       {name}

@@ -77,7 +77,7 @@ function Frame({ isAdmin }) {
       <div className={isAdmin ? 'xl:flex' : ''}>
         {isAdmin && <SideMenu />}
         <div className={isAdmin ? 'min-w-0 flex-1 max-xl:pb-18 print:pb-0' : ''}>
-          <header className={`${isAdmin ? 'bg-orange text-coal xl:hidden' : 'band'} px-4 py-2 sm:px-6 print:hidden`}><Logo className="text-white" /></header>
+          <header className={`${isAdmin ? 'bg-orange text-white xl:hidden' : 'band'} px-4 py-2 sm:px-6 print:hidden`}><Logo className="text-white" /></header>
           <main>
             <Gate />
           </main>

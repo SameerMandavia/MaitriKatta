@@ -1,6 +1,5 @@
-/** Backgrounds with the text colour that reads well on them. `title` is for large letters only. The colours themselves are in `index.css`. */
-export const ORANGE = { bg: 'var(--color-orange)', ink: 'var(--color-coal)', title: '#fff' };
-export const TANGERINE = { bg: 'var(--color-tangerine)', ink: 'var(--color-coal)' };
+/** Backgrounds with the text colour that reads well on them. The colours themselves are in `index.css`. */
+export const ORANGE = { bg: 'var(--color-orange)', ink: '#fff' };
 export const GREEN = { bg: 'var(--color-leaf)', ink: 'var(--color-cream)' };
 export const APRICOT = { bg: 'var(--color-apricot)', ink: 'var(--color-coal)' };
 export const YELLOW = { bg: 'var(--color-amber)', ink: 'var(--color-coal)' };

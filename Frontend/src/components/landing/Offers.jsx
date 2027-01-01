@@ -1,11 +1,11 @@
 import { useApi } from '../../hooks/useApi.js';
-import { APRICOT, ORANGE, TANGERINE } from '../../lib/colours.js';
+import { APRICOT, ORANGE } from '../../lib/colours.js';
 import { offerDish } from '../../lib/offerDish.js';
 import ButtonLink from '../ButtonLink.jsx';
 import OfferTile from '../OfferTile.jsx';
 import Section from './Section.jsx';
 
-const THEMES = [ORANGE, TANGERINE, APRICOT];
+const THEMES = [ORANGE, APRICOT];
 
 /** Left out completely when no offer is running or the list cannot be loaded. */
 export default function Offers({ dishes }) {

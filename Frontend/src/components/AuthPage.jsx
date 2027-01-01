@@ -19,7 +19,7 @@ export default function AuthPage({ title, intro, reasons: [reasonsTitle, ...reas
         <div className="relative overflow-hidden max-lg:band">
           <div className={`${column} px-4 pt-3 pb-20 max-lg:min-h-48 max-lg:pr-36 sm:px-0 lg:pt-12 lg:pb-6`}>
             <h1 className="text-[min(2.5rem,12vw)] leading-none font-extrabold tracking-tight sm:text-5xl">{title}</h1>
-            {intro && <p className="mt-3 text-xl leading-snug">{intro}</p>}
+            {intro && <p className="mt-3 text-xl leading-snug max-lg:font-bold">{intro}</p>}
           </div>
           <Photo url={PLATES[0][0]} sizes="10rem" loading="lazy" className="plate plate-in absolute -right-10 bottom-4 size-36 bg-white lg:hidden" />
         </div>
@@ -35,7 +35,7 @@ export default function AuthPage({ title, intro, reasons: [reasonsTitle, ...reas
           {PLATES.map(([url, place]) => <Photo key={url} url={url} sizes="24rem" loading="lazy" className={`plate plate-in absolute bg-white ${place}`} />)}
         </div>
         <h2 className="text-3xl leading-none font-extrabold">{reasonsTitle}</h2>
-        <ul className="mt-4 grid gap-2 text-xl">
+        <ul className="mt-4 grid gap-2 text-xl font-bold">
           {reasons.map((reason) => <li key={reason} className="flex items-center gap-3"><Check aria-hidden="true" className="size-6 shrink-0" /> {reason}</li>)}
         </ul>
       </div>

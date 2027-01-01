@@ -32,7 +32,7 @@ export const statusStyle = (status) => ({ backgroundColor: STATUS_THEMES[status]
 export function StatusBadge({ status }) {
   const Icon = STATUS_ICONS[status];
   return (
-    <span style={statusStyle(status)} className="inline-flex items-center gap-1.5 rounded-full px-3 font-display text-base font-bold whitespace-nowrap">
+    <span style={statusStyle(status)} className="inline-flex items-center gap-1.5 rounded-full px-3 font-display text-button leading-snug font-bold whitespace-nowrap">
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       {STATUS_LABELS[status]}
     </span>

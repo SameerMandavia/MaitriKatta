@@ -23,19 +23,19 @@ const waiting = (now) => [
 
 const Figure = ({ label, children }) => (
   <div>
-    <dt className="font-semibold">{label}</dt>
-    <dd className="font-display text-3xl text-white leading-none font-extrabold sm:text-4xl">{children}</dd>
+    <dt className="text-button font-bold">{label}</dt>
+    <dd className="font-display text-3xl leading-none font-extrabold sm:text-4xl">{children}</dd>
   </div>
 );
 
 function Today({ now }) {
   return (
-    <section aria-label="Today" className="relative mb-5 overflow-hidden rounded-3xl bg-orange p-5 sm:p-7">
+    <section aria-label="Today" className="relative mb-5 overflow-hidden rounded-3xl bg-orange p-5 text-white sm:p-7">
       <Photo url="/images/dishes/paneer-tikka.jpg" sizes="16rem" className="plate plate-in absolute -top-8 -right-8 w-64 max-md:hidden" />
       <dl className="relative flex flex-wrap items-end gap-x-10 gap-y-4 md:pr-56">
         <div className="max-sm:w-full">
-          <dt className="font-semibold">Sales today</dt>
-          <dd className="font-display text-6xl text-white leading-none font-extrabold tracking-tight sm:text-7xl">{formatPaise(now.salesTodayPaise)}</dd>
+          <dt className="text-button font-bold">Sales today</dt>
+          <dd className="font-display text-6xl leading-none font-extrabold tracking-tight sm:text-7xl">{formatPaise(now.salesTodayPaise)}</dd>
         </div>
         <Figure label="Delivered">{now.deliveredToday}</Figure>
         <Figure label="Still open">{now.openOrders}</Figure>

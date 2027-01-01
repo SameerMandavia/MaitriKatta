@@ -23,7 +23,7 @@ export default function OrderSteps({ order }) {
           const Icon = done ? Check : STATUS_ICONS[status];
           return (
             <li key={status} aria-current={current ? 'step' : undefined} className={`relative flex min-h-14 items-center gap-4 ${index ? 'before:absolute before:bottom-[calc(50%+1.25rem)] before:left-[1.1875rem] before:h-[calc(100%-2.5rem)] before:border-l-2 before:border-coal/25' : ''}`}>
-              <span aria-hidden="true" className={`relative grid size-10 shrink-0 place-items-center rounded-full ${done ? 'bg-leaf text-white' : current ? 'bg-orange text-coal' : 'border-2 border-ink-soft bg-white text-ink-soft'}`}>
+              <span aria-hidden="true" className={`relative grid size-10 shrink-0 place-items-center rounded-full ${done ? 'bg-leaf text-white' : current ? 'bg-orange text-white' : 'border-2 border-ink-soft bg-white text-ink-soft'}`}>
                 <Icon className="size-5" />
               </span>
               <span className={`flex-1 font-display leading-tight ${current ? 'text-2xl font-extrabold' : done ? 'text-xl font-bold' : 'text-xl font-semibold text-ink-soft'}`}>{TRACKING[status].label}</span>

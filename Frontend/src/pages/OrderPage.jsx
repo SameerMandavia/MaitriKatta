@@ -38,17 +38,17 @@ function CallUs({ children }) {
 function Status({ order }) {
   if (order.status === 'CANCELLED') {
     return (
-      <div className="mt-3 text-xl">
+      <div className="mt-3 text-xl font-bold">
         {order.cancelledByCustomer && <p>You cancelled this order. There is nothing to pay.</p>}
         {order.cancelReason && <p className="break-words">Reason: {order.cancelReason}</p>}
         <CallUs>Questions? Call us on</CallUs>
       </div>
     );
   }
-  if (order.status === 'DELIVERED') return <p className="mt-3 text-xl">Thank you for ordering from us.</p>;
+  if (order.status === 'DELIVERED') return <p className="mt-3 text-xl font-bold">Thank you for ordering from us.</p>;
   const { late, text } = arrival(order);
   return (
-    <div className="mt-3 text-xl">
+    <div className="mt-3 text-xl font-bold">
       <p>{text}</p>
       {late && <CallUs>Ask us how it is going:</CallUs>}
     </div>
@@ -79,7 +79,7 @@ export default function OrderPage() {
       <div className="overflow-hidden">
         <PageHeader title={headline} titleRef={titleRef} className={tracked && !wide ? 'pb-24 text-center *:first:justify-center' : undefined}>
           <p role="status" className="sr-only">{order && headline}</p>
-          {tracked && !wide && <p className="mt-2 font-semibold">Order {orderNumber}</p>}
+          {tracked && !wide && <p className="mt-2 text-button font-bold">Order {orderNumber}</p>}
           {order && <Status order={order} />}
           {tracked && wide && <OrderTrack order={order} />}
           {loading && <div aria-busy="true" aria-label="Loading" className="h-64" />}

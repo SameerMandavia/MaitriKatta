@@ -16,7 +16,7 @@ export default function AccountDeletedPage() {
     <>
       <PageMeta title="Account deleted" description="Your account has been deleted." hidden />
       <PageHeader title="Your account is deleted">
-        <p className="mt-4 mb-6 max-w-2xl text-xl">Your personal details are gone from our records. You are welcome back any time.</p>
+        <p className="mt-4 mb-6 max-w-2xl text-xl font-bold">Your personal details are gone from our records. You are welcome back any time.</p>
         <ButtonLink to="/"><House aria-hidden="true" className="size-5 shrink-0" /> Go to the homepage</ButtonLink>
       </PageHeader>
     </>

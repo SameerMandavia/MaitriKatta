@@ -15,7 +15,7 @@ export default function RequireCustomer() {
       <>
         <PageMeta title="Customer account needed" description="Log in with a customer account." />
         <PageHeader title="This is an admin account">
-          <p className="mt-4 mb-6 text-xl">Orders are placed with a customer account.</p>
+          <p className="mt-4 mb-6 text-xl font-bold">Orders are placed with a customer account.</p>
           <button type="button" onClick={logOut} className={`${buttonClass('outline')} cursor-pointer`}>
             Log in as a customer
           </button>

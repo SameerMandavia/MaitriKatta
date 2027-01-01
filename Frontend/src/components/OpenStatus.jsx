@@ -13,7 +13,7 @@ export default function OpenStatus({ detailed = false }) {
   const next = status.nextOpening && (pause ? `. Order again from ${formatClock(status.nextOpening)}` : `. Opens ${formatDateTime(status.nextOpening)}`);
   const closing = status.open && settings && closingTime(settings.openingHours);
   return (
-    <span className="inline-flex items-center gap-2 font-semibold">
+    <span className="inline-flex items-center gap-2 font-bold">
       <span
         aria-hidden="true"
         className={`size-3.5 shrink-0 rounded-full border-2 border-white ${status.open ? 'bg-fresh' : 'bg-chilli'}`}

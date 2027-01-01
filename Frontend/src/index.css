@@ -54,7 +54,7 @@
   /* Orange with its lighter tints, on white. Green only says that something is good. */
   --color-orange: #ff5200;
   --color-orange-deep: #d94600; /* a button that is pointed at */
-  --color-tangerine: #f58b55;
+  --color-tangerine: #f58b55; /* these two only for decoration: neither white nor dark text stands out */
   --color-melon: #f8ae88;
   --color-apricot: #fad2bb;
   --color-peach: #ffede3;
@@ -62,13 +62,13 @@
   --color-amber: #ffc247; /* asks for attention */
   --color-chilli: #c9252d; /* something is wrong, or cannot be undone */
   --color-fresh: #1fa35b;
-  --color-coal: #241209; /* text on orange and its tints */
+  --color-coal: #241209; /* text on white and on the light tints */
   --color-ink: #2b1d16;
   --color-ink-soft: #665a53;
   --color-cream: #fdf5ee;
   --color-linen: #faf6f3; /* behind the white panels of the dashboard */
 
-  /* White on orange is only readable when it is large and bold: no button may have smaller letters */
+  /* Text on orange is white, which is only readable when it is large and bold: at least this size, and bold */
   --text-button: 1.1875rem;
 
   --font-display: 'Baloo 2 Variable', system-ui, sans-serif;
@@ -82,7 +82,7 @@
   :root {
     /* The coloured top of a page, and the navigation with it. An order replaces them with the colours of its status. */
     --band: var(--color-orange);
-    --band-ink: var(--color-coal);
+    --band-ink: #fff;
     --button: var(--color-orange);
     --button-ink: #fff;
     --button-hover: var(--color-orange-deep);
@@ -124,7 +124,6 @@
   h2,
   h3 {
     @apply font-display;
-    color: var(--title, inherit); /* white on colour; smaller text there is dark */
     text-wrap: balance;
   }
 
@@ -235,7 +234,6 @@
   --button: #fff;
   --button-ink: var(--color-orange);
   --button-hover: var(--color-cream);
-  --title: #fff;
   background-color: var(--band);
   color: var(--band-ink);
   transition:

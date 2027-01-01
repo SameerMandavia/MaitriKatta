@@ -84,18 +84,18 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
         <div className="w-[52%] lg:w-[46%]">
           {loading && (
             <div aria-busy="true">
-              <h1 className="text-base text-(--band-ink) leading-tight font-bold sm:text-2xl">{TAGLINE}</h1>
+              <h1 className="text-button leading-tight font-bold sm:text-2xl">{TAGLINE}</h1>
               <div className="mt-6 h-32 w-4/5 animate-pulse rounded-3xl bg-white/35 lg:h-44" />
               <div className="mt-6 h-32 w-3/5 animate-pulse rounded-3xl bg-white/35" />
             </div>
           )}
           {dish && (
             <>
-              <h1 className="text-base text-(--band-ink) leading-tight font-bold sm:text-2xl">{TAGLINE}</h1>
+              <h1 className="text-button leading-tight font-bold sm:text-2xl">{TAGLINE}</h1>
               <div aria-live="polite" className="mt-3">
                 <DishName key={at} name={dish.name} />
-                <p className="mt-4 min-h-[3.2em] max-w-md max-lg:hidden text-lg leading-snug lg:text-xl">{dish.description}</p>
-                <p className="mt-3 flex items-center gap-3 font-display text-4xl text-(--title) leading-none font-extrabold">
+                <p className="mt-4 min-h-[3.2em] max-w-md max-lg:hidden text-xl leading-snug font-bold">{dish.description}</p>
+                <p className="mt-3 flex items-center gap-3 font-display text-4xl leading-none font-extrabold">
                   {formatPaise(dish.pricePaise)}
                   <VegMark veg={dish.veg} className="mb-1.5" />
                 </p>

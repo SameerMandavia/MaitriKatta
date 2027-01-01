@@ -10,7 +10,7 @@ const OWN_LINKS = {
   ADMIN: [['/admin', 'Dashboard']],
   CUSTOMER: [['/orders', 'My orders'], ['/profile', 'Profile']],
 };
-const LINK = 'block cursor-pointer rounded-full px-4 py-2 font-display font-semibold transition-colors duration-200 hover:bg-black/10';
+const LINK = 'block cursor-pointer rounded-full px-4 py-2 font-display text-button font-bold transition-colors duration-200 hover:bg-white/20';
 
 /** The links are for wide screens. Smaller ones have the `TabBar`. */
 export default function Navbar() {
@@ -19,9 +19,9 @@ export default function Navbar() {
   const links = user ? [...LINKS, ...OWN_LINKS[user.role]] : LINKS;
   return (
     <header className="band sticky top-0 z-40">
-      <div className="mx-auto flex min-h-(--nav) max-w-7xl items-center gap-3 px-4 py-1 sm:gap-6 sm:px-6">
+      <div className="mx-auto flex min-h-(--nav) max-w-7xl items-center gap-2 px-4 py-1 sm:gap-6 sm:px-6">
         <Logo className="text-white" />
-        <div className="text-base leading-tight max-[22rem]:hidden">
+        <div className="text-button leading-tight max-[22rem]:hidden">
           <OpenStatus />
         </div>
         <nav aria-label="Main" className="ml-auto max-lg:hidden">
@@ -37,7 +37,7 @@ export default function Navbar() {
           to="/cart"
           data-cart
           aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}
-          className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-(--button) px-4 font-display text-button font-bold text-(--button-ink) transition-colors duration-500 max-lg:ml-auto ${count ? 'bump' : ''}`}
+          className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-(--button) px-3 sm:px-4 font-display text-button font-bold text-(--button-ink) transition-colors duration-500 max-lg:ml-auto ${count ? 'bump' : ''}`}
         >
           <ShoppingBag aria-hidden="true" className="size-5" />
           <span aria-hidden="true">{count}</span>

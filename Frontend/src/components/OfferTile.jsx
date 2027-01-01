@@ -18,16 +18,16 @@ function Plates({ photos }) {
 export default function OfferTile({ offer, theme, photos = [], as: Tag = 'li', heading: Heading = 'h3', children }) {
   const shown = offer.imageUrl ? [offer.imageUrl] : photos;
   return (
-    <Tag style={{ backgroundColor: theme.bg, color: theme.ink, '--title': theme.title }} className="relative flex min-w-0 flex-[1_1_18rem] overflow-hidden rounded-[2rem]">
+    <Tag style={{ backgroundColor: theme.bg, color: theme.ink }} className="relative flex min-w-0 flex-[1_1_18rem] overflow-hidden rounded-[2rem]">
       <div className={`relative z-10 flex min-h-56 min-w-0 flex-1 flex-col items-start p-6 sm:p-8 ${shown.length > 1 ? 'pr-36 sm:pr-56' : shown.length ? 'pr-34 sm:pr-48' : ''}`}>
         {(offer.discountText || offer.pricePaise) && (
-          <p className="max-w-full font-display text-5xl text-[color:var(--title,inherit)] leading-none font-extrabold tracking-tight wrap-break-word">
+          <p className="max-w-full font-display text-5xl leading-none font-extrabold tracking-tight wrap-break-word">
             {offer.discountText ?? formatPaise(offer.pricePaise)}
           </p>
         )}
         <Heading className="mt-2 max-w-full text-2xl leading-tight font-bold wrap-break-word">{offer.title}</Heading>
-        <p className="mt-1 max-w-full leading-snug wrap-break-word">{offer.description}</p>
-        {offer.endsAt && <p className="mt-2 font-semibold">Until {formatDate(offer.endsAt)}</p>}
+        <p className="mt-1 max-w-full text-button leading-snug font-bold wrap-break-word">{offer.description}</p>
+        {offer.endsAt && <p className="mt-2 text-button font-bold">Until {formatDate(offer.endsAt)}</p>}
         {children}
       </div>
       {shown.length > 0 && <Plates photos={shown} />}

@@ -22,9 +22,9 @@ function ActiveOrder({ order }) {
   const step = STEPS.indexOf(order.status);
   return (
     <li className={`relative flex flex-col overflow-hidden ${CARD}`}>
-      <div style={{ backgroundColor: theme.bg, color: theme.ink, '--title': theme.title }} className="px-5 pt-5 pb-14 transition-colors duration-700 sm:px-6">
+      <div style={{ backgroundColor: theme.bg, color: theme.ink }} className="px-5 pt-5 pb-14 transition-colors duration-700 sm:px-6">
         <h3 className="text-3xl leading-none font-extrabold">{headline}</h3>
-        <p className="mt-2 text-lg leading-snug">{arrival(order).text}</p>
+        <p className="mt-2 text-button leading-snug font-bold">{arrival(order).text}</p>
       </div>
       <div className="flex flex-1 flex-col px-5 pb-5 sm:px-6 sm:pb-6">
         <div className="-mt-10 flex items-end justify-between gap-3">

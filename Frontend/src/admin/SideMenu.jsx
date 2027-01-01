@@ -34,8 +34,8 @@ const wasSmall = () => {
   }
 };
 
-const ROW = 'relative flex min-h-11 w-full xl:min-h-10 cursor-pointer items-center gap-3 rounded-2xl px-3 text-left font-display font-semibold hover:bg-white/25 aria-[current=page]:bg-white aria-[current=page]:text-coal';
-const BAR = 'relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl font-display text-base leading-none font-semibold aria-[current=page]:bg-white aria-[current=page]:text-coal';
+const ROW = 'relative flex min-h-11 w-full xl:min-h-10 cursor-pointer items-center gap-3 rounded-2xl px-3 text-left font-display text-button font-bold hover:bg-peach aria-[current=page]:bg-peach xl:hover:bg-white/20 xl:aria-[current=page]:bg-white xl:aria-[current=page]:text-coal';
+const BAR = 'relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl font-display text-base leading-none font-semibold aria-[current=page]:font-extrabold xl:aria-[current=page]:bg-white xl:aria-[current=page]:text-coal';
 
 /** How many wait behind a link. */
 function Count({ number, className = '' }) {
@@ -109,30 +109,30 @@ export default function SideMenu() {
       onPointerLeave={() => setTip(null)}
       onFocus={point}
       onBlur={() => setTip(null)}
-      className={`fixed inset-x-0 bottom-0 z-40 grid h-18 grid-cols-4 gap-1 bg-orange p-1.5 text-coal xl:sticky xl:top-0 xl:flex xl:h-dvh ${small ? 'xl:w-18' : 'xl:w-60'} xl:shrink-0 xl:flex-col xl:self-start xl:overflow-y-auto xl:p-3 print:hidden`}
+      className={`fixed inset-x-0 bottom-0 z-40 grid h-18 grid-cols-4 gap-1 border-t border-coal/15 bg-white p-1.5 text-coal xl:sticky xl:border-0 xl:bg-orange xl:text-white xl:top-0 xl:flex xl:h-dvh ${small ? 'xl:w-18' : 'xl:w-60'} xl:shrink-0 xl:flex-col xl:self-start xl:overflow-y-auto xl:p-3 print:hidden`}
     >
       <div className={`mb-2 flex items-start max-xl:hidden ${small ? 'justify-center' : 'justify-between'}`}>
         {!small && <Logo className="pt-1 pl-1 text-white" />}
-        <button type="button" aria-expanded={!small} aria-label={small ? 'Make the menu wide' : 'Make the menu narrow'} onClick={toggle} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-2xl hover:bg-white/25">
+        <button type="button" aria-expanded={!small} aria-label={small ? 'Make the menu wide' : 'Make the menu narrow'} onClick={toggle} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-2xl hover:bg-white/20">
           {small ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
         </button>
       </div>
       {FIRST.map(({ to, label, icon: Icon, waiting: what }) => (
-        <NavLink key={to} to={to} className={`${BAR} xl:min-h-10 xl:flex-row xl:gap-3 ${small ? '' : 'xl:justify-start xl:px-3'} xl:text-lg xl:hover:not-aria-[current=page]:bg-white/25`}>
-          <Icon aria-hidden="true" className="size-5 shrink-0" />
+        <NavLink key={to} to={to} className={`${BAR} xl:min-h-10 xl:flex-row xl:gap-3 ${small ? '' : 'xl:justify-start xl:px-3'} xl:text-button xl:font-bold xl:hover:not-aria-[current=page]:bg-white/20`}>
+          <span className="grid place-items-center rounded-full max-xl:h-8 max-xl:w-14 max-xl:in-aria-[current=page]:bg-orange max-xl:in-aria-[current=page]:text-white"><Icon aria-hidden="true" className="size-5 shrink-0" /></span>
           <span data-name className={name}>{label}</span>
           {what && <Count number={counts[what]} className={`max-xl:absolute max-xl:top-0.5 max-xl:left-1/2 max-xl:ml-2 ${badge}`} />}
         </NavLink>
       ))}
-      <button ref={moreRef} type="button" aria-expanded={open} aria-controls="more-links" onClick={() => setOpenAt(open ? null : pathname)} className={`${BAR} xl:hidden ${inMore ? 'bg-white/30' : ''}`}>
-        <Ellipsis aria-hidden="true" className="size-5" />
+      <button ref={moreRef} type="button" aria-expanded={open} aria-controls="more-links" onClick={() => setOpenAt(open ? null : pathname)} className={`${BAR} xl:hidden ${inMore ? 'font-extrabold' : ''}`}>
+        <span className={`grid h-8 w-14 place-items-center rounded-full ${inMore ? 'bg-orange text-white' : ''}`}><Ellipsis aria-hidden="true" className="size-5" /></span>
         More
         <Count number={(counts.reviews ?? 0) + (counts.messages ?? 0)} className="absolute top-0.5 left-1/2 ml-2" />
       </button>
-      <div ref={panelRef} id="more-links" className={`flex flex-col gap-1 max-xl:absolute max-xl:right-2 max-xl:bottom-full max-xl:mb-2 max-xl:max-h-[calc(100dvh-6rem)] max-xl:w-72 max-xl:overflow-y-auto max-xl:rounded-3xl max-xl:border-2 max-xl:border-white/25 max-xl:bg-orange max-xl:p-3 max-xl:shadow-soft xl:flex-1 ${open ? '' : 'max-xl:hidden'}`}>
+      <div ref={panelRef} id="more-links" className={`flex flex-col gap-1 max-xl:absolute max-xl:right-2 max-xl:bottom-full max-xl:mb-2 max-xl:max-h-[calc(100dvh-6rem)] max-xl:w-72 max-xl:overflow-y-auto max-xl:rounded-3xl max-xl:border max-xl:border-coal/15 max-xl:bg-white max-xl:p-3 max-xl:shadow-soft xl:flex-1 ${open ? '' : 'max-xl:hidden'}`}>
         {GROUPS.map(([title, links]) => (
           <div key={title} className="grid gap-1">
-            <p className={`mt-2 px-3 text-base leading-tight ${small ? 'xl:h-px xl:overflow-hidden xl:bg-coal/25 xl:text-transparent' : ''}`}>{title}</p>
+            <p className={`mt-2 px-3 text-base leading-tight max-xl:text-ink-soft xl:text-button xl:font-bold ${small ? 'xl:h-px xl:overflow-hidden xl:bg-white/40 xl:text-transparent' : ''}`}>{title}</p>
             {links.map(({ to, label, icon: Icon, waiting: what }) => (
               <NavLink key={to} to={to} onClick={() => setOpenAt(null)} className={row}>
                 <Icon aria-hidden="true" className="size-5 shrink-0" />
@@ -144,7 +144,7 @@ export default function SideMenu() {
         ))}
         <div className="mt-auto grid gap-1 pt-3">
           {install && <button type="button" onClick={install} className={row}><Download aria-hidden="true" className="size-5 shrink-0" /> <span data-name className={name}>Install app</span></button>}
-          <p className={`truncate border-t border-coal/25 px-3 pt-2 text-base leading-tight ${name}`}>{user.name}</p>
+          <p className={`truncate border-t border-current/30 px-3 pt-2 text-button leading-tight font-bold ${name}`}>{user.name}</p>
           <button type="button" onClick={leave} className={row}><LogOut aria-hidden="true" className="size-5 shrink-0" /> <span data-name className={name}>Log out</span></button>
         </div>
       </div>
