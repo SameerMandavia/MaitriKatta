@@ -6,7 +6,7 @@ const EVERY_MS = 15_000;
 const never = () => false;
 
 /**
- * Loads `path` and keeps it fresh. After a failed refresh the last data stays, next to the error.
+ * Loads `path` and keeps it fresh. Does nothing while it is null. After a failed refresh the last data stays, next to the error.
  * `load` must be a function that does not change between renders. Refreshing stops once `isFinal(data)` says that nothing will change any more, or when there is no such thing.
  */
 export function useLive(path, isFinal = never, load = api.get) {
@@ -16,7 +16,7 @@ export function useLive(path, isFinal = never, load = api.get) {
 
   const refresh = useCallback(
     (options) =>
-      load(path, options).then(
+      path === null ? Promise.resolve(true) : load(path, options).then(
         (data) => {
           if (options?.signal?.aborted) return true;
           if (!data) return false; // the connection broke off in the middle of the answer: the next round gets it
@@ -55,5 +55,5 @@ export function useLive(path, isFinal = never, load = api.get) {
 
   // Data of another path is never shown
   const current = state.path === path ? state : { data: null, error: null };
-  return { data: current.data, error: current.error, loading: !current.data && !current.error, refresh };
+  return { data: current.data, error: current.error, loading: path !== null && !current.data && !current.error, refresh };
 }

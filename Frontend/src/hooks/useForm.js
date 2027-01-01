@@ -14,7 +14,8 @@ export function useForm(initial) {
   const showErrors = (found = {}) => {
     setErrors(found);
     const first = Object.keys(initial).find((name) => found[name]);
-    if (first) formRef.current?.elements[first]?.focus();
+    const control = first && formRef.current?.elements[first];
+    (control?.focus ? control : control?.[0])?.focus(); // several radio buttons share one name
     return !first;
   };
 

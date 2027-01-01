@@ -32,28 +32,30 @@ public class AdminOrderController {
     }
 
     @GetMapping
-    PageResponse<OrderResponse> list(@ParameterObject OrderFilter filter,
+    PageResponse<OrderResponse> list(@ParameterObject OrderFilter filter, @AuthenticationPrincipal AuthUser user,
             @ParameterObject @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC)
             Pageable pageable) {
-        return orders.search(filter, pageable);
+        return orders.search(filter, OrderAccess.of(user.role()), pageable);
     }
 
     @GetMapping("/{orderNumber}")
-    AdminOrderResponse get(@PathVariable String orderNumber) {
-        return orders.get(orderNumber);
+    AdminOrderResponse get(@PathVariable String orderNumber, @AuthenticationPrincipal AuthUser user) {
+        return check(orderNumber, user).hide(orders.get(orderNumber));
     }
 
     /** Moves an order one step on: PLACED, PREPARING, OUT_FOR_DELIVERY, DELIVERED. */
     @PatchMapping("/{orderNumber}/status")
     AdminOrderResponse changeStatus(@PathVariable String orderNumber,
             @Valid @RequestBody OrderActionRequests.StatusChange body, @AuthenticationPrincipal AuthUser admin) {
-        return orders.changeStatus(orderNumber, body, admin.id());
+        OrderAccess access = check(orderNumber, admin);
+        access.requireStep(body.status());
+        return access.hide(orders.changeStatus(orderNumber, body, admin.id()));
     }
 
     @PutMapping("/{orderNumber}/cash")
     AdminOrderResponse setCashCollected(@PathVariable String orderNumber,
             @Valid @RequestBody OrderActionRequests.CashCollection body, @AuthenticationPrincipal AuthUser admin) {
-        return orders.setCashCollected(orderNumber, body.collected(), admin.id());
+        return check(orderNumber, admin).hide(orders.setCashCollected(orderNumber, body.collected(), admin.id()));
     }
 
     /** At any stage before delivery. No fee is charged. */
@@ -65,8 +67,11 @@ public class AdminOrderController {
 
     /** Takes back the last step, which was tapped by mistake. */
     @PostMapping("/{orderNumber}/undo")
-    AdminOrderResponse undo(@PathVariable String orderNumber, @Valid @RequestBody OrderEditRequests.Undo body) {
-        return edits.undo(orderNumber, body);
+    AdminOrderResponse undo(@PathVariable String orderNumber, @Valid @RequestBody OrderEditRequests.Undo body,
+            @AuthenticationPrincipal AuthUser admin) {
+        OrderAccess access = check(orderNumber, admin);
+        access.requireStep(body.status());
+        return access.hide(edits.undo(orderNumber, body));
     }
 
     /** What the order would cost with these dishes. Changes nothing. */
@@ -107,6 +112,12 @@ public class AdminOrderController {
     @PostMapping("/{orderNumber}/notes")
     AdminOrderResponse addNote(@PathVariable String orderNumber, @Valid @RequestBody OrderEditRequests.Note body,
             @AuthenticationPrincipal AuthUser admin) {
-        return edits.addNote(orderNumber, body, admin.id());
+        return check(orderNumber, admin).hide(edits.addNote(orderNumber, body, admin.id()));
+    }
+
+    private OrderAccess check(String orderNumber, AuthUser user) {
+        OrderAccess access = OrderAccess.of(user.role());
+        orders.requireVisible(orderNumber, access);
+        return access;
     }
 }

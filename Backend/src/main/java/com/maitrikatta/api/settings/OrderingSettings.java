@@ -14,6 +14,8 @@ public record OrderingSettings(
         OpeningSchedule schedule,
         /* Set when an admin has stopped new orders for a while. Null or in the past when not. */
         Instant pausedUntil,
+        /* Until an admin opens it again, whatever the opening hours say. */
+        boolean websiteClosed,
         boolean scheduledOrdersEnabled,
         BigDecimal freeDeliveryRadiusKm,
         long deliveryFeePerKmPaise,
@@ -31,11 +33,14 @@ public record OrderingSettings(
 
     /** Whether an order for right now is accepted. */
     public boolean isOpen(Instant now) {
-        return schedule.isOpen(now) && !isPaused(now);
+        return !websiteClosed && schedule.isOpen(now) && !isPaused(now);
     }
 
     /** The next time orders are accepted again, while they are not. Empty when no opening is planned. */
     public Optional<Instant> nextOpening(Instant now) {
+        if (websiteClosed) {
+            return Optional.empty();
+        }
         return isPaused(now) && schedule.isOpen(pausedUntil)
                 ? Optional.of(pausedUntil)
                 : schedule.nextOpening(afterPause(now));
@@ -45,9 +50,9 @@ public record OrderingSettings(
         return isPaused(now) ? pausedUntil : now;
     }
 
-    /** Empty when scheduled orders are switched off. */
+    /** Empty when scheduled orders are switched off, or the website is closed. */
     public List<Instant> deliverySlots(Instant now) {
-        return scheduledOrdersEnabled
+        return scheduledOrdersEnabled && !websiteClosed
                 ? schedule.deliverySlots(afterPause(now), Duration.ofMinutes(estimatedDeliveryMinutes), SCHEDULING_DAYS)
                 : List.of();
     }

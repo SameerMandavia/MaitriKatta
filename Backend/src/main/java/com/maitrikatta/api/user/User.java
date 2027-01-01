@@ -55,7 +55,7 @@ public class User {
         return user;
     }
 
-    public static User admin(Role role, String name, String email, String passwordHash) {
+    public static User staff(Role role, String name, String email, String passwordHash) {
         User user = new User();
         user.role = role;
         user.name = name;
@@ -99,6 +99,12 @@ public class User {
     public void unblock() {
         setEnabled(true);
         blockedReason = null;
+    }
+
+    /** Ends every session too, so that no open dashboard shows more than the new role may see. */
+    public void changeRole(Role newRole) {
+        role = newRole;
+        tokenVersion++;
     }
 
     public void endSessions() {

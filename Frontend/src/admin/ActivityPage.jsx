@@ -1,19 +1,24 @@
-import { MessageCircle, ReceiptText, Settings, Tag, Users, UtensilsCrossed } from 'lucide-react';
+import { MessageCircle, ReceiptText, RotateCcw, Settings, Tag, Users, UtensilsCrossed } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Dropdown from '../components/Dropdown.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import Field from '../components/Field.jsx';
 import More from '../components/More.jsx';
 import PageMeta from '../components/PageMeta.jsx';
+import { useSite } from '../context/SiteContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useLastData } from '../hooks/useLastData.js';
 import { useLive } from '../hooks/useLive.js';
+import { useRequest } from '../hooks/useRequest.js';
+import { api } from '../lib/api.js';
+import { ask } from '../lib/ask.js';
 import { formatClock, formatDay } from '../lib/format.js';
 import { indiaDay } from '../lib/indiaDays.js';
-import { changes, describe, groupOf, GROUPS } from './activity.js';
-import { CARD } from './buttons.js';
+import { showToast } from '../lib/toast.js';
+import { canRestore, changes, describe, groupOf, GROUPS } from './activity.js';
+import { CARD, LINK } from './buttons.js';
 import Pages from './Pages.jsx';
-import { Loading } from './parts.jsx';
+import { Failure, Loading } from './parts.jsx';
 import Pills from './Pills.jsx';
 import { SettingsFrame } from './SettingsFrame.jsx';
 
@@ -36,7 +41,26 @@ function Details({ entry }) {
   return <More label="Show the details">{list}</More>;
 }
 
-function Entry({ entry }) {
+function BringBack({ entry, refresh }) {
+  const { retry } = useSite();
+  const { busy, failure, run } = useRequest();
+  const { name } = describe(entry);
+  const restore = async () => {
+    const agreed = await ask({ title: 'Bring back the old value?', text: `${name} goes back to what it was before this change. Customers see it at once.`, yes: 'Bring it back', no: 'Leave it' });
+    if (!agreed || !(await run(() => api.post(`/api/admin/settings/history/${entry.id}/restore`)))) return;
+    showToast({ text: `${name}: the old value is back.` });
+    retry();
+    await refresh();
+  };
+  return (
+    <>
+      <button type="button" aria-disabled={busy} aria-label={`Bring this back: ${name}, ${formatClock(entry.createdAt)}`} onClick={restore} className={LINK}><RotateCcw aria-hidden="true" className="size-5 shrink-0" /> Bring this back</button>
+      <Failure>{failure}</Failure>
+    </>
+  );
+}
+
+function Entry({ entry, refresh }) {
   const { before, name, after, to } = describe(entry);
   const group = groupOf(entry.action) ?? 'settings';
   const { bg, ink } = GROUPS[group].theme;
@@ -49,6 +73,7 @@ function Entry({ entry }) {
           <strong className="font-display font-bold">{entry.actorName}</strong> {before} {to ? <Link to={to} className="font-semibold underline underline-offset-4">{name}</Link> : <span className="font-semibold">{name}</span>} {after}
         </p>
         <Details entry={entry} />
+        {canRestore(entry) && <BringBack entry={entry} refresh={refresh} />}
       </div>
       <p className="text-ink-soft max-sm:col-start-2 sm:pt-2"><time dateTime={entry.createdAt}>{formatClock(entry.createdAt)}</time></p>
     </li>
@@ -112,7 +137,7 @@ export default function ActivityPage() {
                   <section key={day} aria-labelledby={`day-${day}`} className={`${CARD} mb-5 p-5`}>
                     <h2 id={`day-${day}`} className="mb-1 text-2xl leading-tight font-extrabold">{day === today ? 'Today' : formatDay(day)}</h2>
                     <ul className="divide-y divide-coal/12">
-                      {entries.map((entry) => <Entry key={entry.id} entry={entry} />)}
+                      {entries.map((entry) => <Entry key={entry.id} entry={entry} refresh={refresh} />)}
                     </ul>
                   </section>
                 ))}

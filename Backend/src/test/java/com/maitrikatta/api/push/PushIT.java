@@ -13,10 +13,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import com.maitrikatta.api.OrderingTest;
+import com.maitrikatta.api.problems.ProblemLog;
+import com.maitrikatta.api.user.RoleName;
 import jakarta.servlet.http.Cookie;
+import java.time.Duration;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
@@ -29,6 +33,12 @@ class PushIT extends OrderingTest {
 
     @MockitoBean
     private PushKeys keys;
+
+    @Autowired
+    private PushService push;
+
+    @Autowired
+    private ProblemLog problems;
 
     private String device;
 
@@ -85,7 +95,7 @@ class PushIT extends OrderingTest {
     void staffWhoseAccountIsOffGetNoAlerts() throws Exception {
         String email = UUID.randomUUID() + "@test.example";
         mvc.perform(json(HttpMethod.POST, "/api/admin/staff", """
-                        {"name":"Ravi","email":"%s","password":"staff-test-password","yourPassword":"%s"}"""
+                        {"name":"Ravi","email":"%s","role":"KITCHEN","password":"staff-test-password","yourPassword":"%s"}"""
                         .formatted(email, ADMIN_PASSWORD)).cookie(adminSession())).andExpect(status().isCreated());
         Cookie ravi = login(email, "staff-test-password").andReturn().getResponse().getCookie("mk_session");
         subscribe(ravi, device).andExpect(status().isNoContent()); // the same device, now Ravi's
@@ -115,6 +125,46 @@ class PushIT extends OrderingTest {
         subscribe(adminSession(), device).andExpect(status().isConflict());
         placed();
         verify(sender, after(500).never()).wake(anyString());
+    }
+
+    @Test
+    void ownersHearAboutProblemsOnceAnHour() throws Exception {
+        frozenTime = MONDAY_NOON.plus(Duration.ofDays(2)); // other tests have problems too
+        jdbc.update("DELETE FROM problems");
+        for (int i = 0; i < 2; i++) {
+            browser("x is undefined");
+        }
+        verify(sender, after(400).never()).wake(anyString()); // could be one strange browser
+        browser("x is undefined");
+        verify(sender, timeout(5000)).wake(device);
+        assertThat(push.news(RoleName.ADMIN).problem()).isEqualTo(ProblemLog.Source.WEBSITE);
+        assertThat(push.news(RoleName.ADMIN).latest()).isNull();
+        assertThat(push.news(RoleName.KITCHEN).problem()).isNull();
+
+        again();
+        for (int i = 0; i < 3; i++) {
+            browser("y is undefined");
+        }
+        verify(sender, after(400).never()).wake(anyString());
+        problems.server(new IllegalStateException(), "GET", "/api/x"); // has an hour of its own
+        verify(sender, timeout(5000)).wake(device);
+
+        again();
+        jdbc.update("UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'KITCHEN') WHERE id = "
+                + "(SELECT user_id FROM push_subscriptions)");
+        try {
+            frozenTime = frozenTime.plus(Duration.ofHours(2));
+            problems.server(new IllegalArgumentException(), "GET", "/api/x");
+            verify(sender, after(400).never()).wake(anyString());
+        } finally {
+            jdbc.update("UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'ADMIN') WHERE id = "
+                    + "(SELECT user_id FROM push_subscriptions)");
+        }
+    }
+
+    private void browser(String message) throws Exception {
+        mvc.perform(fromNewClient(json(HttpMethod.POST, "/api/problems", "{\"message\":\"" + message + "\",\"path\":\"/menu\"}")))
+                .andExpect(status().isNoContent());
     }
 
     private void again() {

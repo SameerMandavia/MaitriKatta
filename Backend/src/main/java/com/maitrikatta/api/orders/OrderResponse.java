@@ -34,6 +34,14 @@ public record OrderResponse(
         List<StatusChange> statusHistory,
         ReviewResponse review) {
 
+    /** For the kitchen, which has no need to know where the customer lives. */
+    OrderResponse withoutContact() {
+        return new OrderResponse(orderNumber, status, placedAt, scheduledFor, estimatedMinutes, items, subtotalPaise,
+                promoCode, discountPaise, moneyOffPaise, moneyOffReason, null, deliveryFeePaise, gstRatePercent,
+                gstPaise, totalPaise, codPaymentStatus, changeReason, cancelReason, cancelledByCustomer,
+                cancellationFeePaise, customerName, "", "", notes, statusHistory, review);
+    }
+
     public record StatusChange(OrderStatus status, Instant at) {
     }
 

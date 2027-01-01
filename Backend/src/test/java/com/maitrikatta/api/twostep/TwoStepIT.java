@@ -32,7 +32,7 @@ class TwoStepIT extends IntegrationTest {
     void somebodyNew() throws Exception {
         email = "staff-" + UUID.randomUUID() + "@test.example";
         id = JsonPath.read(send(adminSession(), "", """
-                {"name":"Ravi","email":"%s","password":"%s","yourPassword":"%s"}""".formatted(email, OWN, ADMIN_PASSWORD))
+                {"name":"Ravi","email":"%s","role":"ADMIN","password":"%s","yourPassword":"%s"}""".formatted(email, OWN, ADMIN_PASSWORD))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.twoStep").value(false))
                 .andReturn().getResponse().getContentAsString(), "$.id");
         session = enter(null).andExpect(status().isOk()).andReturn().getResponse().getCookie("mk_session");

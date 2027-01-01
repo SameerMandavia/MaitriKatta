@@ -2,6 +2,7 @@ import { STATUS_LABELS } from '../components/orderStatus.jsx';
 import { APRICOT, DARK, GREEN, GREY, ORANGE, YELLOW } from '../lib/colours.js';
 import { formatDay, formatPaise, formatStamp } from '../lib/format.js';
 import { DAYS, dayName, describeSlots } from '../lib/openingHours.js';
+import { ROLES } from '../lib/roles.js';
 import { REASONS } from './stock.js';
 import { PART_NAMES } from './website.js';
 
@@ -21,7 +22,7 @@ export const GROUPS = {
       'TESTIMONIAL_CREATED', 'TESTIMONIAL_UPDATED', 'TESTIMONIAL_DELETED', 'TESTIMONIALS_REORDERED'],
   },
   settings: { label: 'Settings', theme: GREY, actions: ['SETTING_UPDATED', 'POLICY_PAGE_UPDATED'] },
-  staff: { label: 'Staff', theme: DARK, actions: ['ADMIN_CREATED', 'ADMIN_ENABLED', 'ADMIN_DISABLED', 'ADMIN_PASSWORD_CHANGED', 'ADMIN_TWO_STEP_ON', 'ADMIN_TWO_STEP_OFF'] },
+  staff: { label: 'Staff', theme: DARK, actions: ['ADMIN_CREATED', 'ADMIN_ROLE_CHANGED', 'ADMIN_ENABLED', 'ADMIN_DISABLED', 'ADMIN_PASSWORD_CHANGED', 'ADMIN_TWO_STEP_ON', 'ADMIN_TWO_STEP_OFF'] },
 };
 
 export const groupOf = (action) => Object.keys(GROUPS).find((key) => GROUPS[key].actions.includes(action));
@@ -38,7 +39,7 @@ const SETTINGS = {
   storyTitle: 'Heading of the story', testimonialsTitle: 'Heading of the quotes', visitTitle: 'Heading of the opening hours', storyText: 'Story', storyImageUrl: 'Photo of the story',
   storyImageText: 'Description of the story photo', trackingPlaced: 'Order message: placed', trackingPreparing: 'Order message: cooking', trackingOutForDelivery: 'Order message: on its way',
   trackingDelivered: 'Order message: delivered', trackingThanks: 'Order message: thank you', shareTitle: 'Title for shared links', shareText: 'Text for shared links',
-  shareImageUrl: 'Picture for shared links', whatsappNumber: 'WhatsApp number',
+  websiteClosed: 'Website closed', websiteClosedText: 'Words of the back soon page', shareImageUrl: 'Picture for shared links', whatsappNumber: 'WhatsApp number',
 };
 /** Settings that are newer than this page still read as words. */
 const settingName = (key) => SETTINGS[key] ?? key.replace(/([A-Z])/g, ' $1').toLowerCase();
@@ -56,6 +57,8 @@ export function describe({ action, entityId: id, actorId, oldValue: old, newValu
   const dish = found(/^Name: (.*)$/m, now, old) ?? found(/^(.*): [^:]*$/, now, old) ?? 'a dish';
   const category = found(/^(.*) \(position/, now, old) ?? 'a category';
   const code = found(/^([^:]+):/, now, old);
+  const [, person, newRole] = (now ?? '').match(/^(.*?)(?:: ([A-Z]+))?$/s);
+  const role = ROLES[newRole]?.label;
   const offer = found(/^Title: (.*)$/m, now, old);
   switch (action) {
     case 'ORDER_TAKEN_BY_PHONE': return say('took', order, 'by phone', orderPage);
@@ -94,10 +97,12 @@ export function describe({ action, entityId: id, actorId, oldValue: old, newValu
     case 'TESTIMONIAL_DELETED': return say('deleted the homepage quote by', code);
     case 'TESTIMONIALS_REORDERED': return say('changed the order of the', 'homepage quotes', '', '/admin/reviews/quotes');
     case 'SETTING_UPDATED':
+      if (id === 'websiteClosed') return say(now === 'true' ? 'closed the website' : 'opened the website again');
       if (id === 'ordersPausedUntil') return say(now ? 'paused new orders' : 'ended the pause of new orders');
       return say('changed the setting', settingName(id));
     case 'POLICY_PAGE_UPDATED': return say('edited the policy page', id, '', `/admin/settings/policies/${id}`);
-    case 'ADMIN_CREATED': return say('added the staff account of', now);
+    case 'ADMIN_CREATED': return say('added the staff account of', person, role && `as ${role}`);
+    case 'ADMIN_ROLE_CHANGED': return say('changed the role of', person, role && `to ${role}`);
     case 'ADMIN_ENABLED': return say('switched on the account of', now);
     case 'ADMIN_DISABLED': return say('switched off the account of', now);
     case 'ADMIN_PASSWORD_CHANGED': return String(actorId) === id ? say('changed their own password') : say('set a new password for', now);
@@ -134,12 +139,15 @@ const readable = (line) => line
   .replace(/: false$/, ': no')
   .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/, formatStamp);
 
+/** Whether the owner can bring back what was there before. Closing and pausing have buttons of their own. */
+export const canRestore = ({ action, entityId, oldValue }) => action === 'SETTING_UPDATED' && oldValue !== null && !['ordersPausedUntil', 'websiteClosed'].includes(entityId);
+
 /** Entries whose sentence says it all */
 const NO_DETAILS = [...GROUPS.staff.actions, 'ORDER_STATUS_CHANGED', 'ORDER_STEP_UNDONE', 'REVIEW_STATUS_CHANGED', 'TESTIMONIALS_REORDERED'];
 
 /** The lines that differ, as they were and as they are now. */
 export function changes({ action, entityId, oldValue, newValue }) {
-  if (NO_DETAILS.includes(action)) return { was: [], now: [] };
+  if (NO_DETAILS.includes(action) || entityId === 'websiteClosed') return { was: [], now: [] };
   if (action === 'ORDER_CANCELLED') return { was: [], now: [newValue] };
   const lines = (value) => (action === 'SETTING_UPDATED' ? settingLines(entityId, value) : (value ?? '').split('\n').filter(Boolean));
   const [was, now] = [lines(oldValue), lines(newValue)];

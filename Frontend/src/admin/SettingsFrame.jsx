@@ -1,29 +1,34 @@
-import { Bike, Clock, FileText, Globe, History, Save, Store, TriangleAlert, Users } from 'lucide-react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Bike, Clock, DatabaseBackup, DoorClosed, FileText, Globe, History, Save, Store, TriangleAlert, Users } from 'lucide-react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Dropdown from '../components/Dropdown.jsx';
 import Field from '../components/Field.jsx';
 import PageMeta from '../components/PageMeta.jsx';
-import { CARD, SAVE } from './buttons.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { mayOpen } from '../lib/roles.js';
+import { CARD, LINK, SAVE } from './buttons.js';
 import OneThing from './OneThing.jsx';
 import { Failure } from './parts.jsx';
 import Top from './Top.jsx';
 
-const PAGES = [['hours', 'Opening hours', Clock], ['delivery', 'Delivery and orders', Bike], ['restaurant', 'Restaurant', Store], ['website', 'Website', Globe], ['policies', 'Policy pages', FileText], ['staff', 'Staff', Users], ['activity', 'Activity log', History], ['problems', 'Problems', TriangleAlert]];
+const PAGES = [['hours', 'Opening hours', Clock], ['delivery', 'Delivery and orders', Bike], ['restaurant', 'Restaurant', Store], ['website', 'Website', Globe], ['policies', 'Policy pages', FileText], ['closed', 'Back soon page', DoorClosed], ['staff', 'Staff', Users], ['activity', 'Activity log', History], ['problems', 'Problems', TriangleAlert], ['backups', 'Backups', DatabaseBackup]];
 
 /** A settings page, with the list of all of them at its side. Small screens choose from a dropdown. */
 export function SettingsFrame({ title, text, children }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const pages = PAGES.filter(([path]) => mayOpen(user, `/admin/settings/${path}`)).map(([path, label, Icon]) => [path, path === 'staff' && user.role !== 'ADMIN' ? 'My login' : label, Icon]);
   const here = PAGES.find(([path]) => pathname.startsWith(`/admin/settings/${path}`))?.[0];
+  if (pages.length === 1) return <Top title={title} text={text}>{children}</Top>;
   return (
     <Top title={title} text={text}>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <div className="lg:hidden">
-          <Field label="Settings for" as={Dropdown} options={PAGES.map(([path, label]) => [path, label])} value={here} onChange={(event) => navigate(`/admin/settings/${event.target.value}`)} />
+          <Field label="Settings for" as={Dropdown} options={pages.map(([path, label]) => [path, label])} value={here} onChange={(event) => navigate(`/admin/settings/${event.target.value}`)} />
         </div>
         <nav aria-label="Settings" className={`${CARD} sticky top-4 p-2 max-lg:hidden`}>
           <ul className="grid gap-1">
-            {PAGES.map(([path, label, Icon]) => (
+            {pages.map(([path, label, Icon]) => (
               <li key={path}>
                 <NavLink to={`/admin/settings/${path}`} className="flex min-h-11 items-center gap-3 rounded-2xl px-3 font-display leading-tight font-semibold hover:bg-linen aria-[current=page]:bg-peach aria-[current=page]:font-bold">
                   <Icon aria-hidden="true" className="size-5 shrink-0" />
@@ -47,12 +52,19 @@ export const Panel = ({ title, children }) => (
   </section>
 );
 
+/** Where the owner finds what the settings were before. */
+function EarlierChanges() {
+  const { user } = useAuth();
+  return user.role === 'ADMIN' && <p className="mt-5"><Link to="/admin/settings/activity?about=settings" className={LINK}><History aria-hidden="true" className="size-5 shrink-0" /> Earlier changes, and bringing one back</Link></p>;
+}
+
 /** Loads the settings for `Form`, which edits some of them. */
 export const SettingsPage = ({ title, text, form: Form }) => (
   <>
     <PageMeta title={title} description="Restaurant settings." />
     <SettingsFrame title={title} text={text}>
       <OneThing inside path="/api/settings">{(settings) => <Form settings={settings} />}</OneThing>
+      <EarlierChanges />
     </SettingsFrame>
   </>
 );

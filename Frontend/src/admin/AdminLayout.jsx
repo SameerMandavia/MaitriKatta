@@ -1,6 +1,6 @@
 import { LogOut, RotateCw } from 'lucide-react';
 import { useEffect } from 'react';
-import { Outlet, ScrollRestoration, useNavigate } from 'react-router-dom';
+import { Navigate, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom';
 import AuthPage from '../components/AuthPage.jsx';
 import { buttonClass } from '../components/ButtonLink.jsx';
 import { DishPhotosProvider } from '../components/DishPlate.jsx';
@@ -11,6 +11,7 @@ import PlatePage from '../components/PlatePage.jsx';
 import AskDialog from '../components/AskDialog.jsx';
 import Toasts, { OfflineBar } from '../components/Toasts.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { isStaff, mayOpen, startOf } from '../lib/roles.js';
 import { scrollKey } from '../lib/scrollKey.js';
 import { OpenOrdersProvider } from './OpenOrders.jsx';
 import SideMenu from './SideMenu.jsx';
@@ -26,8 +27,10 @@ function greeting() {
 /** Hides the dashboard from others. The server checks every request by itself. */
 function Gate() {
   const { user, failure, tryAgain, logOut } = useAuth();
+  const { pathname } = useLocation();
   if (user === undefined) return <div aria-busy="true" aria-label="Loading" />;
-  if (user?.role === 'ADMIN') return <DishPhotosProvider><Outlet /></DishPhotosProvider>;
+  if (isStaff(user) && !mayOpen(user, pathname.replace(/\/$/, ''))) return <Navigate to={startOf(user)} replace />;
+  if (isStaff(user)) return <DishPhotosProvider><Outlet /></DishPhotosProvider>;
   if (failure) {
     return (
       <>
@@ -56,12 +59,12 @@ function Gate() {
 
 export default function AdminLayout() {
   const { user } = useAuth();
-  const isAdmin = user?.role === 'ADMIN';
-  const page = <Frame isAdmin={isAdmin} />;
-  return isAdmin ? <OpenOrdersProvider>{page}</OpenOrdersProvider> : page;
+  const inside = isStaff(user);
+  const page = <Frame inside={inside} />;
+  return inside ? <OpenOrdersProvider>{page}</OpenOrdersProvider> : page;
 }
 
-function Frame({ isAdmin }) {
+function Frame({ inside }) {
   const navigate = useNavigate();
   useEffect(() => {
     // An alert was tapped while the dashboard was open
@@ -74,10 +77,10 @@ function Frame({ isAdmin }) {
       <meta name="robots" content="noindex" />
       <link rel="manifest" href="/admin.webmanifest" />
       <OfflineBar />
-      <div className={isAdmin ? 'xl:flex' : ''}>
-        {isAdmin && <SideMenu />}
-        <div className={isAdmin ? 'min-w-0 flex-1 max-xl:pb-18 print:pb-0' : ''}>
-          <header className={`${isAdmin ? 'bg-orange text-white xl:hidden' : 'band'} px-4 py-2 sm:px-6 print:hidden`}><Logo className="text-white" /></header>
+      <div className={inside ? 'xl:flex' : ''}>
+        {inside && <SideMenu />}
+        <div className={inside ? 'min-w-0 flex-1 max-xl:pb-18 print:pb-0' : ''}>
+          <header className={`${inside ? 'bg-orange text-white xl:hidden' : 'band'} px-4 py-2 sm:px-6 print:hidden`}><Logo className="text-white" /></header>
           <main>
             <Gate />
           </main>

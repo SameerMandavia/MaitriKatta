@@ -3,11 +3,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import PageMeta from '../components/PageMeta.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useGlide } from '../hooks/useGlide.js';
 import { api } from '../lib/api.js';
 import { formatDateTime, formatPaise } from '../lib/format.js';
+import { isOffice } from '../lib/roles.js';
 import { CARD, OUTLINE } from './buttons.js';
 import { DishPlate } from '../components/DishPlate.jsx';
+import DeliverTo from './DeliverTo.jsx';
 import NextStepButton from './NextStepButton.jsx';
 import { OPEN_STATUSES as COLUMNS, useOpenOrders } from './OpenOrders.jsx';
 import OrderMenu from './OrderMenu.jsx';
@@ -90,6 +93,7 @@ function Clock({ order }) {
 }
 
 function OrderCard({ order, isNew, refresh }) {
+  const rider = useAuth().user.role === 'DELIVERY';
   const actions = useOrderActions(order.orderNumber, refresh);
   const placed = order.status === 'PLACED';
   return (
@@ -100,12 +104,12 @@ function OrderCard({ order, isNew, refresh }) {
           {order.items.slice(0, 3).map((dish) => <DishPlate key={dish.dishId} dish={dish} className={`size-13 ${isNew ? 'plate-in' : ''}`} />)}
         </div>
         <p className="ml-auto self-center font-display text-2xl leading-none font-extrabold">{formatPaise(order.totalPaise)}</p>
-        <OrderMenu order={order} />
+        {!rider && <OrderMenu order={order} />}
       </div>
       <h3 className="text-lg font-bold">
         <Link to={`/admin/orders/${order.orderNumber}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{order.orderNumber}</Link>
       </h3>
-      <p className="-mt-1.5 leading-snug break-words text-ink-soft">{order.customerName}</p>
+      {rider ? <DeliverTo order={order} /> : <p className="-mt-1.5 leading-snug break-words text-ink-soft">{order.customerName}</p>}
       <ul className="my-3 font-display text-xl leading-snug font-semibold">
         {order.items.map((item) => (
           <li key={item.dishId} className="flex gap-2"><span className="min-w-8 font-extrabold">{item.quantity} ×</span> <span className="min-w-0">{item.name}</span></li>
@@ -166,12 +170,16 @@ function ColumnTabs({ shown, count, onChange }) {
 
 export default function LiveOrdersPage() {
   const { data, error, loading, refresh, waiting, fresh, sound, toggleSound, ringing } = useOpenOrders();
+  const { user } = useAuth();
+  const office = isOffice(user);
+  const rider = user.role === 'DELIVERY';
+  const columns = rider ? ['OUT_FOR_DELIVERY'] : COLUMNS;
   const boardRef = useRef(null);
   useGlide(boardRef);
   const orders = data?.items;
   const [cancelled, dismiss] = useCancelledByCustomer(orders);
-  const alerts = usePushAlerts();
-  const [shown, setShown] = useState('PLACED'); // phones have room for one column
+  const alerts = usePushAlerts(!rider);
+  const [shown, setShown] = useState(columns[0]); // phones have room for one column
   const inColumn = (status) => orders?.filter((order) => order.status === status) ?? [];
   const cashOut = orders?.filter((order) => order.status === 'OUT_FOR_DELIVERY' && order.codPaymentStatus === 'PENDING')
     .reduce((sum, order) => sum + order.totalPaise, 0);
@@ -181,14 +189,14 @@ export default function LiveOrdersPage() {
       <PageMeta title={waiting ? `(${waiting}) Live orders` : 'Live orders'} description="Orders in progress." />
       <Top
         title={headline(orders)}
-        text={cashOut > 0 && <>Riders are bringing back <strong>{formatPaise(cashOut)}</strong> in cash.</>}
+        text={cashOut > 0 && user.role !== 'KITCHEN' && <>{rider ? 'Cash to collect:' : 'Riders are bringing back'} <strong>{formatPaise(cashOut)}</strong>{!rider && ' in cash'}.</>}
         actions={(
           <>
-            <NewPhoneOrder />
+            {office && <NewPhoneOrder />}
             {/* Without sound an order is easily missed, so then this button stands out */}
             <button type="button" data-sound aria-pressed={sound} onClick={toggleSound} className={`${OUTLINE} ${sound ? 'bg-white' : 'bg-amber'}`}>
               {sound ? <Bell aria-hidden="true" className="size-5 shrink-0" /> : <BellOff aria-hidden="true" className="size-5 shrink-0" />}
-              {sound ? 'Sound is on' : 'Turn on sound for new orders'}
+              {sound ? 'Sound is on' : `Turn on sound for ${rider ? 'deliveries' : 'new orders'}`}
             </button>
             {alerts.available && (
               <button type="button" aria-pressed={alerts.on} aria-disabled={alerts.busy} onClick={alerts.toggle} className={`${OUTLINE} bg-white`}>
@@ -199,11 +207,11 @@ export default function LiveOrdersPage() {
           </>
         )}
       >
-        <OrderTabs />
+        {office && <OrderTabs />}
         {ringing && <p className="mb-5 flex items-center gap-2 rounded-3xl bg-chilli px-5 py-3 text-xl font-semibold text-white"><BellRing aria-hidden="true" className="shrink-0" /> Tap anywhere to stop the sound.</p>}
         {alerts.problem && <p role="alert" className="mb-5 w-fit max-w-xl rounded-2xl bg-white px-4 py-2 font-semibold text-chilli">{alerts.problem}</p>}
-        <PauseNote />
-        <ToCook dishes={dishesToCook(orders)} />
+        {office && <PauseNote />}
+        {!rider && <ToCook dishes={dishesToCook(orders)} />}
         <p role="status" className="sr-only">{fresh.length > 0 && `New order ${fresh.at(-1)}`}</p>
         <div role="status">
           {cancelled.map(({ orderNumber, customerName }) => (
@@ -216,9 +224,9 @@ export default function LiveOrdersPage() {
         {error && <div className="mb-5"><ErrorNotice message={data ? `${error.message} The orders below may be out of date.` : error.message} onRetry={() => refresh()} /></div>}
         {(loading || data) && (
           <>
-          <ColumnTabs shown={shown} onChange={setShown} count={(status) => (loading ? null : inColumn(status).length)} />
-          <div ref={boardRef} aria-busy={loading} className="grid items-start gap-x-5 lg:grid-cols-3">
-            {COLUMNS.map((status) => {
+          {!rider && <ColumnTabs shown={shown} onChange={setShown} count={(status) => (loading ? null : inColumn(status).length)} />}
+          <div ref={boardRef} aria-busy={loading} className={`grid items-start gap-x-5 ${rider ? '' : 'lg:grid-cols-3'}`}>
+            {columns.map((status) => {
               const column = inColumn(status);
               const Icon = STATUS_ICONS[status];
               return (
@@ -231,7 +239,7 @@ export default function LiveOrdersPage() {
                   {!loading && column.length === 0 && (
                     <p className="mx-auto mt-8 grid aspect-square w-44 place-items-center rounded-full border-3 border-dashed border-coal/25 p-6 text-center leading-snug">{EMPTY[status]}</p>
                   )}
-                  <ul className="space-y-4 lg:mt-4">
+                  <ul className={rider ? 'mt-4 grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3' : 'space-y-4 lg:mt-4'}>
                     {column.map((order) => (
                       <OrderCard key={order.orderNumber} order={order} isNew={status === 'PLACED' && fresh.includes(order.orderNumber)} refresh={refresh} />
                     ))}

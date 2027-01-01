@@ -45,7 +45,7 @@ export default function ProblemsPage() {
       <PageMeta title="Problems" description="What went wrong on the website and the server." />
       <SettingsFrame
         title={!data ? 'Problems' : total === 0 ? 'Everything works' : total === 1 ? '1 thing went wrong' : `${total} things went wrong`}
-        text={total ? 'Pass these on to your developer. A solved one comes back by itself if it happens again.' : 'Errors on the website and the server are listed here for 30 days.'}
+        text={total ? 'Pass these on to your developer. A solved one comes back by itself if it happens again. With alerts turned on under Orders, you hear about new ones on this device.' : 'Errors on the website and the server are listed here for 30 days.'}
       >
         {error && <div className="mb-6"><ErrorNotice message={error.message} onRetry={() => refresh()} /></div>}
         {!data && loading && <Loading />}

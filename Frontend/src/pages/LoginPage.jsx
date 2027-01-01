@@ -5,6 +5,7 @@ import ForgotLink from '../components/ForgotLink.jsx';
 import LoginForm from '../components/LoginForm.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import SignUpForm from '../components/SignUpForm.jsx';
+import { isStaff } from '../lib/roles.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePhoneCode } from '../hooks/usePhoneCode.js';
 
@@ -13,7 +14,7 @@ export default function LoginPage() {
   const { user } = useAuth();
   const { state, pathname } = useLocation();
   const code = usePhoneCode('SIGN_UP');
-  if (user?.role === 'ADMIN') return <Navigate to="/admin" replace />;
+  if (isStaff(user)) return <Navigate to="/admin" replace />;
   if (user) return <Navigate to={state?.from ?? '/menu'} replace />;
 
   const ordering = state?.from === '/checkout';

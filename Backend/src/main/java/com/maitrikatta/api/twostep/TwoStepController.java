@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Everybody sets up their own second step. Any admin can switch off somebody's, for when a phone is lost. */
+/** Everybody sets up their own second step. An owner can switch off somebody's, for when a phone is lost. */
 @RestController
 @RequestMapping("/api/admin/staff")
 @Tag(name = "Admin: staff accounts")

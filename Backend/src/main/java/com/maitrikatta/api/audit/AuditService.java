@@ -8,6 +8,7 @@ import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.Authentication;
@@ -38,6 +39,28 @@ public class AuditService {
                 actor == null ? null : actor.id(),
                 actor == null ? "System" : actor.name(),
                 action, entityType, entityId.toString(), oldValue, newValue));
+    }
+
+    public record SettingChange(String key, String oldValue) {
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<SettingChange> settingChange(Long id) {
+        return logs.findByIdAndAction(id, AuditAction.SETTING_UPDATED)
+                .map(entry -> new SettingChange(entry.getEntityId(), entry.getOldValue()));
+    }
+
+    /**
+     * What another setting was before the save that made the change with this id. {@code writtenFirst} tells that a save
+     * of both writes the other one first. Empty when it is still the same.
+     */
+    @Transactional(readOnly = true)
+    public Optional<String> settingBefore(String key, Long changeId, boolean writtenFirst) {
+        Optional<AuditLog> sameSave = writtenFirst ? logs.findByIdAndAction(changeId - 1, AuditAction.SETTING_UPDATED)
+                .filter(entry -> entry.getEntityId().equals(key) && logs.findById(changeId).orElseThrow()
+                        .getCreatedAt().isBefore(entry.getCreatedAt().plusSeconds(1))) : Optional.empty();
+        return sameSave.or(() -> logs.findFirstByActionAndEntityIdAndIdGreaterThanOrderById(
+                AuditAction.SETTING_UPDATED, key, changeId)).map(AuditLog::getOldValue);
     }
 
     /** {@code from} and {@code to} are whole days in India, both included. */

@@ -54,14 +54,20 @@ self.addEventListener('fetch', (event) => {
 
 const rupees = (paise) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: paise % 100 ? 2 : 0 }).format(paise / 100);
 
+const show = (title, body, url) => self.registration.showNotification(title, {
+  body, tag: url, renotify: true, data: url, icon: '/icons/icon-192.png', vibrate: [300, 150, 300, 150, 300],
+});
+
 /** A push is empty, so that the push service learns nothing. What happened comes from our own server. */
-async function alertAboutOrder() {
-  let title = 'News about an order';
+async function alertStaff() {
+  let title = 'News from the restaurant';
   let body = 'Open the dashboard to see it.'; // also for when this device is logged out or has no connection
   let url = LIVE;
   try {
     const response = await fetch(`${API}/api/admin/push/news`, { credentials: 'include', signal: AbortSignal.timeout(8000) });
-    const { latest, waiting } = response.ok ? await response.json() : {};
+    const { latest, waiting, problem } = response.ok ? await response.json() : {};
+    if (problem) await show(`Something went wrong ${problem === 'SERVER' ? 'on the server' : 'on the website'}`, 'Open Problems to see it.', '/admin/settings/problems');
+    if (problem && !latest) return;
     if (latest) {
       const what = `${latest.dishes} ${latest.dishes === 1 ? 'dish' : 'dishes'}, ${rupees(latest.totalPaise)}`;
       title = latest.kind === 'CANCELLED' ? 'Order cancelled by the customer' : `New order: ${what}`;
@@ -72,12 +78,10 @@ async function alertAboutOrder() {
   } catch {
     // The general text is shown
   }
-  await self.registration.showNotification(title, {
-    body, tag: url, renotify: true, data: url, icon: '/icons/icon-192.png', vibrate: [300, 150, 300, 150, 300],
-  });
+  await show(title, body, url);
 }
 
-self.addEventListener('push', (event) => event.waitUntil(alertAboutOrder()));
+self.addEventListener('push', (event) => event.waitUntil(alertStaff()));
 
 async function openOrder(url) {
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

@@ -4,7 +4,10 @@ import com.maitrikatta.api.common.ApiException;
 import com.maitrikatta.api.common.DatabaseTime;
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class SalesService {
 
     private static final int MOST_DAYS = 366;
+    /** There is one a day, and it may take a few tries. */
+    private static final Duration BACKUP_LATE = Duration.ofHours(30);
 
     private static final String DELIVERED = """
              FROM orders o JOIN payments p ON p.order_id = o.id AND p.type = 'FOOD_COD'
@@ -37,7 +42,7 @@ public class SalesService {
     }
 
     @Transactional(readOnly = true)
-    public OverviewResponse overview() {
+    public OverviewResponse overview(boolean owner) {
         LocalDate today = today();
         return jdbc.sql("""
                         SELECT (SELECT COUNT(*) FROM orders WHERE status = 'PLACED') AS new_orders,
@@ -47,7 +52,8 @@ public class SalesService {
                                (SELECT COUNT(*) FROM reviews WHERE status = 'PENDING') AS new_reviews,
                                (SELECT COUNT(*) FROM dishes WHERE deleted_at IS NULL AND active
                                    AND stock_quantity <= low_stock_threshold) AS low_stock_dishes,
-                               (SELECT COUNT(*) FROM problems) AS problems,
+                               (SELECT COUNT(*) FROM problems WHERE :owner) AS problems,
+                               (:owner AND NOT EXISTS (SELECT 1 FROM backups WHERE finished_at > :recent)) AS backup_late,
                                due.orders AS uncollected_orders, due.paise AS uncollected_paise,
                                today.orders AS delivered_today, today.paise AS sales_today_paise
                           FROM (SELECT COUNT(*) AS orders, COALESCE(SUM(p.amount_paise), 0) AS paise
@@ -56,7 +62,9 @@ public class SalesService {
                                (SELECT COUNT(*) AS orders, COALESCE(SUM(total_paise), 0) AS paise FROM orders
                                  WHERE status = 'DELIVERED' AND delivered_at >= :start AND delivered_at < :end) today
                         """)
-                .params(period(today, today)).query(OverviewResponse.class).single();
+                .params(period(today, today)).param("owner", owner)
+                .param("recent", LocalDateTime.ofInstant(clock.instant().minus(BACKUP_LATE), ZoneOffset.UTC))
+                .query(OverviewResponse.class).single();
     }
 
     /** Both days are included. Without them it is the last 7 days. */

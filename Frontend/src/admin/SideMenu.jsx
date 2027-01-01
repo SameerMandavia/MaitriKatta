@@ -1,8 +1,9 @@
-import { Download, Ellipsis, LayoutDashboard, LogOut, MessageCircle, PanelLeftClose, PanelLeftOpen, ReceiptText, Settings, Star, Tag, Users, UtensilsCrossed } from 'lucide-react';
+import { Download, Ellipsis, KeyRound, LayoutDashboard, LogOut, MessageCircle, PanelLeftClose, PanelLeftOpen, ReceiptText, Settings, Star, Tag, Users, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import Logo from '../components/Logo.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { isOffice, mayOpen } from '../lib/roles.js';
 import { useOpenOrders } from './OpenOrders.jsx';
 import { useInstall } from './useInstall.js';
 import { stopAlerts } from './usePushAlerts.js';
@@ -21,9 +22,12 @@ const GROUPS = [
   ]],
   ['Restaurant', [
     { to: '/admin/offers', label: 'Offers', icon: Tag },
-    { to: '/admin/settings', label: 'Settings', icon: Settings },
+    { to: '/admin/settings', label: 'Settings', icon: Settings, waiting: 'problems' },
   ]],
 ];
+
+// For the kitchen and riders, who have no other settings
+const OWN = [['Account', [{ to: '/admin/settings/staff', label: 'My login', icon: KeyRound }]]];
 
 const SMALL_KEY = 'mk_menu_small';
 const wasSmall = () => {
@@ -47,7 +51,9 @@ function Count({ number, className = '' }) {
 export default function SideMenu() {
   const { user, logOut } = useAuth();
   const { waiting, overview } = useOpenOrders();
-  const counts = { orders: waiting, reviews: overview.data?.newReviews, messages: overview.data?.openMessages };
+  const counts = { orders: waiting, reviews: overview.data?.newReviews, messages: overview.data?.openMessages, problems: overview.data?.problems };
+  const first = FIRST.filter(({ to }) => mayOpen(user, to));
+  const groups = isOffice(user) ? GROUPS : OWN;
   const install = useInstall();
   const { pathname } = useLocation();
   const [openAt, setOpenAt] = useState(null); // goes with the page, so that "More" closes when another one opens
@@ -56,7 +62,7 @@ export default function SideMenu() {
   const panelRef = useRef(null);
   const [small, setSmall] = useState(wasSmall); // only the icons, on wide screens
   const [tip, setTip] = useState(null); // the name of the icon that is pointed at
-  const inMore = GROUPS.some(([, links]) => links.some(({ to }) => pathname.startsWith(to)));
+  const inMore = groups.some(([, links]) => links.some(({ to }) => pathname.startsWith(to)));
 
   useEffect(() => {
     if (!open) return undefined;
@@ -109,7 +115,7 @@ export default function SideMenu() {
       onPointerLeave={() => setTip(null)}
       onFocus={point}
       onBlur={() => setTip(null)}
-      className={`fixed inset-x-0 bottom-0 z-40 grid h-18 grid-cols-4 gap-1 border-t border-coal/15 p-1.5 max-xl:glass text-coal xl:sticky xl:border-0 xl:bg-orange xl:text-white xl:top-0 xl:flex xl:h-dvh ${small ? 'xl:w-18' : 'xl:w-60'} xl:shrink-0 xl:flex-col xl:self-start xl:overflow-y-auto xl:p-3 print:hidden`}
+      className={`fixed inset-x-0 bottom-0 z-40 grid h-18 auto-cols-fr grid-flow-col gap-1 border-t border-coal/15 p-1.5 max-xl:glass text-coal xl:sticky xl:border-0 xl:bg-orange xl:text-white xl:top-0 xl:flex xl:h-dvh ${small ? 'xl:w-18' : 'xl:w-60'} xl:shrink-0 xl:flex-col xl:self-start xl:overflow-y-auto xl:p-3 print:hidden`}
     >
       <div className={`mb-2 flex items-start max-xl:hidden ${small ? 'justify-center' : 'justify-between'}`}>
         {!small && <Logo className="pt-1 pl-1 text-white" />}
@@ -117,7 +123,7 @@ export default function SideMenu() {
           {small ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
         </button>
       </div>
-      {FIRST.map(({ to, label, icon: Icon, waiting: what }) => (
+      {first.map(({ to, label, icon: Icon, waiting: what }) => (
         <NavLink key={to} to={to} className={`${BAR} xl:min-h-10 xl:flex-row xl:gap-3 ${small ? '' : 'xl:justify-start xl:px-3'} xl:text-button xl:font-bold xl:hover:not-aria-[current=page]:bg-white/20`}>
           <span className="grid place-items-center rounded-full max-xl:h-8 max-xl:w-14 max-xl:in-aria-[current=page]:bg-orange max-xl:in-aria-[current=page]:text-white"><Icon aria-hidden="true" className="size-5 shrink-0" /></span>
           <span data-name className={name}>{label}</span>
@@ -127,10 +133,10 @@ export default function SideMenu() {
       <button ref={moreRef} type="button" aria-expanded={open} aria-controls="more-links" onClick={() => setOpenAt(open ? null : pathname)} className={`${BAR} xl:hidden ${inMore ? 'font-extrabold' : ''}`}>
         <span className={`grid h-8 w-14 place-items-center rounded-full ${inMore ? 'bg-orange text-white' : ''}`}><Ellipsis aria-hidden="true" className="size-5" /></span>
         More
-        <Count number={(counts.reviews ?? 0) + (counts.messages ?? 0)} className="absolute top-0.5 left-1/2 ml-2" />
+        <Count number={(counts.reviews ?? 0) + (counts.messages ?? 0) + (counts.problems ?? 0)} className="absolute top-0.5 left-1/2 ml-2" />
       </button>
       <div ref={panelRef} id="more-links" className={`flex flex-col gap-1 max-xl:absolute max-xl:right-2 max-xl:bottom-full max-xl:mb-2 max-xl:max-h-[calc(100dvh-6rem)] max-xl:w-72 max-xl:overflow-y-auto max-xl:rounded-3xl max-xl:border max-xl:border-coal/15 max-xl:bg-white max-xl:p-3 max-xl:shadow-soft xl:flex-1 ${open ? '' : 'max-xl:hidden'}`}>
-        {GROUPS.map(([title, links]) => (
+        {groups.map(([title, links]) => (
           <div key={title} className="grid gap-1">
             <p className={`mt-2 px-3 text-base leading-tight max-xl:text-ink-soft xl:text-button xl:font-bold ${small ? 'xl:h-px xl:overflow-hidden xl:bg-white/40 xl:text-transparent' : ''}`}>{title}</p>
             {links.map(({ to, label, icon: Icon, waiting: what }) => (

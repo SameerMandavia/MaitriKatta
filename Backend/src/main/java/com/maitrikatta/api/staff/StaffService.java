@@ -4,8 +4,10 @@ import com.maitrikatta.api.audit.AuditAction;
 import com.maitrikatta.api.audit.AuditService;
 import com.maitrikatta.api.common.ApiException;
 import com.maitrikatta.api.common.TextSanitizer;
+import com.maitrikatta.api.security.AuthUser;
 import com.maitrikatta.api.security.JwtService;
 import com.maitrikatta.api.twostep.TwoStepService;
+import com.maitrikatta.api.user.Role;
 import com.maitrikatta.api.user.RoleName;
 import com.maitrikatta.api.user.RoleRepository;
 import com.maitrikatta.api.user.User;
@@ -20,8 +22,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The accounts of admins, who all have the same rights. Every change locks all of them first. As nobody can switch
- * off their own account, this makes sure that one always stays on, even when two admins switch each other off.
+ * The accounts of staff. Only owners decide about others. Every change locks all accounts first. As nobody can switch
+ * off their own account or change their own role, one owner always stays, even when two owners act on each other.
  */
 @Service
 public class StaffService {
@@ -47,15 +49,18 @@ public class StaffService {
     }
 
     @Transactional(readOnly = true)
-    public List<StaffResponse> list() {
-        return users.findByRole_NameAndDeletedAtIsNullOrderById(RoleName.ADMIN).stream()
+    public List<StaffResponse> list(AuthUser asking) {
+        return users.findByRole_NameNotAndDeletedAtIsNullOrderById(RoleName.CUSTOMER).stream()
+                .filter(user -> asking.role() == RoleName.ADMIN || user.getId().equals(asking.id()))
                 .map(this::toResponse).toList();
     }
 
     @Transactional
     public StaffResponse create(StaffRequests.NewAccount request, Long actorId) {
         Staff staff = lock(actorId);
+        staff.requireOwner();
         checkPassword(staff.actor(), request.yourPassword());
+        Role role = staffRole(request.role());
         String name = TextSanitizer.singleLine(request.name());
         if (name.isEmpty()) {
             throw ApiException.validation(Map.of("name", "Enter a name."));
@@ -64,15 +69,41 @@ public class StaffService {
         if (users.findByEmail(email).isPresent()) {
             throw ApiException.validation(Map.of("email", "Somebody already logs in with this email address."));
         }
-        User user = users.saveAndFlush(User.admin(roles.getByName(RoleName.ADMIN), name, email,
+        User user = users.saveAndFlush(User.staff(role, name, email,
                 hash(request.password())));
-        audit.record(AuditAction.ADMIN_CREATED, "User", user.getId(), null, name);
+        audit.record(AuditAction.ADMIN_CREATED, "User", user.getId(), null, name + ": " + request.role());
         return toResponse(user);
+    }
+
+    @Transactional
+    public StaffResponse changeRole(Long id, RoleName wanted, Long actorId) {
+        Staff staff = lock(actorId);
+        staff.requireOwner();
+        if (id.equals(actorId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "OWN_ACCOUNT", "You cannot change your own role.");
+        }
+        Role role = staffRole(wanted);
+        User user = staff.find(id);
+        RoleName before = user.getRoleName();
+        if (before != wanted) {
+            user.changeRole(role);
+            audit.record(AuditAction.ADMIN_ROLE_CHANGED, "User", id, user.getName() + ": " + before,
+                    user.getName() + ": " + wanted);
+        }
+        return toResponse(user);
+    }
+
+    private Role staffRole(RoleName wanted) {
+        if (!wanted.isStaff()) {
+            throw ApiException.validation(Map.of("role", "Choose what this person does."));
+        }
+        return roles.getByName(wanted);
     }
 
     @Transactional
     public StaffResponse setEnabled(Long id, boolean enabled, Long actorId) {
         Staff staff = lock(actorId);
+        staff.requireOwner();
         if (id.equals(actorId) && !enabled) {
             throw new ApiException(HttpStatus.CONFLICT, "OWN_ACCOUNT", "You cannot switch off your own account.");
         }
@@ -88,6 +119,7 @@ public class StaffService {
     @Transactional
     public String changePassword(Long id, StaffRequests.NewPassword request, Long actorId) {
         Staff staff = lock(actorId);
+        staff.requireOwnerOr(id);
         checkPassword(staff.actor(), request.yourPassword());
         User user = staff.find(id);
         user.changePassword(hash(request.password()));
@@ -123,6 +155,7 @@ public class StaffService {
     @Transactional
     public void switchOffTwoStep(Long id, String password, Long actorId) {
         Staff staff = lock(actorId);
+        staff.requireOwnerOr(id);
         checkPassword(staff.actor(), password);
         User user = staff.find(id);
         if (twoStep.switchOff(id)) {
@@ -132,6 +165,19 @@ public class StaffService {
 
     private record Staff(List<User> all, User actor) {
 
+        void requireOwner() {
+            if (actor.getRoleName() != RoleName.ADMIN) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Only the owner can do this.");
+            }
+        }
+
+        /** Everybody may change their own login. */
+        void requireOwnerOr(Long id) {
+            if (!actor.getId().equals(id)) {
+                requireOwner();
+            }
+        }
+
         User find(Long id) {
             return all.stream().filter(user -> user.getId().equals(id)).findFirst()
                     .orElseThrow(() -> ApiException.notFound("This staff account does not exist."));
@@ -140,7 +186,7 @@ public class StaffService {
 
     /** The one who asks may have been switched off while this request waited for the lock. */
     private Staff lock(Long actorId) {
-        List<User> all = users.lockByRole(RoleName.ADMIN);
+        List<User> all = users.lockByRoleNot(RoleName.CUSTOMER);
         User actor = all.stream().filter(user -> user.getId().equals(actorId) && user.isActive()).findFirst()
                 .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED",
                         "This account has been disabled."));
@@ -161,7 +207,7 @@ public class StaffService {
     }
 
     private StaffResponse toResponse(User user) {
-        return new StaffResponse(user.getId(), user.getName(), user.getEmail(), user.isActive(),
+        return new StaffResponse(user.getId(), user.getName(), user.getEmail(), user.getRoleName(), user.isActive(),
                 twoStep.isOn(user.getId()), user.getCreatedAt());
     }
 }

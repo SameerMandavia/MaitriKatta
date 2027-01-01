@@ -52,6 +52,12 @@ public class SettingsController {
         return withServerSettings(settings.changeImage(key, null));
     }
 
+    /** {@code changeId} is the id of a change in the activity log. Brings back the value from before it. */
+    @PostMapping("/api/admin/settings/history/{changeId}/restore")
+    Map<String, Object> restore(@PathVariable Long changeId) {
+        return withServerSettings(settings.restore(changeId));
+    }
+
     /** Adds what the website must know but an admin cannot change here. */
     private Map<String, Object> withServerSettings(Map<String, Object> values) {
         Map<String, Object> all = new LinkedHashMap<>(values);

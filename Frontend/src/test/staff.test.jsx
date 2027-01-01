@@ -4,9 +4,9 @@ import { beforeEach, describe as group, expect, it, vi } from 'vitest';
 import { changes, describe, GROUPS } from '../admin/activity.js';
 import { page, renderApp, reply } from './renderApp.jsx';
 
-const me = { id: 1, name: 'Owner', email: 'owner@example.com', enabled: true, createdAt: '2026-12-01T06:30:00Z' };
-const other = { id: 2, name: 'Ravi', email: 'ravi@example.com', enabled: true, createdAt: '2026-12-31T06:30:00Z' };
-const API = { '/api/auth/me': { ...me, role: 'ADMIN' }, '/api/admin/staff': [other, me] };
+const me = { id: 1, role: 'ADMIN', name: 'Owner', email: 'owner@example.com', enabled: true, createdAt: '2026-12-01T06:30:00Z' };
+const other = { id: 2, role: 'KITCHEN', name: 'Ravi', email: 'ravi@example.com', enabled: true, createdAt: '2026-12-31T06:30:00Z' };
+const API = { '/api/auth/me': { ...me, }, '/api/admin/staff': [other, me] };
 const entry = (action, more) => ({ id: 1, actorId: 1, actorName: 'Owner', action, entityType: 'X', entityId: '5', oldValue: null, newValue: null, createdAt: '2027-01-04T06:30:00Z', ...more });
 const sentence = (value) => { const { before, name, after } = describe(value); return `${before} ${name} ${after}`.trim(); };
 const sent = (fetchMock, method) => fetchMock.mock.calls.filter(([, options]) => options.method === method)
@@ -27,14 +27,17 @@ group('staff accounts', () => {
     await userEvent.type(screen.getByLabelText('Your own password'), 'my-own-password');
     await click('Add account');
     expect(screen.getByLabelText('First password')).toHaveAccessibleDescription(/Use at least 12/);
+    expect(screen.getByRole('group', { name: 'What does this person do?' })).toHaveAccessibleDescription('Choose what this person does.');
+    expect(screen.getByRole('radio', { name: /^Owner/ })).toHaveFocus();
     expect(sent(fetchMock, 'POST')).toHaveLength(0);
+    await userEvent.click(screen.getByRole('radio', { name: /^Kitchen/ }));
     await userEvent.type(screen.getByLabelText('First password'), '-but-longer');
     await click('Add account');
     expect(screen.getByLabelText('Your own password')).toHaveAccessibleDescription('This password is not correct.');
     answer = reply(201, other);
     await click('Add account');
     expect(await screen.findByText(/^Ravi can now log in with ravi@example.com/)).toBeInTheDocument();
-    expect(sent(fetchMock, 'POST')[1]).toEqual(['/api/admin/staff', { name: 'Ravi', email: 'ravi@example.com', password: 'short-but-longer', yourPassword: 'my-own-password' }]);
+    expect(sent(fetchMock, 'POST')[1]).toEqual(['/api/admin/staff', { name: 'Ravi', email: 'ravi@example.com', role: 'KITCHEN', password: 'short-but-longer', yourPassword: 'my-own-password' }]);
   });
 
   it('switches off others after a question, but not yourself', async () => {
@@ -67,6 +70,13 @@ group('staff accounts', () => {
 });
 
 group('activity log', () => {
+  it('tells about roles and a closed website', () => {
+    expect(sentence(entry('ADMIN_CREATED', { newValue: 'Ravi: KITCHEN' }))).toBe('added the staff account of Ravi as Kitchen');
+    expect(sentence(entry('ADMIN_CREATED', { newValue: 'Ravi' }))).toBe('added the staff account of Ravi'); // from before there were roles
+    expect(sentence(entry('ADMIN_ROLE_CHANGED', { oldValue: 'Ravi: KITCHEN', newValue: 'Ravi: MANAGER' }))).toBe('changed the role of Ravi to Manager');
+    expect(sentence(entry('SETTING_UPDATED', { entityId: 'websiteClosed', oldValue: 'false', newValue: 'true' }))).toBe('closed the website');
+  });
+
   it('says what happened in words', () => {
     expect(sentence(entry('ORDER_STATUS_CHANGED', { entityId: 'MK-1', oldValue: 'PLACED', newValue: 'PREPARING' }))).toBe('moved order MK-1 to “Preparing”');
     expect(sentence(entry('DISH_PRICE_CHANGED', { oldValue: 'Tikka: Half: ₹100.00', newValue: 'Tikka: Half: ₹120.00' }))).toBe('changed the price of Tikka: Half');

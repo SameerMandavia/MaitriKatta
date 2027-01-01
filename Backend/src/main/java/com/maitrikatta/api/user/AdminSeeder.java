@@ -49,7 +49,7 @@ public class AdminSeeder implements ApplicationRunner {
             throw new IllegalStateException("No admin account exists yet. Set ADMIN_EMAIL to an email address and "
                     + "ADMIN_PASSWORD to a password of 12 to 72 characters, then start again.");
         }
-        User admin = users.save(User.admin(roles.getByName(RoleName.ADMIN), seed.name(), email,
+        User admin = users.save(User.staff(roles.getByName(RoleName.ADMIN), seed.name(), email,
                 passwordEncoder.encode(seed.password())));
         audit.record(AuditAction.ADMIN_CREATED, "User", admin.getId(), null, admin.getName());
         log.info("Created the first admin account (user id {})", admin.getId());

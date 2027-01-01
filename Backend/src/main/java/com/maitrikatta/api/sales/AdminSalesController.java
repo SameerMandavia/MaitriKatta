@@ -1,9 +1,12 @@
 package com.maitrikatta.api.sales;
 
+import com.maitrikatta.api.security.AuthUser;
+import com.maitrikatta.api.user.RoleName;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,8 +24,8 @@ public class AdminSalesController {
     }
 
     @GetMapping("/overview")
-    OverviewResponse overview() {
-        return sales.overview();
+    OverviewResponse overview(@AuthenticationPrincipal AuthUser user) {
+        return sales.overview(user.role() == RoleName.ADMIN);
     }
 
     @GetMapping("/sales")

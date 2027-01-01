@@ -65,6 +65,9 @@ public enum SettingKey {
     SCHEDULED_ORDERS_ENABLED("scheduledOrdersEnabled", SettingType.bool(), "false"),
     // Written by the pause button. An empty value, or a time that has passed, means that orders are accepted.
     ORDERS_PAUSED_UNTIL("ordersPausedUntil", SettingType.optional(SettingType.instant()), ""),
+    // For bigger trouble than a pause. Customers only see that the restaurant will be back, and orders are refused.
+    WEBSITE_CLOSED("websiteClosed", SettingType.bool(), "false"),
+    WEBSITE_CLOSED_TEXT("websiteClosedText", SettingType.text(0, 300), "We are taking a short break. Please look again soon."),
 
     FREE_DELIVERY_RADIUS_KM("freeDeliveryRadiusKm", SettingType.decimal("0", "50", 2), "1.00"),
     DELIVERY_FEE_PER_KM_PAISE("deliveryFeePerKmPaise", SettingType.integer(0, 100_000), "1000"),

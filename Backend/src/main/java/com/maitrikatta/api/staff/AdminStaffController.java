@@ -35,9 +35,10 @@ public class AdminStaffController {
         this.rateLimiter = rateLimiter;
     }
 
+    /** Everybody for an owner, and only themselves for others. */
     @GetMapping
-    List<StaffResponse> list() {
-        return staff.list();
+    List<StaffResponse> list(@AuthenticationPrincipal AuthUser user) {
+        return staff.list(user);
     }
 
     @PostMapping
@@ -45,6 +46,13 @@ public class AdminStaffController {
     StaffResponse create(@Valid @RequestBody StaffRequests.NewAccount body, @AuthenticationPrincipal AuthUser admin) {
         rateLimiter.check(Limit.STAFF_PASSWORD_PER_USER, admin.id().toString());
         return staff.create(body, admin.id());
+    }
+
+    /** Logs that person out everywhere. */
+    @PutMapping("/{id}/role")
+    StaffResponse changeRole(@PathVariable Long id, @Valid @RequestBody StaffRequests.NewRole body,
+            @AuthenticationPrincipal AuthUser admin) {
+        return staff.changeRole(id, body.role(), admin.id());
     }
 
     @PutMapping("/{id}/enabled")

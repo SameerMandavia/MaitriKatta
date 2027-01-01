@@ -1,13 +1,30 @@
-import { Outlet, ScrollRestoration } from 'react-router-dom';
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useSite } from '../context/SiteContext.jsx';
+import { isOffice, isStaff } from '../lib/roles.js';
 import { scrollKey } from '../lib/scrollKey.js';
 import AnnouncementBar from './AnnouncementBar.jsx';
+import ClosedSite from './ClosedSite.jsx';
 import Footer from './Footer.jsx';
 import Navbar from './Navbar.jsx';
 import TabBar from './TabBar.jsx';
 import AskDialog from './AskDialog.jsx';
 import Toasts, { OfflineBar } from './Toasts.jsx';
 
+// A closed website still lets customers follow what they ordered, and read what they agreed to
+const ALWAYS_OPEN = /^\/(orders|login|reset-password|profile|account-deleted|policies)(\/|$)/;
+
+const OnlyStaff = ({ user }) => (
+  <p role="status" className="bg-coal px-4 py-2 text-center font-semibold text-white">
+    The website is closed, and only staff see this page. {isOffice(user) && <Link to="/admin/settings/closed" className="underline underline-offset-4">Open it again</Link>}
+  </p>
+);
+
 export default function Layout() {
+  const { user } = useAuth();
+  const { closed } = useSite();
+  const { pathname } = useLocation();
+  if (closed && !isStaff(user) && !ALWAYS_OPEN.test(pathname)) return <ClosedSite />;
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -18,6 +35,7 @@ export default function Layout() {
       </a>
       <OfflineBar />
       <div className="contents print:hidden">
+        {closed && isStaff(user) && <OnlyStaff user={user} />}
         <AnnouncementBar />
         <Navbar />
       </div>

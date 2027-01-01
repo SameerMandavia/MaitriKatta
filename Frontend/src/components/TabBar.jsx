@@ -1,13 +1,14 @@
 import { House, LayoutDashboard, LogIn, ReceiptText, UserRound, UtensilsCrossed } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { isStaff } from '../lib/roles.js';
 
 const HOME = { to: '/', label: 'Home', icon: House };
 const MENU = { to: '/menu', label: 'Menu', icon: UtensilsCrossed };
 const ORDERS = { to: '/orders', label: 'Orders', icon: ReceiptText };
 
 function account(user) {
-  if (user?.role === 'ADMIN') return [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard }];
+  if (isStaff(user)) return [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard }];
   if (user === null) return [ORDERS, { to: '/login', label: 'Log in', icon: LogIn }];
   return [ORDERS, { to: '/profile', label: 'Account', icon: UserRound }];
 }

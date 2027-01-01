@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { formatPaise } from '../lib/format.js';
+import { isOffice } from '../lib/roles.js';
 import { showToast } from '../lib/toast.js';
 import { allowSound, playNewOrderSound } from './newOrderSound.js';
 
@@ -68,10 +70,23 @@ function useRinging() {
   return [ringing, setRinging];
 }
 
+/** Tells the owner when something new went wrong on the website or the server. */
+function useProblemToast(problems) {
+  const before = useRef(null);
+  useEffect(() => {
+    if (problems === undefined) return;
+    if (before.current !== null && problems > before.current) showToast({ about: 'problem', stay: true, text: 'Something went wrong on the website.', link: { to: '/admin/settings/problems', label: 'See it' } });
+    before.current = problems;
+  }, [problems]);
+}
+
 /** Follows the orders in progress, and what else waits, on every page of the dashboard. Tells about new orders by sound and message. */
 export function OpenOrdersProvider({ children }) {
+  const { user } = useAuth();
   const live = useLive(PATH);
-  const overview = useLive('/api/admin/overview');
+  const overview = useLive(isOffice(user) ? '/api/admin/overview' : null);
+  const rider = user.role === 'DELIVERY';
+  const arriving = rider ? 'OUT_FOR_DELIVERY' : 'PLACED'; // what is new for this person
   const orders = live.data?.items;
   const [sound, toggleSound] = useSound();
   const [ringing, setRinging] = useRinging();
@@ -87,7 +102,7 @@ export function OpenOrdersProvider({ children }) {
 
   useEffect(() => {
     if (!orders) return;
-    const placed = orders.filter((order) => order.status === 'PLACED');
+    const placed = orders.filter((order) => order.status === arriving);
     // Nothing is new on the first load
     const arrived = seen.current ? placed.filter((order) => !seen.current.has(order.orderNumber)) : [];
     seen.current = new Set([...(seen.current ?? []), ...placed.map((order) => order.orderNumber)]);
@@ -99,12 +114,13 @@ export function OpenOrdersProvider({ children }) {
     const dishes = items.reduce((sum, { quantity }) => sum + quantity, 0);
     showToast(
       arrived.length === 1
-        ? { about: 'new-order', stay: true, text: `New order: ${dishes} ${dishes === 1 ? 'dish' : 'dishes'}, ${formatPaise(totalPaise)}`, link: { to: `/admin/orders/${orderNumber}`, label: 'Open' } }
-        : { about: 'new-order', stay: true, text: `${arrived.length} new orders`, link: { to: '/admin/orders', label: 'Open' } },
+        ? { about: 'new-order', stay: true, text: `${rider ? 'To deliver' : 'New order'}: ${dishes} ${dishes === 1 ? 'dish' : 'dishes'}, ${formatPaise(totalPaise)}`, link: { to: `/admin/orders/${orderNumber}`, label: 'Open' } }
+        : { about: 'new-order', stay: true, text: `${arrived.length} ${rider ? 'orders to deliver' : 'new orders'}`, link: { to: '/admin/orders', label: 'Open' } },
     );
-  }, [orders, setRinging]);
+  }, [orders, setRinging, arriving, rider]);
 
-  const waiting = orders?.filter((order) => order.status === 'PLACED').length ?? 0;
+  const waiting = orders?.filter((order) => order.status === arriving).length ?? 0;
+  useProblemToast(overview.data?.problems);
   useEffect(() => {
     if (waiting === 0) setRinging(false); // taken care of on another device
   }, [waiting, setRinging]);

@@ -46,11 +46,21 @@ public class AdminOrderService {
         this.clock = clock;
     }
 
-    /** Phone numbers are masked. Only the page of one order shows the number, for the delivery. */
+    /** Phone numbers are masked, except for riders. Otherwise only the page of one order shows the number. */
     @Transactional(readOnly = true)
-    public PageResponse<OrderResponse> search(OrderFilter filter, Pageable pageable) {
-        return PageResponse.of(orders.findAll(filter.toSpecification(), SafeSort.restrict(pageable, SORT_FIELDS)),
-                OrderMapper::toListResponse);
+    PageResponse<OrderResponse> search(OrderFilter filter, OrderAccess access, Pageable pageable) {
+        return PageResponse.of(orders.findAll(access.restrict(filter).toSpecification().and(access.visible(clock.instant())),
+                        SafeSort.restrict(pageable, SORT_FIELDS)),
+                order -> access.hide(access.needsPhone() ? OrderMapper.toResponse(order) : OrderMapper.toListResponse(order)));
+    }
+
+    /** Orders that somebody may not see do not exist for them. */
+    @Transactional(readOnly = true)
+    void requireVisible(String orderNumber, OrderAccess access) {
+        if (access != OrderAccess.EVERYTHING && !orders.exists(access.visible(clock.instant())
+                .and((root, query, cb) -> cb.equal(root.get("orderNumber"), orderNumber)))) {
+            throw notFound();
+        }
     }
 
     @Transactional(readOnly = true)

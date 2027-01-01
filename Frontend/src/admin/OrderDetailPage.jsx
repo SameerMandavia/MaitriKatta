@@ -1,4 +1,4 @@
-import { Banknote, Check, Pencil, Phone, Printer, ReceiptText, Tag, Undo2, X } from 'lucide-react';
+import { Banknote, Check, Pencil, Printer, ReceiptText, Tag, Undo2, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import ButtonLink, { buttonClass } from '../components/ButtonLink.jsx';
@@ -9,13 +9,16 @@ import OrderDishes from '../components/OrderDishes.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { Stars } from '../components/Stars.jsx';
 import Totals from '../components/Totals.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useLive } from '../hooks/useLive.js';
-import { formatDateTime, formatPhone, formatStamp } from '../lib/format.js';
+import { formatDateTime, formatStamp } from '../lib/format.js';
+import { isOffice, mayReach } from '../lib/roles.js';
 import { Body } from './Band.jsx';
 import { CARD, LINK, OUTLINE, SAVE } from './buttons.js';
 import { DishPlate } from '../components/DishPlate.jsx';
 import ChangeDelivery from './ChangeDelivery.jsx';
 import ChangeDishes from './ChangeDishes.jsx';
+import DeliverTo from './DeliverTo.jsx';
 import MoneyOff from './MoneyOff.jsx';
 import NextStepButton from './NextStepButton.jsx';
 import { BackLink } from './parts.jsx';
@@ -93,13 +96,16 @@ const EditButton = ({ icon: Icon, children, ...props }) => (
 function OrderDetail({ data, refresh }) {
   const { order, customerId, cashCollectedAt, history } = data;
   const actions = useOrderActions(order.orderNumber, refresh);
-  const [cancelling, setCancelling] = useState(Boolean(useLocation().state?.cancel));
+  const { user } = useAuth();
+  const office = isOffice(user);
+  const kitchen = user.role === 'KITCHEN';
+  const [cancelling, setCancelling] = useState(Boolean(useLocation().state?.cancel) && office);
   const [editing, setEditing] = useState(null);
   const Edit = EDITS[editing];
   const onItsWay = order.status === 'OUT_FOR_DELIVERY';
   const finished = ['DELIVERED', 'CANCELLED'].includes(order.status);
   const collected = order.codPaymentStatus === 'COLLECTED';
-  const canUndo = ['PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status) && !collected && !order.review;
+  const canUndo = mayReach(user, order.status) && ['PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(order.status) && !collected && !order.review;
 
   return (
     <>
@@ -120,23 +126,23 @@ function OrderDetail({ data, refresh }) {
         <Journey order={order} history={history} />
         <div className="mt-6 flex flex-wrap gap-3 border-t border-coal/12 pt-5">
           <NextStepButton order={order} actions={actions} />
-          {onItsWay && !collected && (
+          {onItsWay && !collected && !kitchen && (
             <button type="button" aria-disabled={actions.busy} onClick={() => actions.moveTo('DELIVERED')} className={OUTLINE}><Check aria-hidden="true" className="size-5 shrink-0" /> Delivered, cash still due</button>
           )}
-          {order.status === 'DELIVERED' && !collected && (
+          {order.status === 'DELIVERED' && !collected && !kitchen && (
             <button type="button" aria-disabled={actions.busy} onClick={() => actions.setCash(true)} className={SAVE}><Banknote aria-hidden="true" className="size-5 shrink-0" /> Cash collected</button>
           )}
-          <ButtonLink to={`/admin/orders/${order.orderNumber}/ticket`} variant="outline"><Printer aria-hidden="true" className="size-5" /> Ticket</ButtonLink>
-          {order.status === 'DELIVERED' && <ButtonLink to={`/admin/orders/${order.orderNumber}/bill`} variant="outline"><ReceiptText aria-hidden="true" className="size-5" /> Bill</ButtonLink>}
+          {user.role !== 'DELIVERY' && <ButtonLink to={`/admin/orders/${order.orderNumber}/ticket`} variant="outline"><Printer aria-hidden="true" className="size-5" /> Ticket</ButtonLink>}
+          {office && order.status === 'DELIVERED' && <ButtonLink to={`/admin/orders/${order.orderNumber}/bill`} variant="outline"><ReceiptText aria-hidden="true" className="size-5" /> Bill</ButtonLink>}
           {canUndo && <button type="button" aria-disabled={actions.busy} onClick={() => actions.undo(order.status)} className={OUTLINE}><Undo2 aria-hidden="true" className="size-5 shrink-0" /> Undo last step</button>}
-          {!finished && !cancelling && <button type="button" onClick={() => setCancelling(true)} className={OUTLINE}><X aria-hidden="true" className="size-5 shrink-0" /> Cancel order</button>}
+          {office && !finished && !cancelling && <button type="button" onClick={() => setCancelling(true)} className={OUTLINE}><X aria-hidden="true" className="size-5 shrink-0" /> Cancel order</button>}
         </div>
         {actions.error && <p role="alert" className="mt-4 max-w-xl rounded-2xl bg-white px-4 py-2 font-semibold text-chilli">{actions.error}</p>}
         {!finished && cancelling && <CancelForm order={order} actions={actions} onClose={() => setCancelling(false)} />}
         </section>
         <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <div className={`${CARD} p-5 sm:p-6`}>
-            <OrderDishes order={order} title="Dishes" titleSize="text-2xl" action={['PLACED', 'PREPARING'].includes(order.status) && <EditButton icon={Pencil} onClick={() => setEditing('dishes')}>Change dishes</EditButton>}>
+            <OrderDishes order={order} title="Dishes" titleSize="text-2xl" action={office && ['PLACED', 'PREPARING'].includes(order.status) && <EditButton icon={Pencil} onClick={() => setEditing('dishes')}>Change dishes</EditButton>}>
               {order.changeReason && <p className="mb-3 break-words"><span className="font-semibold">Changed after it was placed:</span> {order.changeReason}</p>}
             </OrderDishes>
           </div>
@@ -148,21 +154,18 @@ function OrderDetail({ data, refresh }) {
                 {order.review.comment && <p className="mt-1 text-xl leading-snug break-words whitespace-pre-line">“{order.review.comment}”</p>}
               </section>
             )}
-            <section aria-labelledby="deliver-to" className={`${CARD} p-5 sm:p-6`}>
+            {!kitchen && <section aria-labelledby="deliver-to" className={`${CARD} p-5 sm:p-6`}>
               <div className="mb-2 flex items-center justify-between gap-3">
                 <h2 id="deliver-to" className="text-2xl leading-tight font-extrabold">Deliver to</h2>
-                {!finished && <EditButton icon={Pencil} aria-label="Change delivery details" onClick={() => setEditing('delivery')}>Change</EditButton>}
+                {office && !finished && <EditButton icon={Pencil} aria-label="Change delivery details" onClick={() => setEditing('delivery')}>Change</EditButton>}
               </div>
-              <p className="text-xl font-semibold break-words">{order.customerName}</p>
-              <p className="break-words">{order.deliveryAddress}</p>
-              {/* Deleted accounts leave no phone number */}
-              {order.customerPhone && <a href={`tel:${order.customerPhone}`} className={`${OUTLINE} mt-4 whitespace-nowrap`}><Phone aria-hidden="true" className="size-5" /> {formatPhone(order.customerPhone)}</a>}
+              <DeliverTo order={order} />
               {order.customerPhone && customerId && <p className="mt-3"><Link to={`/admin/customers/${customerId}`} className={LINK}><ReceiptText aria-hidden="true" className="size-5 shrink-0" /> All orders of this customer</Link></p>}
-            </section>
-            <section aria-labelledby="cash" className={`${CARD} p-5 sm:p-6`}>
+            </section>}
+            {!kitchen && <section aria-labelledby="cash" className={`${CARD} p-5 sm:p-6`}>
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h2 id="cash" className="text-2xl leading-tight font-extrabold">Cash</h2>
-                {order.status !== 'CANCELLED' && !collected && <EditButton icon={Tag} onClick={() => setEditing('money')}>Money off</EditButton>}
+                {office && order.status !== 'CANCELLED' && !collected && <EditButton icon={Tag} onClick={() => setEditing('money')}>Money off</EditButton>}
               </div>
               <Totals prices={order} />
               <p className="mt-3 font-semibold">
@@ -171,7 +174,7 @@ function OrderDetail({ data, refresh }) {
                   <button type="button" aria-disabled={actions.busy} onClick={() => actions.setCash(false)} className="ml-3 cursor-pointer py-1 font-bold underline underline-offset-4">Marked by mistake</button>
                 )}
               </p>
-            </section>
+            </section>}
             <StaffNotes notes={data.notes} url={actions.url} refresh={refresh} />
           </div>
         </div>

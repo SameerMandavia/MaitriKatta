@@ -10,6 +10,14 @@ UPLOADS=${UPLOADS:-/uploads}
 KEEP_DAYS=${KEEP_DAYS:-14}
 umask 077 # the copies hold names, phone numbers and addresses
 
+# For the page about backups in the dashboard
+record() {
+  mysql --defaults-extra-file=<(printf '[client]\npassword="%s"\n' "$DB_PASSWORD") \
+    --host="$DB_HOST" --port="${DB_PORT:-3306}" --user="$DB_USERNAME" "$DB_NAME" -e "
+      REPLACE INTO backups (day, finished_at, size_bytes) VALUES (UTC_DATE(), UTC_TIMESTAMP(6), $1);
+      DELETE FROM backups WHERE day <= UTC_DATE() - INTERVAL $KEEP_DAYS DAY;"
+}
+
 make_copy() {
   local file="$BACKUPS/$(date -u +%F).sql.gz"
   mysqldump --defaults-extra-file=<(printf '[client]\npassword="%s"\n' "$DB_PASSWORD") \
@@ -17,6 +25,7 @@ make_copy() {
     --single-transaction --no-tablespaces --set-gtid-purged=OFF --hex-blob "$DB_NAME" | gzip > "$file.part"
   gzip -dc "$file.part" | tail -n 1 | grep -q 'Dump completed' # or else the copy is cut off
   mv "$file.part" "$file"
+  record "$(stat -c %s "$file")" || echo "The dashboard could not be told about this copy." >&2
   # Photos never change once they are uploaded. Deleted ones stay, as older copies of the database need them.
   mkdir -p "$BACKUPS/uploads"
   cp -Ru "$UPLOADS/." "$BACKUPS/uploads/"

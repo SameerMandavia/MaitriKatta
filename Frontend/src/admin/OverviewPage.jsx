@@ -1,4 +1,4 @@
-import { Banknote, ChevronRight, MessageCircle, ReceiptText, Star, TriangleAlert, UtensilsCrossed } from 'lucide-react';
+import { Banknote, ChevronRight, DatabaseBackup, MessageCircle, ReceiptText, Star, TriangleAlert, UtensilsCrossed } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import CountUp from '../components/CountUp.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
@@ -20,6 +20,7 @@ const waiting = (now) => [
   [now.lowStockDishes, 'dish low in stock', 'dishes low in stock', '/admin/menu', UtensilsCrossed],
   [now.uncollectedOrders, `order with ${formatPaise(now.uncollectedPaise)} cash due`, `orders with ${formatPaise(now.uncollectedPaise)} cash due`, '/admin/orders/all?status=DELIVERED&cash=PENDING', Banknote],
   [now.problems, 'problem on the site', 'problems on the site', '/admin/settings/problems', TriangleAlert],
+  [now.backupLate ? 1 : 0, 'daily backup missing', '', '/admin/settings/backups', DatabaseBackup],
 ].filter(([count]) => count > 0);
 
 /** Without the paise that would flicker while it counts. */

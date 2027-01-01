@@ -38,8 +38,8 @@ public class AdminPushController {
 
     /** What an alert is about. The device asks for this when an alert wakes it up. */
     @GetMapping("/news")
-    PushService.News news() {
-        return push.news();
+    PushService.News news(@AuthenticationPrincipal AuthUser user) {
+        return push.news(user.role());
     }
 
     @PostMapping

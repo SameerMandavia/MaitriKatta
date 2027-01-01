@@ -162,7 +162,7 @@ class StaffIT extends IntegrationTest {
 
     private ResultActions create(Admin by, String email, String password, String own) throws Exception {
         return mvc.perform(json(HttpMethod.POST, "/api/admin/staff", """
-                {"name":"New Person","email":"%s","password":"%s","yourPassword":"%s"}"""
+                {"name":"New Person","email":"%s","role":"ADMIN","password":"%s","yourPassword":"%s"}"""
                 .formatted(email, password, own)).cookie(by.session()));
     }
 

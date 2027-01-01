@@ -36,7 +36,7 @@ export default function TicketPage() {
           </ul>
           {order.notes && <p className="mb-3 font-bold break-words whitespace-pre-line">Note: {order.notes}</p>}
           <p className="font-bold">{order.customerName}</p>
-          <p>{formatPhone(order.customerPhone)}</p>
+          {order.customerPhone && <p>{formatPhone(order.customerPhone)}</p>}
           <p className="break-words">{order.deliveryAddress}</p>
           <p className="mt-3 text-lg font-bold">
             {order.codPaymentStatus === 'PENDING' ? `Collect ${formatPaise(order.totalPaise)}` : order.codPaymentStatus === 'COLLECTED' ? 'Cash already collected' : 'Nothing to collect'}

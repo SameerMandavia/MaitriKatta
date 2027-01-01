@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,6 +48,7 @@ public class SettingsService {
                 new OpeningSchedule((JsonNode) read(values, SettingKey.OPENING_HOURS),
                         (JsonNode) read(values, SettingKey.CLOSED_DAYS)),
                 (Instant) read(values, SettingKey.ORDERS_PAUSED_UNTIL),
+                (Boolean) read(values, SettingKey.WEBSITE_CLOSED),
                 (Boolean) read(values, SettingKey.SCHEDULED_ORDERS_ENABLED),
                 (BigDecimal) read(values, SettingKey.FREE_DELIVERY_RADIUS_KM),
                 (Long) read(values, SettingKey.DELIVERY_FEE_PER_KM_PAISE),
@@ -91,21 +93,66 @@ public class SettingsService {
         return toResponse(after);
     }
 
-    /** Replaces one of the photos of the website, or goes back to the one that came with it when {@code file} is null. */
+    /**
+     * Replaces one of the photos of the website, or goes back to the one that came with it when {@code file} is null.
+     * The old photo is kept, for {@link #restore}.
+     */
     @Transactional
     public Map<String, Object> changeImage(String name, MultipartFile file) {
         SettingKey key = Optional.ofNullable(SettingKey.find(name)).filter(SettingKey::isImage)
                 .orElseThrow(() -> ApiException.notFound("This photo does not exist."));
         Map<SettingKey, String> values = loadStored();
         String old = values.get(key);
-        if (file != null) {
-            values.put(key, images.replace(old, file));
-        } else {
-            images.deleteOnCommit(old);
-            values.put(key, "");
-        }
+        values.put(key, file == null ? "" : images.replace(null, file));
         save(key, old, values.get(key));
         return toResponse(values);
+    }
+
+    /** Brings back what a setting was before the change with this id in the activity log. */
+    @Transactional
+    public Map<String, Object> restore(Long changeId) {
+        AuditService.SettingChange change = audit.settingChange(changeId)
+                .orElseThrow(() -> ApiException.notFound("This change is not in the log."));
+        SettingKey key = SettingKey.find(change.key());
+        if (key == null || key == SettingKey.ORDERS_PAUSED_UNTIL || change.oldValue() == null) {
+            throw conflict("This change cannot be taken back.");
+        }
+        Map<SettingKey, String> before = loadStored();
+        Map<SettingKey, String> after = new EnumMap<>(before);
+        after.put(key, stillValid(key, change.oldValue()));
+        // Half of an old location would be a place that never was
+        if (key == SettingKey.RESTAURANT_LATITUDE || key == SettingKey.RESTAURANT_LONGITUDE) {
+            SettingKey other = key == SettingKey.RESTAURANT_LATITUDE
+                    ? SettingKey.RESTAURANT_LONGITUDE : SettingKey.RESTAURANT_LATITUDE;
+            audit.settingBefore(other.key(), changeId, other == SettingKey.RESTAURANT_LATITUDE)
+                    .ifPresent(value -> after.put(other, value));
+        }
+        Map<String, String> errors = new TreeMap<>();
+        checkCombinations(after, errors);
+        if (!errors.isEmpty()) {
+            throw conflict("The old value does not fit the other settings any more. " + errors.values().iterator().next());
+        }
+        after.forEach((each, value) -> save(each, before.get(each), value));
+        return toResponse(after);
+    }
+
+    /** The rules may have become stricter since then, and photos may be gone. */
+    private String stillValid(SettingKey key, String old) {
+        if (key.isImage()) {
+            if (!old.isEmpty() && images.open(old).isEmpty()) {
+                throw conflict("The old photo does not exist any more.");
+            }
+            return old;
+        }
+        try {
+            return key.type().toStored(SettingType.JSON.valueToTree(key.type().fromStored(old)));
+        } catch (RuntimeException e) {
+            throw conflict("The old value cannot be used any more.");
+        }
+    }
+
+    private static ApiException conflict(String message) {
+        return new ApiException(HttpStatus.CONFLICT, "CANNOT_RESTORE", message);
     }
 
     /** Where an uploaded photo is stored. Empty when there is none. */

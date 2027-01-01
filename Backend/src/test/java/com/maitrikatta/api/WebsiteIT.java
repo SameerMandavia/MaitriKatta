@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -66,16 +67,53 @@ class WebsiteIT extends IntegrationTest {
         String first = url(upload("storyImageUrl", "\u0089PNG\r\n\u001A\nfirst").andExpect(status().isOk()), "storyImageUrl");
         mvc.perform(get(first)).andExpect(status().isOk());
         String second = url(upload("storyImageUrl", "\u0089PNG\r\n\u001A\nsecond"), "storyImageUrl");
-        mvc.perform(get(first)).andExpect(status().isNotFound());
         mvc.perform(get(second)).andExpect(status().isOk());
         mvc.perform(delete("/api/admin/settings/storyImageUrl/image").cookie(adminSession()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.storyImageUrl").isEmpty());
-        mvc.perform(get(second)).andExpect(status().isNotFound());
+        mvc.perform(get(first)).andExpect(status().isOk()); // kept, so that it can be brought back
         upload("storyImageUrl", "<html>").andExpect(status().isBadRequest());
         upload("restaurantName", "\u0089PNG\r\n\u001A\nx").andExpect(status().isNotFound());
         upload("madeUp", "\u0089PNG\r\n\u001A\nx").andExpect(status().isNotFound());
         mvc.perform(multipart("/api/admin/settings/storyImageUrl/image").file(file("x")).cookie(customerSession()))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void anOldValueCanBeBroughtBack() throws Exception {
+        change("{\"tagline\":\"First words\"}").andExpect(status().isOk());
+        change("{\"tagline\":\"Second words\"}").andExpect(status().isOk());
+        restore(lastChange("tagline")).andExpect(status().isOk()).andExpect(jsonPath("$.tagline").value("First words"));
+        // This is a change as well, so it can be taken back too
+        restore(lastChange("tagline")).andExpect(status().isOk()).andExpect(jsonPath("$.tagline").value("Second words"));
+
+        String photo = url(upload("storyImageUrl", "\u0089PNG\r\n\u001A\nold"), "storyImageUrl");
+        mvc.perform(delete("/api/admin/settings/storyImageUrl/image").cookie(adminSession())).andExpect(status().isOk());
+        restore(lastChange("storyImageUrl")).andExpect(status().isOk()).andExpect(jsonPath("$.storyImageUrl").value("http://api.test" + photo));
+        jdbc.update("UPDATE audit_logs SET old_value = '/uploads/gone.png' WHERE id = ?", lastChange("storyImageUrl"));
+        restore(lastChange("storyImageUrl")).andExpect(status().isConflict());
+
+        change("{\"restaurantLatitude\":20,\"restaurantLongitude\":75}").andExpect(status().isOk());
+        change("{\"restaurantLatitude\":21,\"restaurantLongitude\":76}").andExpect(status().isOk());
+        restore(lastChange("restaurantLatitude")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.restaurantLatitude").value(20.0)).andExpect(jsonPath("$.restaurantLongitude").value(75.0));
+        change("{\"restaurantLatitude\":22,\"restaurantLongitude\":77}").andExpect(status().isOk());
+        restore(lastChange("restaurantLongitude")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.restaurantLatitude").value(20.0)).andExpect(jsonPath("$.restaurantLongitude").value(75.0));
+        change("{\"restaurantLatitude\":null,\"restaurantLongitude\":null}").andExpect(status().isOk());
+
+        change("{\"freeDeliveryRadiusKm\":2,\"maxDeliveryRadiusKm\":9}").andExpect(status().isOk());
+        change("{\"freeDeliveryRadiusKm\":8}").andExpect(status().isOk());
+        restore(lastChange("maxDeliveryRadiusKm")).andExpect(status().isConflict()); // 5 km is less than what is free now
+        change("{\"freeDeliveryRadiusKm\":1,\"maxDeliveryRadiusKm\":5}").andExpect(status().isOk());
+        restore(0L).andExpect(status().isNotFound());
+    }
+
+    private Long lastChange(String key) {
+        return jdbc.queryForObject("SELECT MAX(id) FROM audit_logs WHERE action = 'SETTING_UPDATED' AND entity_id = ?", Long.class, key);
+    }
+
+    private ResultActions restore(Long id) throws Exception {
+        return mvc.perform(post("/api/admin/settings/history/" + id + "/restore").cookie(adminSession()));
     }
 
     @Test

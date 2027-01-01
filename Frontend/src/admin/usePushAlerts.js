@@ -17,14 +17,14 @@ export async function stopAlerts() {
  * Alerts about orders while the dashboard is closed. `available` is false until it is known that the server sends them
  * and this browser can show them. While developing there is no service worker, and so there are no alerts.
  */
-export function usePushAlerts() {
+export function usePushAlerts(wanted = true) {
   const [setup, setSetup] = useState(null);
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
 
   useEffect(() => {
-    if (!navigator.serviceWorker || !('PushManager' in window)) return undefined;
+    if (!wanted || !navigator.serviceWorker || !('PushManager' in window)) return undefined;
     let current = true;
     const find = async () => {
       const { publicKey } = await api.get('/api/admin/push');
@@ -38,7 +38,7 @@ export function usePushAlerts() {
     };
     find().catch(() => {}); // the button is missing then, and the next visit tries again
     return () => { current = false; };
-  }, []);
+  }, [wanted]);
 
   const toggle = async () => {
     if (busy) return;

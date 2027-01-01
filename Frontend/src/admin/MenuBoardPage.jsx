@@ -8,11 +8,13 @@ import PageMeta from '../components/PageMeta.jsx';
 import Photo from '../components/Photo.jsx';
 import Popup from '../components/Popup.jsx';
 import VegMark from '../components/VegMark.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
 import { formatPaise } from '../lib/format.js';
 import { loadAll, photoOf } from '../lib/menu.js';
+import { isOffice } from '../lib/roles.js';
 import { paginate } from '../lib/paginate.js';
 import { searchDishes } from '../lib/search.js';
 import { CARD, SAVE } from './buttons.js';
@@ -28,6 +30,7 @@ import Top from './Top.jsx';
 const never = () => false;
 const SIZE = 20;
 const QUICK = [10, 20, 50];
+const NAME = 'inline-block py-0.5 font-display text-xl leading-tight font-bold break-words';
 const CELL = 'px-2 py-2.5 sm:px-3';
 
 /** The most urgent thing about the stock. Hidden dishes do not count. */
@@ -84,7 +87,7 @@ function AddStock({ dish, refresh }) {
   );
 }
 
-function DishRow({ dish, refresh }) {
+function DishRow({ dish, office, refresh }) {
   const { busy, failure, run } = useRequest();
   const state = stockState(dish);
   const show = async (active) => {
@@ -96,7 +99,7 @@ function DishRow({ dish, refresh }) {
         <div className="flex items-center gap-3">
           <Photo url={photoOf(dish)} sizes="4rem" loading="lazy" className={`plate size-14 shrink-0 border-[3px]! bg-white max-sm:size-12 ${['OUT', 'HIDDEN'].includes(state) ? 'grayscale' : ''}`} />
           <div className="min-w-0">
-            <Link to={`/admin/menu/${dish.id}`} className="inline-block py-0.5 font-display text-xl leading-tight font-bold break-words underline-offset-4 hover:underline">{dish.name}</Link>
+            {office ? <Link to={`/admin/menu/${dish.id}`} className={`${NAME} underline-offset-4 hover:underline`}>{dish.name}</Link> : <span className={NAME}>{dish.name}</span>}
             <p className="flex flex-wrap items-center gap-x-2 leading-snug">
               <VegMark veg={dish.veg} />
               <span className="md:hidden">{formatPaise(dish.pricePaise)}, {dish.stockQuantity} left</span>
@@ -121,6 +124,7 @@ function DishRow({ dish, refresh }) {
 }
 
 export default function MenuBoardPage() {
+  const office = isOffice(useAuth().user);
   const message = useLocation().state?.message;
   const { data: dishes, error, loading, refresh } = useLive('/api/admin/dishes', never, loadAll);
   const { data: categoryPage, error: categoryError, refresh: refreshCategories } = useLive('/api/admin/categories');
@@ -149,8 +153,8 @@ export default function MenuBoardPage() {
   return (
     <>
       <PageMeta title="Menu and stock" description="Dishes, prices and stock." />
-      <Top title={headline(dishes)} actions={<ButtonLink to="/admin/menu/new"><Plus aria-hidden="true" /> Add a dish</ButtonLink>}>
-        <MenuTabs />
+      <Top title={headline(dishes)} actions={office && <ButtonLink to="/admin/menu/new"><Plus aria-hidden="true" /> Add a dish</ButtonLink>}>
+        {office && <MenuTabs />}
         <Message>{message}</Message>
         <div role="search" className={`${CARD} mb-5 flex flex-wrap items-end justify-between gap-4 p-5`}>
           <Pills
@@ -187,11 +191,11 @@ export default function MenuBoardPage() {
                       <h2 className="text-xl leading-tight font-extrabold">{category.name}</h2>
                       {!category.active && <p className="font-semibold">This category is hidden, so customers see none of its dishes.</p>}
                       {own.length === 0 && (
-                        <p>No dishes yet. <Link to={`/admin/menu/new?category=${category.id}`} className="font-bold underline underline-offset-4">Add the first one</Link></p>
+                        <p>No dishes yet. {office && <Link to={`/admin/menu/new?category=${category.id}`} className="font-bold underline underline-offset-4">Add the first one</Link>}</p>
                       )}
                     </th>
                   </tr>
-                  {own.filter((dish) => onPage.has(dish)).map((dish) => <DishRow key={dish.id} dish={dish} refresh={refresh} />)}
+                  {own.filter((dish) => onPage.has(dish)).map((dish) => <DishRow key={dish.id} dish={dish} office={office} refresh={refresh} />)}
                 </tbody>
               ))}
             </table>

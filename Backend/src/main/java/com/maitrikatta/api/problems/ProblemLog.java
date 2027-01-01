@@ -18,6 +18,7 @@ import java.util.HexFormat;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -32,12 +33,16 @@ public class ProblemLog {
     /** Anybody can report a problem of the website, so they must not be able to fill the database. */
     private static final int MOST_KINDS = 200;
     private static final int LINES = 12;
+    /** Anybody can send one from a browser. What really is broken happens again. */
+    private static final int ALERT_AT = 3;
 
     private final JdbcClient jdbc;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    ProblemLog(JdbcClient jdbc, Clock clock) {
+    ProblemLog(JdbcClient jdbc, ApplicationEventPublisher events, Clock clock) {
         this.jdbc = jdbc;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -80,6 +85,10 @@ public class ProblemLog {
             int known = jdbc.sql("UPDATE problems SET times = times + 1, last_seen = :now WHERE fingerprint = :fingerprint")
                     .param("now", now).param("fingerprint", fingerprint).update();
             if (known > 0) {
+                if (source == Source.WEBSITE && jdbc.sql("SELECT times FROM problems WHERE fingerprint = :fingerprint")
+                        .param("fingerprint", fingerprint).query(Integer.class).single() == ALERT_AT) {
+                    events.publishEvent(new ProblemAlert(source));
+                }
                 return;
             }
             // Made-up ones happen once, so they go first, and what customers really run into stays
@@ -95,6 +104,9 @@ public class ProblemLog {
                             """)
                     .param("fingerprint", fingerprint).param("source", source.name()).param("summary", cut(summary, 300))
                     .param("place", cut(place, 200)).param("details", cut(details, 2000)).param("now", now).update();
+            if (source == Source.SERVER) {
+                events.publishEvent(new ProblemAlert(source));
+            }
         } catch (RuntimeException e) {
             log.warn("A problem could not be remembered: {}", e.getClass().getSimpleName());
         }
