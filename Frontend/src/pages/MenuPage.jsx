@@ -1,8 +1,10 @@
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import Bestseller from '../components/Bestseller.jsx';
 import { buttonClass } from '../components/ButtonLink.jsx';
 import CartBar from '../components/CartBar.jsx';
+import DishPopup from '../components/DishPopup.jsx';
 import Dropdown from '../components/Dropdown.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import OpenStatus from '../components/OpenStatus.jsx';
@@ -22,35 +24,42 @@ import { groupByCategory, loadAll, matches, photoOf, soldOutLast } from '../lib/
 import { searchDishes } from '../lib/search.js';
 
 const CONTROL = 'min-h-12 w-full rounded-full bg-white px-5 text-ink';
-const GRID = 'grid sm:gap-4 md:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]';
-const CARD = 'grid grid-cols-[minmax(0,1fr)_7.5rem] gap-x-4 border-b border-coal/15 py-5 sm:rounded-3xl sm:border sm:p-5';
+const GRID = 'grid sm:grid-cols-[repeat(auto-fill,minmax(15.5rem,1fr))] sm:gap-5';
+// A row with a large round plate on phones, a card with the photo on top elsewhere
+const CARD = 'grid grid-cols-[minmax(0,1fr)_min(9.75rem,42vw)] gap-x-4 border-b border-coal/15 py-5 sm:flex sm:flex-col sm:rounded-3xl sm:border sm:py-0 sm:transition-shadow sm:duration-300 sm:hover:shadow-soft';
 const MAX_PRICES = [100, 200, 300];
 const SWIPE_PX = 60;
 const DIETS = [['veg', 'Veg', true], ['nonveg', 'Non-veg', false]];
 
-/** `slide` is how it comes in, each dish a little after the one before it. */
-function DishCard({ dish, index, slide }) {
+/** `slide` is how it comes in, each dish a little after the one before it. `onOpen` gets the dish and its photo. */
+function DishCard({ dish, index, slide, onOpen }) {
   const photoRef = useRef(null);
   return (
-    <li style={{ '--i': Math.min(index, 8) }} className={`group ${CARD} ${slide}`}>
-      <div className="flex min-w-0 flex-col">
+    <li style={{ '--i': Math.min(index, 8) }} className={`group relative ${CARD} ${slide}`}>
+      <div className="flex min-w-0 flex-1 flex-col sm:px-4.5 sm:pt-3.5 sm:pb-4">
         <h3 className="flex items-start gap-2 text-xl leading-tight font-bold wrap-anywhere">
           <VegMark veg={dish.veg} />
-          {dish.name}
+          {/* Its `after` covers the whole card, so that a press anywhere but on Add opens the dish */}
+          <button type="button" aria-haspopup="dialog" onClick={() => onOpen(dish, photoRef.current)} className="cursor-pointer text-left after:absolute after:inset-0 after:z-1">{dish.name}</button>
         </h3>
-        <p className="mt-1.5 mb-3 text-base leading-snug text-ink-soft">{dish.description}</p>
+        {dish.bestseller && <Bestseller className="order-first mb-1.5 sm:absolute sm:top-3.5 sm:left-3.5" />}
+        <p className="mt-1.5 mb-3 line-clamp-2 text-base leading-snug text-ink-soft">{dish.description}</p>
         <StockNote dish={dish} className="mb-3" />
-        <p className="mt-auto font-display text-2xl leading-none font-extrabold">{formatPaise(dish.pricePaise)}</p>
+        <p className="mt-auto flex items-center font-display text-2xl leading-none font-extrabold sm:min-h-12">{formatPaise(dish.pricePaise)}</p>
       </div>
-      <div className="flex flex-col items-center gap-2.5">
-        <Photo
-          ref={photoRef}
-          url={photoOf(dish)}
-          sizes="7.5rem"
-          loading="lazy"
-          className={`plate size-28 bg-white transition-transform duration-700 ease-bounce group-hover:scale-105 group-hover:rotate-45 sm:size-30 ${dish.inStock ? '' : 'grayscale'}`}
-        />
-        <QuantityControl cartShown dish={dish} getImage={() => photoRef.current} />
+      <div className="flex flex-col items-center sm:order-first">
+        <div className="w-full sm:overflow-hidden sm:rounded-t-[1.4rem]">
+          <Photo
+            ref={photoRef}
+            url={photoOf(dish)}
+            sizes="(min-width: 40rem) 20rem, 9.75rem"
+            loading="lazy"
+            className={`bg-white transition-transform duration-700 max-sm:plate max-sm:w-full max-sm:ease-bounce max-sm:group-hover:rotate-45 sm:h-50 sm:w-full sm:object-cover sm:group-hover:scale-105 ${dish.inStock ? '' : 'grayscale'}`}
+          />
+        </div>
+        <div className="relative z-2 -mt-8 rounded-full bg-white ring-4 ring-white sm:absolute sm:right-4 sm:bottom-4 sm:mt-0 sm:ring-0">
+          <QuantityControl cartShown dish={dish} getImage={() => photoRef.current} />
+        </div>
       </div>
     </li>
   );
@@ -223,6 +232,7 @@ export default function MenuPage() {
   const listRef = useRef(null);
   const headingRef = useRef(null);
   const touch = useRef(null);
+  const [opened, setOpened] = useState(null); // the dish in the pop-up
   const [slide, setSlide] = useState(''); // where the dishes come in from, once a category was chosen
   const choose = (slug) => {
     const to = categories.find((category) => category.slug === slug);
@@ -279,7 +289,7 @@ export default function MenuPage() {
         {error && <ErrorNotice message={error.message} onRetry={retry} />}
         {loading && (
           <ul aria-busy="true" aria-label="Loading the menu" className={GRID}>
-            {Array.from({ length: 9 }, (_, i) => <li key={i} className="h-48 animate-pulse rounded-3xl bg-peach max-sm:mb-3" />)}
+            {Array.from({ length: 9 }, (_, i) => <li key={i} className="h-48 animate-pulse rounded-3xl bg-peach max-sm:mb-3 sm:h-92" />)}
           </ul>
         )}
         <p role="status" className="sr-only">{data && `${found} ${found === 1 ? 'dish' : 'dishes'} shown${chosen ? ` in ${chosen.name}` : ''}`}</p>
@@ -313,7 +323,7 @@ export default function MenuPage() {
                 {chosen && <Arrow icon={ChevronRight} label="Next" to={after} onChoose={choose} />}
               </div>
               <ul key={group.slug} className={GRID}>
-                {group.dishes.map((dish, index) => <DishCard key={dish.id} dish={dish} index={index} slide={chosen ? slide : ''} />)}
+                {group.dishes.map((dish, index) => <DishCard key={dish.id} dish={dish} index={index} slide={chosen ? slide : ''} onOpen={(opening, image) => setOpened({ dish: opening, image })} />)}
               </ul>
               {after && <button type="button" onClick={goOn} className={`${buttonClass()} mt-6 cursor-pointer`}>Next: {after.name} <ChevronRight aria-hidden="true" strokeWidth={3} className="size-5 shrink-0" /></button>}
             </section>
@@ -323,6 +333,7 @@ export default function MenuPage() {
         {data && wide && <OrderPanel dishes={data} />}
       </div>
       {data && <CartBar dishes={data} />}
+      {opened && <DishPopup dish={opened.dish} dishes={data} getImage={() => opened.image} onClose={() => setOpened(null)} />}
     </>
   );
 }

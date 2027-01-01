@@ -5,8 +5,8 @@ import AddToCartButton from './AddToCartButton.jsx';
 
 const STEP = 'grid size-11 cursor-pointer place-items-center rounded-full transition-colors duration-200 enabled:hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50';
 
-/** "Add" until the dish is in the cart, then buttons for less and more. */
-export default function QuantityControl({ dish, getImage, cartShown }) {
+/** "Add" until the dish is in the cart, then buttons for less and more. `quiet` is for next to a button that matters more. */
+export default function QuantityControl({ dish, getImage, cartShown, quiet }) {
   const { quantities, maxQuantity, add, takeOne } = useCart();
   const quantity = quantities[dish.id] ?? 0;
   const boxRef = useRef(null);
@@ -42,7 +42,7 @@ export default function QuantityControl({ dish, getImage, cartShown }) {
           </button>
         </div>
       ) : (
-        <AddToCartButton data-focus cartShown={cartShown} dish={dish} getImage={getImage} className="bg-orange text-white disabled:bg-black/10 disabled:text-ink" />
+        <AddToCartButton data-focus cartShown={cartShown} dish={dish} getImage={getImage} className={`disabled:bg-black/10 disabled:text-ink ${quiet ? 'border-2 border-coal px-4! disabled:border-transparent' : 'bg-orange text-white'}`} />
       )}
     </div>
   );

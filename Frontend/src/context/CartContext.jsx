@@ -65,7 +65,7 @@ export function CartProvider({ children }) {
       quantities,
       maxQuantity,
       count: Object.values(quantities).reduce((sum, n) => sum + n, 0),
-      add: (dishId) => update(dishId, (n) => n + 1),
+      add: (dishId, number = 1) => update(dishId, (n) => n + number),
       takeOne: (dishId) => update(dishId, (n) => n - 1),
       /** Makes sure that at least these dishes are in the cart. Doing it twice does not double them. */
       addAll: (items) =>

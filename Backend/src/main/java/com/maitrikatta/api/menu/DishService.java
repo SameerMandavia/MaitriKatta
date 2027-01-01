@@ -35,15 +35,17 @@ public class DishService {
     private final StockService stock;
     private final ImageStorage images;
     private final MenuMapper mapper;
+    private final Bestsellers bestsellers;
     private final AuditService audit;
 
     DishService(DishRepository dishes, CategoryRepository categories, StockService stock, ImageStorage images,
-                MenuMapper mapper, AuditService audit) {
+                MenuMapper mapper, Bestsellers bestsellers, AuditService audit) {
         this.dishes = dishes;
         this.categories = categories;
         this.stock = stock;
         this.images = images;
         this.mapper = mapper;
+        this.bestsellers = bestsellers;
         this.audit = audit;
     }
 
@@ -53,13 +55,17 @@ public class DishService {
                 : PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
                         Boolean.TRUE.equals(filter.popular()) ? Sort.by("popularPosition").and(MENU_ORDER) : MENU_ORDER);
         return PageResponse.of(dishes.findAll(filter.toSpecification().and(DishFilter.onPublicMenu()), safe),
-                mapper::toPublicResponse);
+                this::toPublicResponse);
     }
 
     @Transactional(readOnly = true)
     public DishResponse getFromMenu(Long id) {
         return dishes.findOne(DishFilter.onPublicMenu().and((root, query, cb) -> cb.equal(root.get("id"), id)))
-                .map(mapper::toPublicResponse).orElseThrow(DishService::notFound);
+                .map(this::toPublicResponse).orElseThrow(DishService::notFound);
+    }
+
+    private DishResponse toPublicResponse(Dish dish) {
+        return mapper.toPublicResponse(dish, bestsellers.dishIds().contains(dish.getId()));
     }
 
     @Transactional(readOnly = true)

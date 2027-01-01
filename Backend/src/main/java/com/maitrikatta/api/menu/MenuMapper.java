@@ -18,10 +18,10 @@ public class MenuMapper {
                 category.getDisplayOrder(), category.isActive());
     }
 
-    DishResponse toPublicResponse(Dish dish) {
+    DishResponse toPublicResponse(Dish dish, boolean bestseller) {
         return new DishResponse(dish.getId(), dish.getName(), dish.getDescription(), dish.getPricePaise(),
-                dish.isVeg(), images.publicUrl(dish.getImageUrl()), dish.isPopular(), dish.getStockQuantity() > 0,
-                dish.portionsLeft(), summary(dish.getCategory()));
+                dish.isVeg(), images.publicUrl(dish.getImageUrl()), dish.isPopular(), bestseller,
+                dish.getStockQuantity() > 0, dish.portionsLeft(), summary(dish.getCategory()));
     }
 
     public AdminDishResponse toAdminResponse(Dish dish) {

@@ -69,6 +69,32 @@ class DashboardIT extends OrderingTest {
     }
 
     @Test
+    void bestsellersHaveReallyBeenSoldLately() throws Exception {
+        travel("2027-06-01T06:30:00Z");
+        deliver(placed(null, 30000), true);
+        deliver(placed(null, 30000), true);
+        placed(null, 30000); // still open, so it does not count
+        bestseller(false); // four portions are too few
+        deliver(placed(null, 30000), true);
+        bestseller(false); // remembered for ten minutes
+        travel("2027-06-01T06:41:00Z");
+        bestseller(true);
+        mvc.perform(get("/api/dishes").param("size", "100"))
+                .andExpect(jsonPath("$.items[?(@.bestseller == true)].id", contains((int) dish)));
+        jdbc.update("UPDATE dishes SET active = FALSE WHERE id = ?", dish);
+        travel("2027-06-01T07:00:00Z");
+        mvc.perform(get("/api/dishes").param("size", "100"))
+                .andExpect(jsonPath("$.items[?(@.bestseller == true)]", hasSize(0)));
+        jdbc.update("UPDATE dishes SET active = TRUE WHERE id = ?", dish);
+        travel("2027-07-02T06:30:00Z");
+        bestseller(false); // a month later it has to be earned again
+    }
+
+    private void bestseller(boolean expected) throws Exception {
+        mvc.perform(get("/api/dishes/" + dish)).andExpect(jsonPath("$.bestseller").value(expected));
+    }
+
+    @Test
     void salesNeedASensiblePeriod() throws Exception {
         for (String period : List.of("from=2027-01-02&to=2027-01-01", "from=2026-01-01&to=2027-01-02",
                 "from=0001-01-01&to=0001-01-02", "from=yesterday")) {
