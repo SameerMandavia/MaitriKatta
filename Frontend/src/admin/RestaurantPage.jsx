@@ -3,7 +3,6 @@ import { Panel, SaveBar, SettingsPage } from './SettingsFrame.jsx';
 import { useSettingsForm } from './useSettingsForm.js';
 
 const FIELDS = {
-  announcementText: 'text',
   restaurantName: 'text',
   restaurantPhone: 'text',
   restaurantAddress: 'text',
@@ -20,9 +19,6 @@ function RestaurantForm({ settings }) {
         <form ref={formRef} noValidate onSubmit={submit} className="max-w-5xl">
           <div className="grid gap-5">
           {!values.restaurantLatitude.trim() && <p className="rounded-3xl bg-apricot px-5 py-3 font-semibold text-coal">Customers cannot order yet: the location below is empty.</p>}
-          <Panel title="On the website">
-          <Field label="Announcement at the top of the website" hint="Leave it empty to show none." maxLength={200} {...field('announcementText')} />
-          </Panel>
           <Panel title="Where and who">
           <div className="grid items-start gap-5 sm:grid-cols-2">
             <Field label="Restaurant name" maxLength={100} {...field('restaurantName')} />

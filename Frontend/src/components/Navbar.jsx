@@ -2,10 +2,12 @@ import { ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import { useSite } from '../context/SiteContext.jsx';
+import { isShown } from '../lib/website.js';
 import Logo from './Logo.jsx';
 import OpenStatus from './OpenStatus.jsx';
 
-const LINKS = [['/menu', 'Menu'], ['/#story', 'Our story'], ['/#visit', 'Visit us']];
+const PARTS = [['story', 'Our story'], ['visit', 'Visit us']];
 const OWN_LINKS = {
   ADMIN: [['/admin', 'Dashboard']],
   CUSTOMER: [['/orders', 'My orders'], ['/profile', 'Profile']],
@@ -16,7 +18,9 @@ const LINK = 'block cursor-pointer rounded-full px-4 py-2 font-display text-butt
 export default function Navbar() {
   const { count } = useCart();
   const { user, logOut } = useAuth();
-  const links = user ? [...LINKS, ...OWN_LINKS[user.role]] : LINKS;
+  const { settings } = useSite();
+  const parts = PARTS.filter(([id]) => isShown(settings, id)).map(([id, label]) => [`/#${id}`, label]);
+  const links = [['/menu', 'Menu'], ...parts, ...(user ? OWN_LINKS[user.role] : [])];
   return (
     <header className="band sticky top-0 z-40">
       <div className="mx-auto flex min-h-(--nav) max-w-7xl items-center gap-2 px-4 py-1 sm:gap-6 sm:px-6">

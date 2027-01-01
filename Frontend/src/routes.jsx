@@ -47,6 +47,7 @@ export const routes = [
       { path: 'settings/hours', lazy: page(() => import('./admin/HoursPage.jsx')) },
       { path: 'settings/delivery', lazy: page(() => import('./admin/DeliveryPage.jsx')) },
       { path: 'settings/restaurant', lazy: page(() => import('./admin/RestaurantPage.jsx')) },
+      { path: 'settings/website', lazy: page(() => import('./admin/WebsitePage.jsx')) },
       { path: 'settings/policies', lazy: page(() => import('./admin/PoliciesPage.jsx')) },
       { path: 'settings/policies/:slug', lazy: page(() => import('./admin/PolicyEditPage.jsx')) },
       { path: 'settings/staff', lazy: page(() => import('./admin/StaffPage.jsx')) },

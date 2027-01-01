@@ -18,6 +18,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 public class Dish {
 
     private static final int MAX_SHOWN_LEFT = 10;
+    private static final int NO_POSITION = 1000;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,6 +37,8 @@ public class Dish {
     private int stockQuantity;
     private int lowStockThreshold;
     private boolean popular;
+    /** Popular dishes with a smaller number come first. */
+    private int popularPosition = NO_POSITION;
     private boolean active;
     private Instant deletedAt;
 
@@ -62,8 +65,16 @@ public class Dish {
         this.pricePaise = details.pricePaise();
         this.veg = details.veg();
         this.lowStockThreshold = details.lowStockThreshold();
-        this.popular = details.popular();
+        if (popular != details.popular()) {
+            setPopular(details.popular() ? NO_POSITION : null);
+        }
         this.active = details.active();
+    }
+
+    /** Null takes it off the popular dishes. */
+    void setPopular(Integer position) {
+        popular = position != null;
+        popularPosition = position == null ? NO_POSITION : position;
     }
 
     void setActive(boolean active) {

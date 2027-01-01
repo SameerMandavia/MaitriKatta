@@ -7,7 +7,7 @@ export default function Testimonials() {
   const { data } = useApi('/api/testimonials');
   if (!data?.items.length) return null;
   return (
-    <Section id="testimonials" title="What people say">
+    <Section id="testimonials">
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {data.items.map((testimonial) => (
           <li key={testimonial.id} className="rounded-3xl border border-coal/15 bg-white p-6">

@@ -29,9 +29,10 @@ public class MenuController {
         return categories.listActive(pageable);
     }
 
+    /** In the order of the menu. Popular dishes alone come in the order that staff gave them. */
     @GetMapping("/dishes")
     PageResponse<DishResponse> dishes(@ParameterObject DishFilter filter,
-            @ParameterObject @PageableDefault(size = 100, sort = {"category.displayOrder", "id"}) Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 100) Pageable pageable) {
         return dishes.searchMenu(filter, pageable);
     }
 

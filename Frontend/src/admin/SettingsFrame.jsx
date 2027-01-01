@@ -1,4 +1,4 @@
-import { Bike, Clock, FileText, History, Save, Store, TriangleAlert, Users } from 'lucide-react';
+import { Bike, Clock, FileText, Globe, History, Save, Store, TriangleAlert, Users } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Dropdown from '../components/Dropdown.jsx';
 import Field from '../components/Field.jsx';
@@ -8,7 +8,7 @@ import OneThing from './OneThing.jsx';
 import { Failure } from './parts.jsx';
 import Top from './Top.jsx';
 
-const PAGES = [['hours', 'Opening hours', Clock], ['delivery', 'Delivery and orders', Bike], ['restaurant', 'Restaurant', Store], ['policies', 'Policy pages', FileText], ['staff', 'Staff', Users], ['activity', 'Activity log', History], ['problems', 'Problems', TriangleAlert]];
+const PAGES = [['hours', 'Opening hours', Clock], ['delivery', 'Delivery and orders', Bike], ['restaurant', 'Restaurant', Store], ['website', 'Website', Globe], ['policies', 'Policy pages', FileText], ['staff', 'Staff', Users], ['activity', 'Activity log', History], ['problems', 'Problems', TriangleAlert]];
 
 /** A settings page, with the list of all of them at its side. Small screens choose from a dropdown. */
 export function SettingsFrame({ title, text, children }) {

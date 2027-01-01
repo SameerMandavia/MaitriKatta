@@ -5,10 +5,16 @@ import com.maitrikatta.api.sms.SmsSender;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.JsonNode;
 
 @RestController
@@ -33,6 +39,17 @@ public class SettingsController {
     @PatchMapping("/api/admin/settings")
     Map<String, Object> update(@RequestBody Map<String, JsonNode> changes) {
         return withServerSettings(settings.update(changes));
+    }
+
+    /** {@code key} is a setting whose name ends in "ImageUrl". */
+    @PostMapping(path = "/api/admin/settings/{key}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    Map<String, Object> setImage(@PathVariable String key, @RequestPart MultipartFile file) {
+        return withServerSettings(settings.changeImage(key, file));
+    }
+
+    @DeleteMapping("/api/admin/settings/{key}/image")
+    Map<String, Object> removeImage(@PathVariable String key) {
+        return withServerSettings(settings.changeImage(key, null));
     }
 
     /** Adds what the website must know but an admin cannot change here. */

@@ -43,7 +43,7 @@ function DishTile({ dish, showPhoto }) {
 export default function PopularDishes({ dishes, loading, error, retry, showPhotos }) {
   if (!loading && !error && dishes.length === 0) return null;
   return (
-    <Section id="popular" title="Popular right now" action={<ButtonLink to="/menu" variant="outline">See the full menu</ButtonLink>}>
+    <Section id="popular" action={<ButtonLink to="/menu" variant="outline">See the full menu</ButtonLink>}>
       {error ? (
         <ErrorNotice message={error.message} onRetry={retry} />
       ) : (

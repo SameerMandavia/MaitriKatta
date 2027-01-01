@@ -13,7 +13,7 @@ export default function Offers({ dishes }) {
   if (!data?.items.length) return null;
   const withPhoto = dishes.filter((dish) => dish.imageUrl);
   return (
-    <Section id="offers" title="Special offers">
+    <Section id="offers">
       <ul className="flex flex-wrap gap-4 sm:gap-5">
         {data.items.map((offer, i) => {
           const dish = offerDish(offer, withPhoto);

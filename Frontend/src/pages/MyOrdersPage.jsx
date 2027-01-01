@@ -9,21 +9,23 @@ import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import Pager from '../components/Pager.jsx';
 import { Stars } from '../components/Stars.jsx';
+import { useSite } from '../context/SiteContext.jsx';
 import { useLive } from '../hooks/useLive.js';
 import { formatPaise, formatStamp } from '../lib/format.js';
-import { arrival, isFinished, STEPS, TRACKING } from '../lib/tracking.js';
+import { arrival, headlineOf, isFinished, STEPS, TRACKING } from '../lib/tracking.js';
 
 const CARD = 'rounded-[2rem] border border-coal/15 bg-white';
 
 const allFinished = (data) => data.items.every(isFinished);
 
 function ActiveOrder({ order }) {
-  const { headline, theme } = TRACKING[order.status];
+  const { settings } = useSite();
+  const { theme } = TRACKING[order.status];
   const step = STEPS.indexOf(order.status);
   return (
     <li className={`relative flex flex-col overflow-hidden ${CARD}`}>
       <div style={{ backgroundColor: theme.bg, color: theme.ink }} className="px-5 pt-5 pb-14 transition-colors duration-700 sm:px-6">
-        <h3 className="text-3xl leading-none font-extrabold">{headline}</h3>
+        <h3 className="text-3xl leading-none font-extrabold">{headlineOf(order, settings)}</h3>
         <p className="mt-2 text-button leading-snug font-bold">{arrival(order).text}</p>
       </div>
       <div className="flex flex-1 flex-col px-5 pb-5 sm:px-6 sm:pb-6">

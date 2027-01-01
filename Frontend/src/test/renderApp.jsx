@@ -28,6 +28,10 @@ export const settings = {
   minOrderValuePaise: 19900,
   maxDeliveryRadiusKm: 5,
   cancellationFeePercent: 30,
+  storyTitle: 'What is a katta?',
+  storyText: 'In Marathi, a कट्टा (katta) is a low wall.\n\nमैत्री means friendship.',
+  storyImageUrl: null,
+  storyImageText: 'Two cups of chai',
   scheduledOrdersEnabled: false,
 };
 
@@ -53,7 +57,7 @@ export function renderApp(path, responses = {}) {
   const fetchMock = vi.fn(async (url, { method, body: sent }) => {
     const { pathname } = new URL(url);
     let answer = all[method === 'GET' ? pathname : `${method} ${pathname}`];
-    if (typeof answer === 'function') answer = answer(sent && JSON.parse(sent));
+    if (typeof answer === 'function') answer = answer(typeof sent === 'string' ? JSON.parse(sent) : sent);
     if (answer === undefined) answer = reply(404, { code: 'NOT_FOUND', message: 'Not found.' });
     const { status, body } = typeof answer.status === 'number' ? answer : reply(200, answer);
     return { ok: status < 400, status, json: async () => body };

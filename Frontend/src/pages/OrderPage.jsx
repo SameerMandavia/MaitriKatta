@@ -1,6 +1,7 @@
 import { Banknote, ListOrdered, Phone, ReceiptText, UtensilsCrossed } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import { WhatsApp } from '../components/Brands.jsx';
 import ButtonLink from '../components/ButtonLink.jsx';
 import CancelOrder from '../components/CancelOrder.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
@@ -20,7 +21,8 @@ import { useLive } from '../hooks/useLive.js';
 import { useWide } from '../hooks/useWide.js';
 import { formatPhone, formatStamp } from '../lib/format.js';
 import { rememberCelebrated, wasCelebrated } from '../lib/celebrated.js';
-import { arrival, isFinished, TRACKING } from '../lib/tracking.js';
+import { arrival, headlineOf, isFinished, TRACKING } from '../lib/tracking.js';
+import { whatsappUrl, wordsOf } from '../lib/website.js';
 import NotFoundPage from './NotFoundPage.jsx';
 
 const CARD = 'min-w-0 rounded-[2rem] border border-coal/15 bg-white p-5 text-coal sm:p-6';
@@ -39,6 +41,7 @@ function CallUs({ children }) {
 }
 
 function Status({ order }) {
+  const { settings } = useSite();
   if (order.status === 'CANCELLED') {
     return (
       <div className="mt-3 text-xl font-bold">
@@ -48,7 +51,7 @@ function Status({ order }) {
       </div>
     );
   }
-  if (order.status === 'DELIVERED') return <p className="mt-3 text-xl font-bold">Thank you for ordering from us.</p>;
+  if (order.status === 'DELIVERED') return <p className="mt-3 text-xl font-bold">{wordsOf(settings, 'trackingThanks')}</p>;
   const { late, text } = arrival(order);
   return (
     <div className="mt-3 text-xl font-bold">
@@ -60,6 +63,7 @@ function Status({ order }) {
 
 export default function OrderPage() {
   const { orderNumber } = useParams();
+  const { settings } = useSite();
   const justPlaced = useLocation().state?.justPlaced;
   const { data: order, error, loading, refresh } = useLive(`/api/orders/${encodeURIComponent(orderNumber)}`, isFinished);
   const wide = useWide();
@@ -78,7 +82,7 @@ export default function OrderPage() {
   if (error?.status === 404) return <NotFoundPage />;
 
   const isNew = justPlaced && order?.status === 'PLACED';
-  const headline = !order ? 'Your order' : isNew ? 'Order placed' : TRACKING[order.status].headline;
+  const headline = !order ? 'Your order' : isNew ? 'Order placed' : headlineOf(order, settings);
   const finished = order && isFinished(order);
   const tracked = order && order.status !== 'CANCELLED';
   const collected = order?.codPaymentStatus === 'COLLECTED';
@@ -136,6 +140,7 @@ export default function OrderPage() {
               <div className="mt-5">
                 <p>Order <strong className="whitespace-nowrap">{orderNumber}</strong>, placed {formatStamp(order.placedAt)}.</p>
                 {!finished && <CallUs>Need to change something? Call</CallUs>}
+                {settings?.whatsappNumber && <p><a href={whatsappUrl(settings.whatsappNumber, `About my order ${orderNumber}: `)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"><WhatsApp /> Ask about this order on WhatsApp</a></p>}
                 <Link to="/policies/cancellation-refund" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Cancellation policy</Link>
               </div>
             </div>

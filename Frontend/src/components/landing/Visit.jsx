@@ -4,6 +4,8 @@ import { useLocation } from 'react-router-dom';
 import { useSite } from '../../context/SiteContext.jsx';
 import { formatDate, formatPhone } from '../../lib/format.js';
 import { dayName, DAYS, describeSlots, groupDays, todayInIndia, upcomingClosedDays } from '../../lib/openingHours.js';
+import { whatsappUrl } from '../../lib/website.js';
+import { WhatsApp } from '../Brands.jsx';
 import { buttonClass } from '../ButtonLink.jsx';
 import ErrorNotice from '../ErrorNotice.jsx';
 import OpenStatus from '../OpenStatus.jsx';
@@ -82,7 +84,7 @@ export default function Visit() {
   const directions = settings && directionsUrl(settings);
 
   return (
-    <Section id="visit" title="Visit us">
+    <Section id="visit">
       {error && <ErrorNotice message={error.message} onRetry={retry} />}
       {!settings && !error && <div aria-busy="true" className="h-96 animate-pulse rounded-[2rem] bg-peach" />}
       <div className={`overflow-hidden rounded-[2rem] border border-coal/15 bg-white ${settings || error ? '' : 'hidden'} ${error ? 'mt-5' : ''}`}>
@@ -108,6 +110,9 @@ export default function Visit() {
                 <a href={directions} target="_blank" rel="noreferrer" className={buttonClass()}>
                   <Navigation aria-hidden="true" className="size-5" /> Get directions
                 </a>
+              )}
+              {settings?.whatsappNumber && (
+                <a href={whatsappUrl(settings.whatsappNumber)} target="_blank" rel="noreferrer" className={buttonClass('outline')}><WhatsApp /> WhatsApp</a>
               )}
               <button
                 type="button"

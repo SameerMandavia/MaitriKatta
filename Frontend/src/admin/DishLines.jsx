@@ -33,11 +33,11 @@ export function DishLine({ line, onChange }) {
   );
 }
 
-/** Finds a dish to add. `taken` are the ids of those that are already there. */
-export function AddDish({ taken, onAdd, autoFocus = false }) {
+/** Finds a dish to add. `taken` are the ids of those that are already there. `soldOutToo` offers dishes that are out of stock. */
+export function AddDish({ taken, onAdd, autoFocus = false, soldOutToo = false }) {
   const { data, error, loading, retry } = useApi('/api/dishes', loadAll);
   const [search, setSearch] = useState('');
-  const left = data?.filter((dish) => dish.inStock && !taken.includes(dish.id)) ?? [];
+  const left = data?.filter((dish) => (soldOutToo || dish.inStock) && !taken.includes(dish.id)) ?? [];
   const found = search.trim() ? left.filter((dish) => searchDishes(left, search).dishes.has(dish)) : left;
   const add = (dish) => {
     setSearch('');
@@ -60,7 +60,7 @@ export function AddDish({ taken, onAdd, autoFocus = false }) {
       />
       {loading && <p className="mt-2">Loading the menu…</p>}
       {error && <p role="alert" className="mt-2 font-semibold text-chilli">{error.message} <button type="button" onClick={retry} className={LINK}>Try again</button></p>}
-      {data && found.length === 0 && <p className="mt-2">No dish in stock has this name.</p>}
+      {data && found.length === 0 && <p className="mt-2">No {soldOutToo ? 'other dish' : 'dish in stock'} has this name.</p>}
       {found.length > 0 && (
         <ul aria-label="Dishes to add" className="mt-2 max-h-56 overflow-y-auto overscroll-contain rounded-2xl border border-coal/15 p-1">
           {found.map((dish) => (

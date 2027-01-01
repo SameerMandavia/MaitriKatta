@@ -15,6 +15,39 @@ public enum SettingKey {
     RESTAURANT_NAME("restaurantName", SettingType.text(1, 100), "Maitri Katta"),
     ANNOUNCEMENT_TEXT("announcementText", SettingType.text(0, 200), "Free delivery within 1 km of the restaurant"),
 
+    MARATHI_NAME("marathiName", SettingType.text(0, 40), "मैत्री कट्टा"),
+    LOGO_IMAGE_URL("logoImageUrl", SettingType.IMAGE, ""),
+    TAGLINE("tagline", SettingType.text(1, 70), "Hot Indian food, delivered to your door"),
+
+    HOME_SECTIONS("homeSections", SettingType.sections(HomeSections.IDS), HomeSections.ALL_SHOWN),
+    CATEGORIES_TITLE("categoriesTitle", SettingType.text(1, 60), "What are you hungry for?"),
+    POPULAR_TITLE("popularTitle", SettingType.text(1, 60), "Popular right now"),
+    OFFERS_TITLE("offersTitle", SettingType.text(1, 60), "Special offers"),
+    STORY_TITLE("storyTitle", SettingType.text(1, 60), "What is a katta?"),
+    TESTIMONIALS_TITLE("testimonialsTitle", SettingType.text(1, 60), "What people say"),
+    VISIT_TITLE("visitTitle", SettingType.text(1, 60), "Visit us"),
+    STORY_TEXT("storyText", SettingType.text(1, 2000), """
+            In Marathi, a कट्टा (katta) is the low wall or stone step where friends stop to sit and talk. Nobody plans \
+            it. Someone brings tea, someone brings samosas, and an hour goes by.
+
+            मैत्री (maitri) means friendship. We named our kitchen after both, and we cook the food we would want to \
+            share there."""),
+    // Empty while the photo that came with the website is shown
+    STORY_IMAGE_URL("storyImageUrl", SettingType.IMAGE, ""),
+    STORY_IMAGE_TEXT("storyImageText", SettingType.text(0, 150), "Two cups of milky chai on a woven mat"),
+
+    TRACKING_PLACED("trackingPlaced", SettingType.text(1, 60), "We have your order"),
+    TRACKING_PREPARING("trackingPreparing", SettingType.text(1, 60), "Your food is being cooked"),
+    TRACKING_OUT_FOR_DELIVERY("trackingOutForDelivery", SettingType.text(1, 60), "On its way to you"),
+    TRACKING_DELIVERED("trackingDelivered", SettingType.text(1, 60), "Enjoy your food"),
+    TRACKING_THANKS("trackingThanks", SettingType.text(0, 200), "Thank you for ordering from us."),
+
+    SHARE_TITLE("shareTitle", SettingType.text(1, 60), "Indian food, delivered"),
+    SHARE_TEXT("shareText", SettingType.text(1, 200), "Order curries, biryani, breads and sweets online. Cooked to "
+            + "order, delivered to your door, and paid for in cash on delivery."),
+    SHARE_IMAGE_URL("shareImageUrl", SettingType.IMAGE, ""),
+    WHATSAPP_NUMBER("whatsappNumber", SettingType.optional(SettingType.phone()), ""),
+
     RESTAURANT_ADDRESS("restaurantAddress", SettingType.text(0, 300), ""),
     // No default: a made-up location would silently produce wrong delivery fees.
     RESTAURANT_LATITUDE("restaurantLatitude", SettingType.optional(SettingType.decimal("6", "38", 6)), ""),
@@ -57,6 +90,10 @@ public enum SettingKey {
 
     public String key() {
         return key;
+    }
+
+    boolean isImage() {
+        return type == SettingType.IMAGE;
     }
 
     SettingType type() {

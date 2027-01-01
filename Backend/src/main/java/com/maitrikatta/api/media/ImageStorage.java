@@ -7,9 +7,12 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -62,6 +65,12 @@ public class ImageStorage {
     /** Deletes an uploaded image once the current transaction commits. */
     public void deleteOnCommit(String storedPath) {
         afterTransaction(storedPath, null);
+    }
+
+    /** The file of an uploaded image. Empty when it is gone. */
+    public Optional<Resource> open(String storedPath) {
+        return Optional.of(storedPath).filter(ImageStorage::isUpload).<Resource>map(
+                path -> new FileSystemResource(toFile(path))).filter(Resource::isReadable);
     }
 
     public String publicUrl(String storedPath) {

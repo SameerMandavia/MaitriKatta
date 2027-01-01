@@ -9,7 +9,10 @@ import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -34,6 +37,11 @@ interface SettingType {
     }
 
     JsonMapper JSON = JsonMapper.builder().build();
+
+    /** An uploaded photo. Empty, and null in responses, while there is none. */
+    SettingType IMAGE = of(input -> {
+        throw new InvalidSetting("Upload a photo instead.");
+    }, stored -> stored.isEmpty() ? null : stored);
 
     static SettingType text(int minLength, int maxLength) {
         return of(input -> {
@@ -177,6 +185,23 @@ interface SettingType {
             }
             ArrayNode result = JSON.createArrayNode();
             days.forEach((date, reason) -> result.addObject().put("date", date.toString()).put("reason", reason));
+            return JSON.writeValueAsString(result);
+        }, JSON::readTree);
+    }
+
+    /** {@code [{"id": "offers", "shown": true}, ...]} with every part of the homepage once. The first one cannot move. */
+    static SettingType sections(List<String> ids) {
+        return of(input -> {
+            String message = "Give every part of the homepage once.";
+            require(input.isArray() && input.size() == ids.size(), message);
+            Set<String> seen = new HashSet<>();
+            ArrayNode result = JSON.createArrayNode();
+            for (JsonNode part : input) {
+                String id = part.path("id").asString("");
+                require(ids.contains(id) && seen.add(id) && part.path("shown").isBoolean(), message);
+                result.addObject().put("id", id).put("shown", part.path("shown").booleanValue());
+            }
+            require(input.get(0).path("id").asString("").equals(ids.get(0)), message);
             return JSON.writeValueAsString(result);
         }, JSON::readTree);
     }

@@ -28,7 +28,7 @@ export function restaurantData(settings, siteUrl) {
     ...(settings.restaurantAddress && { address: { '@type': 'PostalAddress', streetAddress: settings.restaurantAddress.replace(/\s*\n\s*/g, ', '), addressCountry: 'IN' } }),
     ...(settings.restaurantPhone && { telephone: settings.restaurantPhone }),
     ...(latitude != null && longitude != null && { geo: { '@type': 'GeoCoordinates', latitude, longitude } }),
-    ...(siteUrl && { url: `${siteUrl}/`, menu: `${siteUrl}/menu`, image: `${siteUrl}/images/share.jpg` }),
+    ...(siteUrl && { url: `${siteUrl}/`, menu: `${siteUrl}/menu`, image: settings.shareImageUrl ?? `${siteUrl}/images/share.jpg` }),
     sameAs: [settings.instagramUrl, settings.facebookUrl].filter(Boolean),
   };
 }

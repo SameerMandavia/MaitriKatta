@@ -47,6 +47,13 @@ public class AdminDishController {
         return dishes.get(id);
     }
 
+    /** Replaces the popular dishes, in the order of the homepage. */
+    @PutMapping("/popular")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void setTop(@Valid @RequestBody TopDishesRequest body) {
+        dishes.setTop(body.ids());
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     AdminDishResponse create(@Valid @RequestBody DishRequest body) {

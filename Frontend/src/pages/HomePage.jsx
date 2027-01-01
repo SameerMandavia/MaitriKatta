@@ -1,4 +1,8 @@
-import { useCallback, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { WhatsApp } from '../components/Brands.jsx';
+import { useSite } from '../context/SiteContext.jsx';
+import { homeParts, whatsappUrl, wordsOf } from '../lib/website.js';
 import { useApi } from '../hooks/useApi.js';
 import { soldOutLast } from '../lib/menu.js';
 import PageMeta from '../components/PageMeta.jsx';
@@ -13,22 +17,38 @@ import Testimonials from '../components/landing/Testimonials.jsx';
 import Visit from '../components/landing/Visit.jsx';
 
 export default function HomePage() {
+  const { settings, error } = useSite();
+  const { hash } = useLocation();
   const { data, ...popular } = useApi('/api/dishes?popular=true&size=8');
   const dishes = soldOutLast(data?.items ?? []);
   const [largeLoaded, setLargeLoaded] = useState(false);
   const onLargeLoaded = useCallback(() => setLargeLoaded(true), []);
+  // Which parts there are is not known before the settings are
+  const ready = Boolean(settings || error);
+  const waited = useRef(!ready);
+  useEffect(() => {
+    if (ready && waited.current && hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [ready, hash]);
+  const parts = {
+    facts: <Facts />,
+    categories: <Categories ready={largeLoaded} />,
+    popular: <PopularDishes dishes={dishes} {...popular} showPhotos={largeLoaded} />,
+    offers: <Offers dishes={dishes} />,
+    story: <Story />,
+    testimonials: <Testimonials />,
+    visit: <Visit />,
+  };
   return (
     <>
-      <PageMeta description="Order curries, biryani, breads and sweets online. Cooked to order, delivered to your door, and paid for in cash on delivery." />
+      <PageMeta description={wordsOf(settings, 'shareText')} />
       <RestaurantData />
       <Hero dishes={dishes.filter((dish) => dish.inStock)} loading={popular.loading} largeLoaded={largeLoaded} onLargeLoaded={onLargeLoaded} />
-      <Facts />
-      <Categories ready={largeLoaded} />
-      <PopularDishes dishes={dishes} {...popular} showPhotos={largeLoaded} />
-      <Offers dishes={dishes} />
-      <Story />
-      <Testimonials />
-      <Visit />
+      {ready ? homeParts(settings).map(({ id, shown }) => shown && <Fragment key={id}>{parts[id]}</Fragment>) : <div className="h-screen" />}
+      {settings?.whatsappNumber && (
+        <a href={whatsappUrl(settings.whatsappNumber)} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp" className="fixed right-4 bottom-[calc(var(--tabs)+0.75rem)] z-30 grid size-14 place-items-center rounded-full bg-leaf text-white shadow-soft transition-transform duration-200 hover:scale-105 lg:right-6 lg:bottom-6">
+          <WhatsApp className="size-7" />
+        </a>
+      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 package com.maitrikatta.api.menu;
 
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +25,11 @@ public interface DishRepository extends JpaRepository<Dish, Long>, JpaSpecificat
     @Override
     @EntityGraph(attributePaths = "category")
     Page<Dish> findAll(Specification<Dish> filter, Pageable pageable);
+
+    @Query("select d.id from Dish d where d.popular = true and d.deletedAt is null")
+    List<Long> findPopularIds();
+
+    List<Dish> findByPopularTrueAndDeletedAtIsNullOrderByPopularPositionAscCategoryDisplayOrderAscIdAsc();
 
     boolean existsByCategoryId(Long categoryId);
 }

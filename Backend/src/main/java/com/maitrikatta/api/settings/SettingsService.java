@@ -4,24 +4,29 @@ import com.maitrikatta.api.audit.AuditAction;
 import com.maitrikatta.api.audit.AuditService;
 import com.maitrikatta.api.common.ApiException;
 import com.maitrikatta.api.delivery.GeoPoint;
+import com.maitrikatta.api.media.ImageStorage;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.JsonNode;
 
 @Service
 public class SettingsService {
 
     private final SiteSettingRepository repository;
+    private final ImageStorage images;
     private final AuditService audit;
 
-    SettingsService(SiteSettingRepository repository, AuditService audit) {
+    SettingsService(SiteSettingRepository repository, ImageStorage images, AuditService audit) {
         this.repository = repository;
+        this.images = images;
         this.audit = audit;
     }
 
@@ -82,14 +87,38 @@ public class SettingsService {
             throw ApiException.validation(errors);
         }
 
-        after.forEach((key, value) -> {
-            String old = before.get(key);
-            if (!value.equals(old)) {
-                repository.save(new SiteSetting(key.key(), value));
-                audit.record(AuditAction.SETTING_UPDATED, "SiteSetting", key.key(), old, value);
-            }
-        });
+        after.forEach((key, value) -> save(key, before.get(key), value));
         return toResponse(after);
+    }
+
+    /** Replaces one of the photos of the website, or goes back to the one that came with it when {@code file} is null. */
+    @Transactional
+    public Map<String, Object> changeImage(String name, MultipartFile file) {
+        SettingKey key = Optional.ofNullable(SettingKey.find(name)).filter(SettingKey::isImage)
+                .orElseThrow(() -> ApiException.notFound("This photo does not exist."));
+        Map<SettingKey, String> values = loadStored();
+        String old = values.get(key);
+        if (file != null) {
+            values.put(key, images.replace(old, file));
+        } else {
+            images.deleteOnCommit(old);
+            values.put(key, "");
+        }
+        save(key, old, values.get(key));
+        return toResponse(values);
+    }
+
+    /** Where an uploaded photo is stored. Empty when there is none. */
+    @Transactional(readOnly = true)
+    public Optional<String> imagePath(SettingKey key) {
+        return Optional.of(loadStored().get(key)).filter(path -> !path.isEmpty());
+    }
+
+    private void save(SettingKey key, String old, String value) {
+        if (!value.equals(old)) {
+            repository.save(new SiteSetting(key.key(), value));
+            audit.record(AuditAction.SETTING_UPDATED, "SiteSetting", key.key(), old, value);
+        }
     }
 
     private static void checkCombinations(Map<SettingKey, String> values, Map<String, String> errors) {
@@ -118,9 +147,10 @@ public class SettingsService {
         return values;
     }
 
-    private static Map<String, Object> toResponse(Map<SettingKey, String> stored) {
+    private Map<String, Object> toResponse(Map<SettingKey, String> stored) {
         Map<String, Object> response = new LinkedHashMap<>();
-        stored.forEach((key, value) -> response.put(key.key(), key.type().fromStored(value)));
+        stored.forEach((key, value) -> response.put(key.key(), key.isImage() && !value.isEmpty()
+                ? images.publicUrl(value) : key.type().fromStored(value)));
         return response;
     }
 }

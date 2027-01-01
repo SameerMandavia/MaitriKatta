@@ -5,14 +5,14 @@ import { offerDish } from '../lib/offerDish.js';
 import { closingTime, groupDays } from '../lib/openingHours.js';
 import { page, renderApp, reply, settings } from './renderApp.jsx';
 
-const popular = () => within(screen.getByRole('region', { name: 'Popular right now' }));
+const popular = async () => within(await screen.findByRole('region', { name: 'Popular right now' }));
 const hero = () => within(screen.getByRole('region', { name: 'Popular dishes on a turntable' }));
 const dish = (id, name, more) => ({ id, name, description: `About ${name}`, pricePaise: 10000, veg: true, inStock: true, imageUrl: '/x.jpg', ...more });
 
 describe('landing page', () => {
   it('shows popular dishes with price, veg mark and stock', async () => {
     renderApp('/');
-    const tile = (await popular().findByRole('heading', { name: 'Paneer Tikka' })).closest('li');
+    const tile = (await (await popular()).findByRole('heading', { name: 'Paneer Tikka' })).closest('li');
     expect(tile).toHaveTextContent('₹249.50');
     expect(within(tile).getByRole('button', { name: /Sold out/ })).toBeDisabled();
     expect(within(tile).getByRole('img', { name: 'Veg' })).toBeInTheDocument();
@@ -20,7 +20,7 @@ describe('landing page', () => {
 
   it('leaves out offers and testimonials when there are none', async () => {
     renderApp('/');
-    await popular().findByText('Paneer Tikka');
+    await (await popular()).findByText('Paneer Tikka');
     expect(screen.queryByRole('heading', { name: 'Special offers' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What people say' })).not.toBeInTheDocument();
   });
@@ -57,7 +57,7 @@ describe('landing page', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Something broke.');
     await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
-    expect(await popular().findByText('Dal Tadka')).toBeInTheDocument();
+    expect(await (await popular()).findByText('Dal Tadka')).toBeInTheDocument();
   });
 
   it('shows split shifts, closed weekdays and only future closed days', async () => {
@@ -136,7 +136,7 @@ describe('contact form', () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Message' }), 'Hello');
     await userEvent.click(screen.getByRole('button', { name: 'Send message' }));
   };
-  const open = () => userEvent.click(screen.getByRole('button', { name: 'Write to us' }));
+  const open = async () => userEvent.click(await screen.findByRole('button', { name: 'Write to us' }));
   const posts = (fetchMock) => fetchMock.mock.calls.filter(([, { method }]) => method === 'POST');
 
   it('checks the fields before sending and focuses the first mistake', async () => {

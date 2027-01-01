@@ -1,14 +1,15 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { useSite } from '../../context/SiteContext.jsx';
 import { HERO_SIZES } from '../../lib/early.js';
 import { formatPaise } from '../../lib/format.js';
 import { photoOf } from '../../lib/menu.js';
+import { wordsOf } from '../../lib/website.js';
 import AddToCartButton from '../AddToCartButton.jsx';
 import ButtonLink from '../ButtonLink.jsx';
 import Photo from '../Photo.jsx';
 import VegMark from '../VegMark.jsx';
 
-const TAGLINE = 'Hot Indian food, delivered to your door';
 const SWIPE_PX = 45;
 const COLD = ['desserts', 'beverages'];
 const ARROW = 'grid size-12 lg:size-14 cursor-pointer place-items-center rounded-full border border-white/80 glass text-coal shadow-soft transition-transform duration-200 hover:scale-110 active:scale-95';
@@ -54,6 +55,8 @@ function DishName({ name }) {
  * gets the connection to itself; the other ones follow once it is `largeLoaded`.
  */
 export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
+  const { settings, error } = useSite();
+  const tagline = settings || error ? wordsOf(settings, 'tagline') : '\u00a0'; // keeps its line until the words are known
   // Counts turns without wrapping, so that the wheel never spins back the long way round
   const [at, setAt] = useState(0);
   const photoRef = useRef(null);
@@ -85,14 +88,14 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
         <div className="w-[52%] lg:w-[46%]">
           {loading && (
             <div aria-busy="true">
-              <h1 className="text-button leading-tight font-bold sm:text-2xl">{TAGLINE}</h1>
+              <h1 className="text-button leading-tight font-bold sm:text-2xl">{tagline}</h1>
               <div className="mt-6 h-32 w-4/5 animate-pulse rounded-3xl bg-white/35 lg:h-44" />
               <div className="mt-6 h-32 w-3/5 animate-pulse rounded-3xl bg-white/35" />
             </div>
           )}
           {dish && (
             <>
-              <h1 className="text-button leading-tight font-bold sm:text-2xl">{TAGLINE}</h1>
+              <h1 className="text-button leading-tight font-bold sm:text-2xl">{tagline}</h1>
               <div aria-live="polite" className="mt-3">
                 <DishName key={at} name={dish.name} />
                 <p className="mt-4 min-h-[3.2em] max-w-md max-lg:hidden text-xl leading-snug font-bold">{dish.description}</p>
@@ -114,7 +117,7 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
           )}
           {!dish && !loading && (
             <>
-              <h1 className="text-[clamp(2rem,6vw,5.75rem)] leading-[0.95] font-extrabold tracking-tight">{TAGLINE}</h1>
+              <h1 className="text-[clamp(2rem,6vw,5.75rem)] leading-[0.95] font-extrabold tracking-tight">{tagline}</h1>
               <div className="mt-8 flex flex-wrap gap-3">
                 <ButtonLink to="/menu">Order Now</ButtonLink>
                 <ButtonLink to="/menu" variant="outline">View Menu</ButtonLink>

@@ -3,6 +3,7 @@ import { APRICOT, DARK, GREEN, GREY, ORANGE, YELLOW } from '../lib/colours.js';
 import { formatDay, formatPaise, formatStamp } from '../lib/format.js';
 import { DAYS, dayName, describeSlots } from '../lib/openingHours.js';
 import { REASONS } from './stock.js';
+import { PART_NAMES } from './website.js';
 
 /** What the log can be narrowed down to. The server is asked for the actions of a group. */
 export const GROUPS = {
@@ -10,7 +11,7 @@ export const GROUPS = {
   menu: {
     label: 'Menu and stock',
     theme: YELLOW,
-    actions: ['CATEGORY_CREATED', 'CATEGORY_UPDATED', 'CATEGORY_DELETED', 'DISH_CREATED', 'DISH_UPDATED', 'DISH_PRICE_CHANGED', 'DISH_DELETED', 'STOCK_CHANGED'],
+    actions: ['CATEGORY_CREATED', 'CATEGORY_UPDATED', 'CATEGORY_DELETED', 'DISH_CREATED', 'DISH_UPDATED', 'DISH_PRICE_CHANGED', 'DISH_DELETED', 'TOP_DISHES_CHANGED', 'STOCK_CHANGED'],
   },
   offers: { label: 'Offers', theme: GREEN, actions: ['PROMO_CODE_CREATED', 'PROMO_CODE_UPDATED', 'OFFER_CREATED', 'OFFER_UPDATED', 'OFFER_DELETED'] },
   customers: {
@@ -32,7 +33,12 @@ const SETTINGS = {
   deliveryFeePerKmPaise: 'Delivery fee per km', minOrderValuePaise: 'Smallest order', maxDeliveryRadiusKm: 'Farthest delivery (km)',
   estimatedDeliveryMinutes: 'Delivery time (minutes)', maxQuantityPerItem: 'Most portions of one dish', gstRatePercent: 'GST (%)',
   cancellationFeePercent: 'Cancellation fee (%)', scheduledOrdersEnabled: 'Orders for later',
-  ordersPausedUntil: 'Pause of new orders',
+  ordersPausedUntil: 'Pause of new orders', marathiName: 'Name in Marathi', logoImageUrl: 'Logo', tagline: 'Line above the turntable',
+  homeSections: 'Parts of the homepage', categoriesTitle: 'Heading of the categories', popularTitle: 'Heading of the top dishes', offersTitle: 'Heading of the offers',
+  storyTitle: 'Heading of the story', testimonialsTitle: 'Heading of the quotes', visitTitle: 'Heading of the opening hours', storyText: 'Story', storyImageUrl: 'Photo of the story',
+  storyImageText: 'Description of the story photo', trackingPlaced: 'Order message: placed', trackingPreparing: 'Order message: cooking', trackingOutForDelivery: 'Order message: on its way',
+  trackingDelivered: 'Order message: delivered', trackingThanks: 'Order message: thank you', shareTitle: 'Title for shared links', shareText: 'Text for shared links',
+  shareImageUrl: 'Picture for shared links', whatsappNumber: 'WhatsApp number',
 };
 /** Settings that are newer than this page still read as words. */
 const settingName = (key) => SETTINGS[key] ?? key.replace(/([A-Z])/g, ' $1').toLowerCase();
@@ -68,6 +74,7 @@ export function describe({ action, entityId: id, actorId, oldValue: old, newValu
     case 'DISH_UPDATED': return say('changed the dish', dish, '', `/admin/menu/${id}`);
     case 'DISH_PRICE_CHANGED': return say('changed the price of', dish, '', `/admin/menu/${id}`);
     case 'DISH_DELETED': return say('deleted the dish', dish);
+    case 'TOP_DISHES_CHANGED': return say('changed the', 'top dishes', '', '/admin/settings/website');
     case 'STOCK_CHANGED': return say('changed the stock of', found(/^(.*): \d+ \(/s, now) ?? dish, '', `/admin/menu/${id}`);
     case 'PROMO_CODE_CREATED': return say('added the promo code', code, '', `/admin/offers/codes/${id}`);
     case 'PROMO_CODE_UPDATED': return say('changed the promo code', code, '', `/admin/offers/codes/${id}`);
@@ -103,11 +110,13 @@ export function describe({ action, entityId: id, actorId, oldValue: old, newValu
 function settingLines(key, value) {
   if (value === null) return [];
   if (key === 'ordersPausedUntil') return value ? [`Until ${formatStamp(value)}`] : [];
+  if (key.endsWith('ImageUrl')) return [value ? 'Your own picture' : 'The standard picture'];
   if (value === '') return ['Empty'];
   if (key.endsWith('Paise')) return [formatPaise(Number(value))];
   if (value === 'true' || value === 'false') return [value === 'true' ? 'Yes' : 'No'];
   try {
     if (key === 'openingHours') return DAYS.map((day) => `${dayName(day)}: ${describeSlots(JSON.parse(value)[day])}`);
+    if (key === 'homeSections') return JSON.parse(value).map(({ id, shown }, i) => `${i + 1}. ${PART_NAMES[id] ?? id}${shown ? '' : ' (hidden)'}`);
     if (key === 'closedDays') {
       const days = JSON.parse(value).map(({ date, reason }) => `${formatDay(date)}${reason ? `: ${reason}` : ''}`);
       return days.length ? days : ['None'];

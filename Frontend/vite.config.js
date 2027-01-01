@@ -9,21 +9,42 @@ import { photoCopiesPlugin } from './vite-photos.js';
 const PUBLIC_PAGES = ['/', '/menu', '/policies/terms', '/policies/privacy', '/policies/cancellation-refund'];
 const PRIVATE_PAGES = ['/admin', '/cart', '/checkout', '/orders', '/profile'];
 
-/** Adds what needs the full address of the website: the picture of link previews, sitemap.xml and robots.txt. */
-function seoFiles(siteUrl) {
+const SETTINGS_WAIT_MS = 5000;
+
+/** Puts the words that staff chose for shared links into the page, as they are when the website is built. */
+async function withShareWords(html, apiUrl) {
+  const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+  const { restaurantName, shareTitle, shareText } = await fetch(`${apiUrl}/api/settings`, { signal: AbortSignal.timeout(SETTINGS_WAIT_MS) }).then((response) => response.json());
+  if (!restaurantName || !shareTitle || !shareText) throw new Error('The API has no words for shared links');
+  const title = escape(`${restaurantName} | ${shareTitle}`);
+  return html
+    .replace(/(<title data-default>)[^<]*/, (_, tag) => tag + title)
+    .replace(/(property="og:title" content=")[^"]*/, (_, tag) => tag + title)
+    .replace(/((?:name="description"|property="og:description") content=")[^"]*/g, (_, tag) => tag + escape(shareText));
+}
+
+/** Adds what needs the full address of the website: the words and picture of link previews, sitemap.xml and robots.txt. */
+function seoFiles(siteUrl, apiUrl) {
   const tag = (attrs) => ({ tag: 'meta', attrs: { 'data-default': true, ...attrs }, injectTo: 'head' });
   return {
     name: 'seo-files',
-    transformIndexHtml: () =>
-      siteUrl
-        ? [
-            tag({ property: 'og:url', content: `${siteUrl}/` }),
-            tag({ property: 'og:image', content: `${siteUrl}/images/share.jpg` }),
-            tag({ property: 'og:image:width', content: '1200' }),
-            tag({ property: 'og:image:height', content: '630' }),
-            tag({ name: 'twitter:card', content: 'summary_large_image' }),
-          ]
-        : [],
+    async transformIndexHtml(html) {
+      if (!siteUrl) return [];
+      const words = await withShareWords(html, apiUrl).catch((error) => {
+        console.warn(`Shared links keep the standard words, as the settings could not be read: ${error.message}`);
+        return html;
+      });
+      return {
+        html: words,
+        tags: [
+          tag({ property: 'og:url', content: `${siteUrl}/` }),
+          tag({ property: 'og:image', content: `${apiUrl}/api/restaurant/share-picture` }),
+          tag({ property: 'og:image:width', content: '1200' }),
+          tag({ property: 'og:image:height', content: '630' }),
+          tag({ name: 'twitter:card', content: 'summary_large_image' }),
+        ],
+      };
+    },
     generateBundle() {
       const robots = ['User-agent: *', ...PRIVATE_PAGES.map((path) => `Disallow: ${path}`)];
       if (siteUrl) {
@@ -81,7 +102,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       photoCopiesPlugin(),
       firstLines(apiUrl),
-      seoFiles(siteUrl.replace(/\/+$/, '')),
+      seoFiles(siteUrl.replace(/\/+$/, ''), apiUrl),
     ],
     // The backend only accepts its configured origin, so do not drift to another port
     server: { port: 5173, strictPort: true },

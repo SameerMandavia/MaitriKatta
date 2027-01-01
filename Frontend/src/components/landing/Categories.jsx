@@ -13,7 +13,7 @@ export default function Categories({ ready }) {
   const categories = groupByCategory(data ?? []);
   if (error || (data && categories.length === 0)) return null;
   return (
-    <Section id="categories" title="What are you hungry for?">
+    <Section id="categories">
       <ul aria-busy={!data} className={LIST}>
         {!data && Array.from({ length: 6 }, (_, i) => (
           <li key={i} className="grid animate-pulse justify-items-center gap-2"><div className={`plate bg-peach ${PLATE}`} /><div className="h-6 w-20 rounded-full bg-peach" /></li>

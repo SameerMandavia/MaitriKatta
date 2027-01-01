@@ -1,16 +1,20 @@
 import { GREEN, GREY, ORANGE } from './colours.js';
 import { formatClock, formatDateTime } from './format.js';
+import { wordsOf } from './website.js';
 
 /** The steps of an order as its customer sees them, with the colours of the page at each step. */
 export const STEPS = ['PLACED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
 
 export const TRACKING = {
-  PLACED: { headline: 'We have your order', label: 'Placed', theme: ORANGE },
-  PREPARING: { headline: 'Your food is being cooked', label: 'Cooking', theme: ORANGE },
-  OUT_FOR_DELIVERY: { headline: 'On its way to you', label: 'On its way', theme: ORANGE },
-  DELIVERED: { headline: 'Enjoy your food', label: 'Delivered', theme: GREEN },
-  CANCELLED: { headline: 'Order cancelled', label: 'Cancelled', theme: GREY },
+  PLACED: { words: 'trackingPlaced', label: 'Placed', theme: ORANGE },
+  PREPARING: { words: 'trackingPreparing', label: 'Cooking', theme: ORANGE },
+  OUT_FOR_DELIVERY: { words: 'trackingOutForDelivery', label: 'On its way', theme: ORANGE },
+  DELIVERED: { words: 'trackingDelivered', label: 'Delivered', theme: GREEN },
+  CANCELLED: { label: 'Cancelled', theme: GREY },
 };
+
+/** What the customer reads in large letters. Staff choose the words, except for a cancelled order. */
+export const headlineOf = (order, settings) => (order.status === 'CANCELLED' ? 'Order cancelled' : wordsOf(settings, TRACKING[order.status].words));
 
 export const isFinished = (order) => ['DELIVERED', 'CANCELLED'].includes(order.status);
 

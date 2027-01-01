@@ -14,6 +14,12 @@ class SettingTypeTest {
     @ParameterizedTest
     @EnumSource(SettingKey.class)
     void everyDefaultIsReadableAndValid(SettingKey key) {
+        if (key.isImage()) { // only an upload may set these
+            assertThat(key.type().fromStored(key.defaultValue())).isNull();
+            assertThatThrownBy(() -> store(key, "\"https://evil.example/x.jpg\""))
+                    .isInstanceOf(SettingType.InvalidSetting.class);
+            return;
+        }
         Object value = key.type().fromStored(key.defaultValue());
         assertThat(store(key, SettingType.JSON.writeValueAsString(value))).isEqualTo(key.defaultValue());
     }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useApi } from '../hooks/useApi.js';
+import { useLastData } from '../hooks/useLastData.js';
 import { api } from '../lib/api.js';
 
 const SiteContext = createContext(null);
@@ -8,6 +9,7 @@ const STATUS_REFRESH_MS = 60_000;
 /** Site-wide data: admin-managed settings, and whether the restaurant is open right now. */
 export function SiteProvider({ children }) {
   const settings = useApi('/api/settings');
+  const last = useLastData(settings.data); // stays while changed settings are loaded again
   const [status, setStatus] = useState(null);
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export function SiteProvider({ children }) {
   }, []);
 
   return (
-    <SiteContext value={{ settings: settings.data, error: settings.error, retry: settings.retry, status, setStatus }}>
+    <SiteContext value={{ settings: last, error: settings.error, retry: settings.retry, status, setStatus }}>
       {children}
     </SiteContext>
   );

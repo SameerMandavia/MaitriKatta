@@ -9,9 +9,14 @@ import com.maitrikatta.api.common.SafeSort;
 import com.maitrikatta.api.common.TextSanitizer;
 import com.maitrikatta.api.media.ImageStorage;
 import com.maitrikatta.api.stock.StockService;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +27,8 @@ public class DishService {
 
     private static final Set<String> PUBLIC_SORT_FIELDS = Set.of("id", "name", "pricePaise", "category.displayOrder");
     private static final Set<String> ADMIN_SORT_FIELDS = Set.of("id", "name", "pricePaise", "category.displayOrder",
-            "stockQuantity", "createdAt", "updatedAt");
+            "stockQuantity", "createdAt", "updatedAt", "popularPosition");
+    private static final Sort MENU_ORDER = Sort.by("category.displayOrder", "id");
 
     private final DishRepository dishes;
     private final CategoryRepository categories;
@@ -43,8 +49,11 @@ public class DishService {
 
     @Transactional(readOnly = true)
     public PageResponse<DishResponse> searchMenu(DishFilter filter, Pageable pageable) {
-        return PageResponse.of(dishes.findAll(filter.toSpecification().and(DishFilter.onPublicMenu()),
-                SafeSort.restrict(pageable, PUBLIC_SORT_FIELDS)), mapper::toPublicResponse);
+        Pageable safe = pageable.getSort().isSorted() ? SafeSort.restrict(pageable, PUBLIC_SORT_FIELDS)
+                : PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                        Boolean.TRUE.equals(filter.popular()) ? Sort.by("popularPosition").and(MENU_ORDER) : MENU_ORDER);
+        return PageResponse.of(dishes.findAll(filter.toSpecification().and(DishFilter.onPublicMenu()), safe),
+                mapper::toPublicResponse);
     }
 
     @Transactional(readOnly = true)
@@ -109,6 +118,32 @@ public class DishService {
         dish.setActive(active);
         auditUpdate(dish, before);
         return mapper.toAdminResponse(dish);
+    }
+
+    /** Exactly these dishes are popular afterwards, in this order. */
+    @Transactional
+    public void setTop(List<Long> ids) {
+        // Sorted by id, so that two admins at the same moment lock them in the same order
+        TreeSet<Long> all = new TreeSet<>(ids);
+        all.addAll(dishes.findPopularIds());
+        List<Dish> locked = all.stream().map(this::findForUpdate).toList();
+        String old = names(topDishes());
+        locked.forEach(dish -> {
+            int position = ids.indexOf(dish.getId());
+            dish.setPopular(position < 0 ? null : position);
+        });
+        String now = names(topDishes());
+        if (!old.equals(now)) {
+            audit.record(AuditAction.TOP_DISHES_CHANGED, "Dish", "top", old, now);
+        }
+    }
+
+    private List<Dish> topDishes() {
+        return dishes.findByPopularTrueAndDeletedAtIsNullOrderByPopularPositionAscCategoryDisplayOrderAscIdAsc();
+    }
+
+    private static String names(List<Dish> list) {
+        return list.stream().map(Dish::getName).collect(Collectors.joining(", "));
     }
 
     @Transactional

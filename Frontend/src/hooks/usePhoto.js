@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
-import { squarePhoto } from '../lib/squarePhoto.js';
+import { cutPhoto } from '../lib/cutPhoto.js';
 
 /** A photo that was chosen but not saved yet. `url` previews it. */
 export function usePhoto(firstError) {
@@ -12,7 +12,7 @@ export function usePhoto(firstError) {
     const [file] = event.target.files;
     event.target.value = ''; // lets the same file be chosen again
     if (!file) return;
-    const small = await squarePhoto(file);
+    const small = await cutPhoto(file);
     setError(null);
     setPhoto({ file: small, url: URL.createObjectURL(small) });
   };
