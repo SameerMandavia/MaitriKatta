@@ -17,7 +17,7 @@ import { indiaDay } from '../lib/indiaDays.js';
 import { showToast } from '../lib/toast.js';
 import { canRestore, changes, describe, groupOf, GROUPS } from './activity.js';
 import { CARD, LINK } from './buttons.js';
-import Pages from './Pages.jsx';
+import Pages from '../components/Pages.jsx';
 import { Failure, Loading } from './parts.jsx';
 import Pills from './Pills.jsx';
 import { SettingsFrame } from './SettingsFrame.jsx';

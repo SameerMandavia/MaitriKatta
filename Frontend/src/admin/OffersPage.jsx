@@ -13,7 +13,7 @@ import { paginate } from '../lib/paginate.js';
 import Badge from './Badge.jsx';
 import { CARD } from './buttons.js';
 import { amountOf, CODE_STATES, codeRules, codeState, OFFER_STATES, offerState } from './offers.js';
-import Pages from './Pages.jsx';
+import Pages from '../components/Pages.jsx';
 import { Loading, Message } from './parts.jsx';
 import Switch from './Switch.jsx';
 import Top from './Top.jsx';

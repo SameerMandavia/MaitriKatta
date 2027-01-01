@@ -18,7 +18,7 @@ import Badge from './Badge.jsx';
 import { Body } from './Band.jsx';
 import { CARD, OUTLINE } from './buttons.js';
 import FormDialog from './FormDialog.jsx';
-import Pages from './Pages.jsx';
+import Pages from '../components/Pages.jsx';
 import { BackLink, Failure, Loading } from './parts.jsx';
 import Top from './Top.jsx';
 

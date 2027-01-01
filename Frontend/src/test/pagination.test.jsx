@@ -42,6 +42,22 @@ describe('pages of a list', () => {
     expect(await screen.findByText('1 to 20 of 23 dishes')).toBeInTheDocument();
   });
 
+  it('turns the pages of the orders of a customer', async () => {
+    const order = (n) => ({ orderNumber: `MK-${n}`, status: 'DELIVERED', placedAt: '2027-01-01T06:30:00Z', items: [{ dishId: 1, name: 'Misal', quantity: 1 }], totalPaise: 20000, review: null });
+    let first = 137;
+    const fetchMock = renderApp('/orders', {
+      '/api/auth/me': { id: 7, name: 'Asha', phone: '+919800000001', role: 'CUSTOMER' },
+      '/api/orders': () => ({ items: [order(first)], page: (137 - first) / 12, size: 12, totalItems: 137, totalPages: 12 }),
+    });
+    expect(await screen.findByText('1 to 12 of 137 orders')).toBeInTheDocument();
+    first = 5;
+    await click('Page 12');
+    expect(await screen.findByText('133 to 137 of 137 orders')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'MK-5' })).toBeInTheDocument();
+    expect(lastQuery(fetchMock, '/api/orders').get('page')).toBe('11');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
   it('goes back a page when the last message on it is deleted', async () => {
     let messages = Array.from({ length: 13 }, (_, i) => ({ id: i + 1, name: `Guest ${i + 1}`, phone: '+919800000009', message: 'Hello', createdAt: '2027-01-04T06:30:00Z', handledAt: null, handledBy: null }));
     let shown = 0;

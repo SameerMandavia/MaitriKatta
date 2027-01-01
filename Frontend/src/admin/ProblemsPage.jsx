@@ -9,7 +9,7 @@ import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
 import { formatStamp } from '../lib/format.js';
 import { CARD, OUTLINE } from './buttons.js';
-import Pages from './Pages.jsx';
+import Pages from '../components/Pages.jsx';
 import { Loading } from './parts.jsx';
 import { SettingsFrame } from './SettingsFrame.jsx';
 

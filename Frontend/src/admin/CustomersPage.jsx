@@ -10,7 +10,7 @@ import { formatDay, formatPaise } from '../lib/format.js';
 import { DARK } from '../lib/colours.js';
 import Badge from './Badge.jsx';
 import { CARD } from './buttons.js';
-import Pages from './Pages.jsx';
+import Pages from '../components/Pages.jsx';
 import { Loading } from './parts.jsx';
 import Pills from './Pills.jsx';
 import Top from './Top.jsx';

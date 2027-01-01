@@ -12,7 +12,7 @@ import { api } from '../lib/api.js';
 import { ARROW, CARD, LINK, OUTLINE, SAVE } from './buttons.js';
 import { MenuTabs } from './Tabs.jsx';
 import { Loading } from './parts.jsx';
-import RowMenu, { ITEM } from './RowMenu.jsx';
+import RowMenu, { ITEM } from '../components/RowMenu.jsx';
 import Top from './Top.jsx';
 
 const URL = '/api/admin/categories';

@@ -16,9 +16,9 @@ import { ROLES } from '../lib/roles.js';
 import { newPasswordError } from '../lib/validation.js';
 import { CARD, LINK, OUTLINE, SAVE } from './buttons.js';
 import { Failure, Loading, Message } from './parts.jsx';
-import Pages from './Pages.jsx';
+import Pages from '../components/Pages.jsx';
 import RolePicker from './RolePicker.jsx';
-import RowMenu, { ITEM } from './RowMenu.jsx';
+import RowMenu, { ITEM } from '../components/RowMenu.jsx';
 import { SettingsFrame } from './SettingsFrame.jsx';
 import { TwoStepOff, TwoStepSetup } from './TwoStep.jsx';
 

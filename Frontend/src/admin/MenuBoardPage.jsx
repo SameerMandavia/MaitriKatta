@@ -19,7 +19,7 @@ import { paginate } from '../lib/paginate.js';
 import { searchDishes } from '../lib/search.js';
 import { CARD, SAVE } from './buttons.js';
 import { MenuTabs } from './Tabs.jsx';
-import Pages from './Pages.jsx';
+import Pages from '../components/Pages.jsx';
 import { Failure, Loading, Message } from './parts.jsx';
 import Pills from './Pills.jsx';
 import { portions, STOCK_STATES, stockState } from './stock.js';

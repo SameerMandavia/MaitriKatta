@@ -75,7 +75,11 @@ export const routes = [
         element: <RequireCustomer />,
         children: [
           { path: 'checkout', lazy: page(() => import('./pages/CheckoutPage.jsx')) },
-          { path: 'profile', lazy: page(() => import('./pages/ProfilePage.jsx')) },
+          {
+            path: 'profile',
+            element: <DishPhotosProvider><Outlet /></DishPhotosProvider>,
+            children: [{ index: true, lazy: page(() => import('./pages/ProfilePage.jsx')) }],
+          },
           {
             path: 'orders',
             element: <DishPhotosProvider><Outlet /></DishPhotosProvider>,

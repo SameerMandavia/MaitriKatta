@@ -1,4 +1,5 @@
 import { UtensilsCrossed } from 'lucide-react';
+import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import ButtonLink from '../components/ButtonLink.jsx';
 import { DishPlate, PlateStack } from '../components/DishPlate.jsx';
@@ -7,7 +8,7 @@ import OrderAgain from '../components/OrderAgain.jsx';
 import { StatusBadge } from '../components/orderStatus.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
-import Pager from '../components/Pager.jsx';
+import Pages from '../components/Pages.jsx';
 import { Stars } from '../components/Stars.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { useLive } from '../hooks/useLive.js';
@@ -15,6 +16,8 @@ import { formatPaise, formatStamp } from '../lib/format.js';
 import { arrival, headlineOf, isFinished, STEPS, TRACKING } from '../lib/tracking.js';
 
 const CARD = 'rounded-[2rem] border border-coal/15 bg-white';
+
+const PAGE_SIZE = 12; // fills rows of two and of three
 
 const allFinished = (data) => data.items.every(isFinished);
 
@@ -73,15 +76,20 @@ function PastOrder({ order }) {
 
 export default function MyOrdersPage() {
   const [params, setParams] = useSearchParams();
-  const page = Math.max(0, Number(params.get('page')) || 0);
-  const { data, error, loading, refresh } = useLive(`/api/orders?page=${page}&size=10`, allFinished);
+  const page = Math.max(0, Math.trunc(Number(params.get('page'))) || 0);
+  const title = useRef(null);
+  const { data, error, loading, refresh } = useLive(`/api/orders?page=${page}&size=${PAGE_SIZE}`, allFinished);
   const active = data?.items.filter((order) => !isFinished(order)) ?? [];
   const past = data?.items.filter(isFinished) ?? [];
+  const turnTo = (next) => {
+    setParams(next ? { page: next } : {});
+    title.current.focus({ preventScroll: true }); // the button that was pressed goes away while the page loads
+  };
 
   return (
     <>
       <PageMeta title="My orders" description="Your orders." hidden />
-      <PageHeader title="My orders" />
+      <PageHeader title="My orders" titleRef={title} />
       <div className="mx-auto max-w-7xl px-4 py-6 text-coal sm:px-6 lg:py-10">
         {error && <div className="mb-8"><ErrorNotice message={data ? `${error.message} What you see may be out of date.` : error.message} onRetry={() => refresh()} /></div>}
         {loading && <div aria-busy="true" aria-label="Loading" className="h-72 animate-pulse rounded-[2rem] bg-peach" />}
@@ -108,7 +116,7 @@ export default function MyOrdersPage() {
           </section>
         )}
         {data?.totalItems > 0 && data.items.length === 0 && <p><Link to="/orders" className="font-bold underline underline-offset-4">Back to your newest orders</Link></p>}
-        {data?.items.length > 0 && data.totalPages > 1 && <Pager page={page} data={data} onChange={(next) => setParams(next ? { page: next } : {})} />}
+        {data?.items.length > 0 && data.totalPages > 1 && <Pages data={data} noun="order" onChange={turnTo} />}
       </div>
     </>
   );

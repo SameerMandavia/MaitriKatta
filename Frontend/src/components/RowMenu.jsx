@@ -1,6 +1,6 @@
 import { Ellipsis } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
-import Popup from '../components/Popup.jsx';
+import Popup from './Popup.jsx';
 
 /** What the links and buttons in a RowMenu look like. */
 export const ITEM = 'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-1.5 text-left font-display leading-tight font-bold hover:bg-apricot';

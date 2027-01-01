@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useLastData } from '../hooks/useLastData.js';
 import { formatStamp } from '../lib/format.js';
-import Pages from './Pages.jsx';
+import Pages from '../components/Pages.jsx';
 import { REASONS } from './stock.js';
 
 /** Every change of stock, newest first: of one dish, or of all when there is no `dishId`. */

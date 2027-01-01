@@ -9,10 +9,10 @@ import { useRequest } from '../hooks/useRequest.js';
 import { api } from '../lib/api.js';
 import { formatPhone, formatStamp } from '../lib/format.js';
 import { CARD, LINK, OUTLINE, SAVE } from './buttons.js';
-import Pages from './Pages.jsx';
+import Pages from '../components/Pages.jsx';
 import { Failure, Loading } from './parts.jsx';
 import Pills from './Pills.jsx';
-import RowMenu, { ITEM } from './RowMenu.jsx';
+import RowMenu, { ITEM } from '../components/RowMenu.jsx';
 import Top from './Top.jsx';
 
 const FILTERS = [['false', 'Waiting'], ['true', 'Answered'], ['', 'All']];

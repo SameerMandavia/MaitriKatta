@@ -13,7 +13,7 @@ import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
 import { ARROW, CARD, LINK, OUTLINE, SAVE } from './buttons.js';
 import { Failure, Loading } from './parts.jsx';
-import RowMenu, { ITEM } from './RowMenu.jsx';
+import RowMenu, { ITEM } from '../components/RowMenu.jsx';
 import { ReviewTabs } from './Tabs.jsx';
 import Top from './Top.jsx';
 

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { page, renderApp, reply } from './renderApp.jsx';
@@ -14,7 +14,7 @@ const delivered = {
 const place = (line1) => ({ line1, line2: 'Some Road', landmark: null, city: 'Pune', pincode: '411001' });
 const home = { id: 1, label: 'Home', address: place('Flat 1'), preferred: true };
 const work = { id: 2, label: null, address: place('Office 9'), preferred: false };
-const API = { '/api/auth/me': customer, '/api/account/addresses': [home, work] };
+const API = { '/api/auth/me': customer, '/api/account/addresses': [home, work], '/api/orders': page(delivered) };
 const sent = (fetchMock, method, path) => fetchMock.mock.calls
   .filter(([url, options]) => options.method === method && new URL(url).pathname === path).map(([, { body }]) => body && JSON.parse(body));
 const click = async (name, role = 'button') => userEvent.click(await screen.findByRole(role, { name }));
@@ -52,13 +52,16 @@ describe('rating an order', () => {
 describe('profile', () => {
   it('changes the name everywhere', async () => {
     const fetchMock = renderApp('/profile', { ...API, 'PATCH /api/account': ({ name }) => ({ ...customer, name }) });
+    await click('Edit');
     const name = await screen.findByRole('textbox', { name: 'Name' });
     await userEvent.clear(name);
     await click('Save name');
     expect(name).toHaveAccessibleDescription('Enter your name.');
     await userEvent.type(name, 'Meera');
     await click('Save name');
-    expect(await screen.findByRole('heading', { name: 'Hello, Meera' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Meera' })).toBeInTheDocument();
+    expect(await screen.findByText('Your name is saved.')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument();
     expect(sent(fetchMock, 'PATCH', '/api/account')).toEqual([{ name: 'Meera' }]);
   });
 
@@ -80,12 +83,35 @@ describe('profile', () => {
     await click('Save address');
     expect(await screen.findByText('Unknown city.')).toBeInTheDocument();
     await click('Close without saving');
-    await click('Use first: Office 9');
-    await click('Delete Home');
+    await click('More for Office 9');
+    await click('Use first at checkout');
+    await click('More for Home');
+    await click('Delete');
     expect(sent(fetchMock, 'DELETE', '/api/account/addresses/1')).toHaveLength(0);
-    await click('Yes, delete');
+    await click('Delete address');
     expect(await screen.findByRole('heading', { name: 'Office 9' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Home' })).not.toBeInTheDocument();
+  });
+
+  it('leads to the last order', async () => {
+    renderApp('/profile', { ...API, '/api/orders': { ...page(delivered), totalItems: 14 } });
+    expect(await screen.findByRole('link', { name: /^14 orders/ })).toHaveAttribute('href', '/orders');
+    expect(screen.getByRole('link', { name: 'Paneer Tikka' })).toHaveAttribute('href', '/orders/MK-1');
+    expect(screen.getByRole('button', { name: 'Order again: MK-1' })).toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector('#main img[src$="/x.jpg"]')).toBeInTheDocument()); // the photo of the dish
+    expect(await screen.findByRole('link', { name: /^2 addresses/ })).toHaveTextContent('Home is used first');
+  });
+
+  it('invites to a first order', async () => {
+    renderApp('/profile', { ...API, '/api/orders': page(), '/api/account/addresses': [] });
+    expect(await screen.findByText('Your first plate is waiting.')).toBeInTheDocument();
+  });
+
+  it('follows an order that is on its way', async () => {
+    renderApp('/profile', { ...API, '/api/orders': page({ ...delivered, status: 'OUT_FOR_DELIVERY' }) });
+    expect(await screen.findByRole('heading', { name: 'Happening now' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Track order' })).toHaveAttribute('href', '/orders/MK-1');
+    expect(screen.queryByRole('button', { name: /^Order again/ })).not.toBeInTheDocument();
   });
 
   it('deletes the account only with the right password', async () => {
@@ -93,7 +119,7 @@ describe('profile', () => {
       ...API,
       'POST /api/account/delete': ({ password }) => (password === 'right-password' ? {} : reply(400, { message: 'Check.', fieldErrors: { password: 'This password is not correct.' } })),
     });
-    await click('Delete my account…');
+    await click('Delete my account');
     await userEvent.type(screen.getByLabelText('Your password'), 'wrong');
     await click('Delete my account for good');
     expect(await screen.findByText('This password is not correct.')).toBeInTheDocument();

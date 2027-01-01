@@ -10,7 +10,7 @@ import { useLive } from '../hooks/useLive.js';
 import { formatStamp } from '../lib/format.js';
 import { CARD } from './buttons.js';
 import { OrderTabs } from './Tabs.jsx';
-import Pages from './Pages.jsx';
+import Pages from '../components/Pages.jsx';
 import { NewPhoneOrder } from './parts.jsx';
 import Pills from './Pills.jsx';
 import Top from './Top.jsx';
