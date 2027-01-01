@@ -10,6 +10,7 @@ import VegMark from '../VegMark.jsx';
 
 const TAGLINE = 'Hot Indian food, delivered to your door';
 const SWIPE_PX = 45;
+const COLD = ['desserts', 'beverages'];
 const ARROW = 'grid size-12 lg:size-14 cursor-pointer place-items-center rounded-full border border-white/80 glass text-coal shadow-soft transition-transform duration-200 hover:scale-110 active:scale-95';
 /** Shown when there are no dishes to turn: the wheel still has food on it. */
 const PLACEHOLDERS = ['chicken-biryani', 'paneer-tikka', 'gulab-jamun', 'dal-makhani'].map((name) => ({
@@ -148,6 +149,8 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
                   draggable="false"
                   className="plate size-full bg-white"
                 />
+                {!offset && largeLoaded && <span className="plate-ring" />}
+                {!offset && largeLoaded && dish && !COLD.includes(dish.category?.slug) && <span className="steam"><i /><i /><i /></span>}
               </div>
             );
           })}

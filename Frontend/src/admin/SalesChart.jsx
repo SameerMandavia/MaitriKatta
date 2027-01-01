@@ -56,7 +56,7 @@ export default function SalesChart({ bars, label }) {
         <div className="absolute inset-0 flex">
           {bars.map((bar, i) => (
             <div key={bar.key} className="flex h-full min-w-0 flex-1 items-end justify-center px-px">
-              <div style={{ height: `${height(bar.salesPaise)}%` }} className={`w-full max-w-6 rounded-t-[4px] bg-orange transition-[height,opacity] duration-500 ${active !== null && active !== i ? 'opacity-45' : ''}`} />
+              <div style={{ height: `${height(bar.salesPaise)}%`, '--delay': `${(i / bars.length) * 400}ms` }} className={`grow-up w-full max-w-6 rounded-t-[4px] bg-orange transition-[height,opacity] duration-500 ${active !== null && active !== i ? 'opacity-45' : ''}`} />
             </div>
           ))}
         </div>

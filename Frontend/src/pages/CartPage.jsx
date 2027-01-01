@@ -125,7 +125,7 @@ function CartContents({ dishes }) {
           </CartSummary>
         </section>
       </div>
-      <CheckoutLink as={BottomLink} subtotal={cart.subtotal} show={ready} icon={ShoppingBag} label="Go to checkout">{formatPaise(cart.subtotal)}</CheckoutLink>
+      <CheckoutLink as={BottomLink} shine subtotal={cart.subtotal} show={ready} icon={ShoppingBag} label="Go to checkout">{formatPaise(cart.subtotal)}</CheckoutLink>
     </>
   );
 }

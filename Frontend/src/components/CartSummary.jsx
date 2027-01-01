@@ -56,7 +56,7 @@ export default function CartSummary({ short = false, children, ...cart }) {
       )}
       <div className={`grid gap-3 empty:hidden ${short ? 'mt-4' : 'mt-6'}`}>
         {/* Smaller screens have this step at the bottom */}
-        {ready && <CheckoutLink as={ButtonLink} subtotal={subtotal} className="max-lg:hidden"><ShoppingBag aria-hidden="true" className="size-5 shrink-0" /> Go to checkout</CheckoutLink>}
+        {ready && <CheckoutLink as={ButtonLink} subtotal={subtotal} className="shine max-lg:hidden"><ShoppingBag aria-hidden="true" className="size-5 shrink-0" /> Go to checkout</CheckoutLink>}
         {children}
       </div>
     </>

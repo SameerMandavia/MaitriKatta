@@ -1,5 +1,6 @@
 import { Banknote, ChevronRight, MessageCircle, ReceiptText, Star, TriangleAlert, UtensilsCrossed } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import CountUp from '../components/CountUp.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import Photo from '../components/Photo.jsx';
@@ -21,6 +22,9 @@ const waiting = (now) => [
   [now.problems, 'problem on the site', 'problems on the site', '/admin/settings/problems', TriangleAlert],
 ].filter(([count]) => count > 0);
 
+/** Without the paise that would flicker while it counts. */
+const wholeRupees = (paise) => formatPaise(Math.round(paise / 100) * 100);
+
 const Figure = ({ label, children }) => (
   <div>
     <dt className="text-button font-bold">{label}</dt>
@@ -35,11 +39,11 @@ function Today({ now }) {
       <dl className="glass relative flex w-fit flex-wrap items-end gap-x-10 gap-y-4 rounded-2xl border border-white/80 p-4 text-coal max-md:w-full sm:px-6 md:max-w-[calc(100%-14rem)]">
         <div className="max-sm:w-full">
           <dt className="text-button font-bold">Sales today</dt>
-          <dd className="font-display text-6xl leading-none font-extrabold tracking-tight sm:text-7xl">{formatPaise(now.salesTodayPaise)}</dd>
+          <dd className="font-display text-6xl leading-none font-extrabold tracking-tight sm:text-7xl"><CountUp value={now.salesTodayPaise} format={wholeRupees} /></dd>
         </div>
-        <Figure label="Delivered">{now.deliveredToday}</Figure>
-        <Figure label="Still open">{now.openOrders}</Figure>
-        {now.deliveredToday > 0 && <Figure label="Average order">{formatPaise(Math.round(now.salesTodayPaise / now.deliveredToday / 100) * 100)}</Figure>}
+        <Figure label="Delivered"><CountUp value={now.deliveredToday} /></Figure>
+        <Figure label="Still open"><CountUp value={now.openOrders} /></Figure>
+        {now.deliveredToday > 0 && <Figure label="Average order"><CountUp value={Math.round(now.salesTodayPaise / now.deliveredToday)} format={wholeRupees} /></Figure>}
       </dl>
     </section>
   );

@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef } from 'react';
+import { motionOff } from '../lib/motion.js';
 
 /** When a `data-glide` element inside `ref` changes place, it glides there instead of jumping. */
 export function useGlide(ref) {
   const places = useRef(new Map());
   useLayoutEffect(() => {
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const still = motionOff();
     const now = new Map();
     for (const element of ref.current?.querySelectorAll('[data-glide]') ?? []) {
       const key = element.dataset.glide;

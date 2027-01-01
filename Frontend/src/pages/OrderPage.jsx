@@ -1,22 +1,25 @@
 import { Banknote, ListOrdered, Phone, ReceiptText, UtensilsCrossed } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import ButtonLink from '../components/ButtonLink.jsx';
 import CancelOrder from '../components/CancelOrder.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import OrderAgain from '../components/OrderAgain.jsx';
 import OrderDishes from '../components/OrderDishes.jsx';
+import { Petals, Tick } from '../components/OrderPlaced.jsx';
 import OrderSteps from '../components/OrderSteps.jsx';
 import OrderTrack from '../components/OrderTrack.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import ReviewBox from '../components/ReviewBox.jsx';
+import RiderRoad from '../components/RiderRoad.jsx';
 import Totals from '../components/Totals.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { useBandColours } from '../hooks/useBandColours.js';
 import { useLive } from '../hooks/useLive.js';
 import { useWide } from '../hooks/useWide.js';
 import { formatPhone, formatStamp } from '../lib/format.js';
+import { rememberCelebrated, wasCelebrated } from '../lib/celebrated.js';
 import { arrival, isFinished, TRACKING } from '../lib/tracking.js';
 import NotFoundPage from './NotFoundPage.jsx';
 
@@ -60,6 +63,11 @@ export default function OrderPage() {
   const justPlaced = useLocation().state?.justPlaced;
   const { data: order, error, loading, refresh } = useLive(`/api/orders/${encodeURIComponent(orderNumber)}`, isFinished);
   const wide = useWide();
+  // Once per order: reloading the page or coming back to it is no new order
+  const [celebrate] = useState(() => justPlaced && !wasCelebrated(orderNumber));
+  useEffect(() => {
+    if (celebrate) rememberCelebrated(orderNumber);
+  }, [celebrate, orderNumber]);
   const titleRef = useRef(null);
   const cancelledHere = useRef(false);
   useEffect(() => {
@@ -69,24 +77,27 @@ export default function OrderPage() {
   useBandColours(TRACKING[order?.status ?? 'PLACED'].theme);
   if (error?.status === 404) return <NotFoundPage />;
 
-  const headline = !order ? 'Your order' : justPlaced && order.status === 'PLACED' ? 'Order placed' : TRACKING[order.status].headline;
+  const isNew = justPlaced && order?.status === 'PLACED';
+  const headline = !order ? 'Your order' : isNew ? 'Order placed' : TRACKING[order.status].headline;
   const finished = order && isFinished(order);
   const tracked = order && order.status !== 'CANCELLED';
   const collected = order?.codPaymentStatus === 'COLLECTED';
   return (
     <>
       <PageMeta title={order ? `${headline}, ${orderNumber}` : `Order ${orderNumber}`} description="Your order." hidden />
-      <div className="overflow-hidden">
-        <PageHeader title={headline} titleRef={titleRef} className={tracked && !wide ? 'pb-24 text-center *:first:justify-center' : undefined}>
+      <div className="relative isolate overflow-hidden">
+        <PageHeader title={isNew ? <><Tick />{headline}</> : headline} titleRef={titleRef} className={tracked && !wide ? 'pb-24 text-center *:first:justify-center' : undefined}>
           <p role="status" className="sr-only">{order && headline}</p>
           {tracked && !wide && <p className="mt-2 text-button font-bold">Order {orderNumber}</p>}
           {order && <Status order={order} />}
           {tracked && wide && <OrderTrack order={order} />}
           {loading && <div aria-busy="true" aria-label="Loading" className="h-64" />}
         </PageHeader>
+        {isNew && celebrate && <Petals />}
       </div>
       <div className="mx-auto max-w-7xl px-4 py-6 text-coal sm:px-6 lg:py-10">
         {tracked && !wide && <OrderSteps order={order} />}
+        {order?.status === 'OUT_FOR_DELIVERY' && <RiderRoad />}
         {error && <div className="mb-8"><ErrorNotice message={order ? `${error.message} What you see may be out of date.` : error.message} onRetry={() => refresh()} /></div>}
         {order?.status === 'DELIVERED' && <ReviewBox order={order} refresh={refresh} />}
         {order && (

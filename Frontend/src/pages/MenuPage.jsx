@@ -17,6 +17,7 @@ import { useSite } from '../context/SiteContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { useWide } from '../hooks/useWide.js';
 import { formatPaise } from '../lib/format.js';
+import { motionOff } from '../lib/motion.js';
 import { groupByCategory, loadAll, matches, photoOf, soldOutLast } from '../lib/menu.js';
 import { searchDishes } from '../lib/search.js';
 
@@ -27,10 +28,11 @@ const MAX_PRICES = [100, 200, 300];
 const SWIPE_PX = 60;
 const DIETS = [['veg', 'Veg', true], ['nonveg', 'Non-veg', false]];
 
-function DishCard({ dish }) {
+/** `slide` is how it comes in, each dish a little after the one before it. */
+function DishCard({ dish, index, slide }) {
   const photoRef = useRef(null);
   return (
-    <li className={`group ${CARD}`}>
+    <li style={{ '--i': Math.min(index, 8) }} className={`group ${CARD} ${slide}`}>
       <div className="flex min-w-0 flex-col">
         <h3 className="flex items-start gap-2 text-xl leading-tight font-bold wrap-anywhere">
           <VegMark veg={dish.veg} />
@@ -77,15 +79,18 @@ function DietButtons({ diet, onChange }) {
   );
 }
 
-/** A category: a large photo above its name, or a slim pill in the `slim` row. */
+/** A category: a large photo above its name, or a slim pill in the `slim` row. What marks the chosen one is a `data-marker`, which glides. */
 function CategoryButton({ name, imageUrl, selected, slim, onClick }) {
   const look = slim
-    ? `items-center gap-2 p-1 pr-4 whitespace-nowrap ${selected ? 'bg-orange text-white' : 'hover:bg-peach'}`
+    ? `relative items-center gap-2 p-1 pr-4 whitespace-nowrap transition-colors duration-300 ${selected ? 'text-white' : 'hover:bg-peach'}`
     : 'group w-max max-w-24 min-w-20 flex-col items-center gap-1.5 text-center leading-[1.1] sm:max-w-48 sm:min-w-24';
-  const plate = slim ? 'size-10 border-[3px]! border-white' : `size-18 border-4! sm:size-21 ${selected ? 'border-orange!' : 'group-hover:scale-105'}`;
+  const plate = slim ? 'size-10 border-[3px]! border-white' : `size-18 border-4! sm:size-21 ${selected ? '' : 'group-hover:scale-105'}`;
   return (
     <button type="button" aria-pressed={selected} onClick={onClick} className={`flex shrink-0 cursor-pointer rounded-full font-display text-button font-bold ${look}`}>
-      <Photo url={photoOf({ imageUrl })} sizes="5.25rem" className={`plate shrink-0 bg-white transition-transform duration-700 ease-bounce ${plate} ${selected ? 'rotate-[360deg]' : ''}`} />
+      <span className={`shrink-0 ${slim ? '' : 'relative'}`}>
+        <Photo url={photoOf({ imageUrl })} sizes="5.25rem" className={`plate bg-white transition-transform duration-700 ease-bounce ${plate} ${selected ? 'rotate-[360deg]' : ''}`} />
+        {selected && <span data-marker className={`absolute inset-0 rounded-full ${slim ? '-z-10 bg-orange' : 'z-10 border-4 border-orange'}`} />}
+      </span>
       <span className={slim ? '' : `line-clamp-2 wrap-break-word sm:line-clamp-1 ${selected ? 'underline decoration-orange decoration-3 underline-offset-4' : ''}`}>{name}</span>
     </button>
   );
@@ -111,11 +116,25 @@ function Categories({ categories, chosen, loading, searchRef, onChoose }) {
   const markRef = useRef(null);
   const rowRef = useRef(null);
   const slim = usePassed(markRef);
+  const marked = useRef(null);
   // The chosen one stays in sight on phones, where the row is wider than the screen
   useLayoutEffect(() => {
     const row = rowRef.current;
     const button = row?.querySelector('[aria-pressed=true]');
     if (button) row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
+
+    const marker = row?.querySelector('[data-marker]');
+    const old = marked.current;
+    marked.current = null;
+    if (!marker) return;
+    const { left: edge, width } = marker.getBoundingClientRect();
+    const left = edge - row.getBoundingClientRect().left + row.scrollLeft;
+    marked.current = { slim, left, width };
+    if (old?.slim !== slim || old.left === left || !marker.animate || motionOff()) return;
+    marker.animate(
+      [{ left: `${old.left - left}px`, width: `${old.width}px` }, { left: 0, width: `${width}px` }],
+      { duration: 450, easing: 'cubic-bezier(0.3, 1.2, 0.45, 1)' },
+    );
   }, [slim, chosen]);
 
   const none = !loading && categories.length === 0;
@@ -293,8 +312,8 @@ export default function MenuPage() {
                 {chosen && <Arrow icon={ChevronLeft} label="Previous" to={before} onChoose={choose} />}
                 {chosen && <Arrow icon={ChevronRight} label="Next" to={after} onChoose={choose} />}
               </div>
-              <ul key={group.slug} className={`${GRID} ${chosen ? slide : ''}`}>
-                {group.dishes.map((dish) => <DishCard key={dish.id} dish={dish} />)}
+              <ul key={group.slug} className={GRID}>
+                {group.dishes.map((dish, index) => <DishCard key={dish.id} dish={dish} index={index} slide={chosen ? slide : ''} />)}
               </ul>
               {after && <button type="button" onClick={goOn} className={`${buttonClass()} mt-6 cursor-pointer`}>Next: {after.name} <ChevronRight aria-hidden="true" strokeWidth={3} className="size-5 shrink-0" /></button>}
             </section>
