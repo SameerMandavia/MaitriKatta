@@ -12,8 +12,8 @@ export default function OrderSummary({ quote, prices, loading, deliveryKnown, sc
   const failureRef = useRef(null);
   useEffect(() => failureRef.current?.focus(), [failure]);
   return (
-    <section aria-labelledby="summary" className="self-start rounded-[2rem] bg-turmeric p-6">
-      <h2 id="summary" className="mb-4 text-3xl leading-none font-extrabold">Your order</h2>
+    <section aria-labelledby="summary" className="self-start rounded-[2rem] bg-turmeric p-5 sm:p-6">
+      <h2 id="summary" className="mb-4 text-2xl leading-tight font-extrabold">Your order</h2>
       {!quote && loading && <div aria-busy="true" className="h-48 animate-pulse rounded-3xl bg-white/50" />}
       {quote && (
         <div aria-busy={loading} className={loading ? 'opacity-60' : ''}>

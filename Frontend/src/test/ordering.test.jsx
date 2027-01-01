@@ -126,6 +126,16 @@ describe('cart', () => {
     expect(screen.getByRole('link', { name: 'Go to checkout' })).toHaveAttribute('href', '/checkout');
   });
 
+  it('suggests dishes that are in stock and not in the cart, and keeps them in place once added', async () => {
+    cart({ 1: 1 });
+    renderApp('/cart', MENU);
+    const suggestions = within(await screen.findByRole('region', { name: 'Goes well with this' }));
+    expect(suggestions.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['Garlic Naan']);
+    await userEvent.click(suggestions.getByRole('button', { name: 'Add: Garlic Naan' }));
+    expect(suggestions.getByText('Garlic Naan')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Garlic Naan' })).toBeInTheDocument();
+  });
+
   it('welcomes an empty cart', async () => {
     renderApp('/cart');
     expect(screen.getByRole('heading', { name: 'Nothing on your plate yet' })).toBeInTheDocument();
@@ -224,6 +234,16 @@ describe('checkout', () => {
     await click('Apply');
     expect(await screen.findByText('SAVE applied.')).toBeInTheDocument();
     expect(screen.getByText('Discount (SAVE)').parentElement).toHaveTextContent('₹50');
+  });
+
+  it('does not ask for the fee again when only the promo code is wrong', async () => {
+    renderApp('/checkout', API);
+    await checkFee();
+    await type('Promo code', 'nope{Enter}');
+    expect(await screen.findByRole('button', { name: 'Check again' })).toBeInTheDocument();
+    expect(screen.getByText('promo code not valid')).toHaveTextContent('₹269');
+    await click('Remove');
+    expect(await screen.findByRole('button', { name: /^Place order, ₹269/ })).toBeInTheDocument();
   });
 
   it('repeats a failed order with the same key', async () => {
@@ -326,6 +346,25 @@ describe('tracking', () => {
     const before = asked(fetchMock, '/api/orders/MK-1');
     await act(() => vi.advanceTimersByTimeAsync(60_000));
     expect(asked(fetchMock, '/api/orders/MK-1')).toBe(before);
+  });
+
+  it('lists the steps below each other on phones', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    renderApp('/orders/MK-1', { ...API, '/api/orders/MK-1': { ...placedOrder, status: 'PREPARING' } });
+    const steps = within(await screen.findByRole('list', { name: 'Progress' })).getAllByRole('listitem');
+    expect(steps).toHaveLength(4);
+    expect(steps[1]).toHaveAttribute('aria-current', 'step');
+    expect(steps[1]).toHaveTextContent('Cooking');
+    expect(screen.getByText('Order MK-1')).toBeInTheDocument();
+  });
+
+  it('tries again when an answer broke off', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let tries = 0;
+    renderApp('/orders/MK-1', { ...API, '/api/orders/MK-1': () => (tries++ ? placedOrder : reply(200, null)) });
+    await waitFor(() => expect(tries).toBe(1));
+    await act(() => vi.advanceTimersByTimeAsync(15_000));
+    expect(await screen.findByRole('heading', { name: 'We have your order' })).toBeInTheDocument();
   });
 
   it('gives a number to call when the order is late', async () => {

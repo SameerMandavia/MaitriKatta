@@ -18,6 +18,8 @@ export function useLive(path, isFinal = never, load = api.get) {
     (options) =>
       load(path, options).then(
         (data) => {
+          if (options?.signal?.aborted) return true;
+          if (!data) return false; // the connection broke off in the middle of the answer: the next round gets it
           setState({ path, data, error: null });
           return isFinalRef.current(data);
         },

@@ -6,6 +6,7 @@ import CancelOrder from '../components/CancelOrder.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import OrderAgain from '../components/OrderAgain.jsx';
 import OrderDishes from '../components/OrderDishes.jsx';
+import OrderSteps from '../components/OrderSteps.jsx';
 import OrderTrack from '../components/OrderTrack.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
@@ -14,9 +15,12 @@ import Totals from '../components/Totals.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { useDishColours } from '../hooks/useDishColours.js';
 import { useLive } from '../hooks/useLive.js';
+import { useWide } from '../hooks/useWide.js';
 import { formatPhone, formatStamp } from '../lib/format.js';
 import { arrival, isFinished, TRACKING } from '../lib/tracking.js';
 import NotFoundPage from './NotFoundPage.jsx';
+
+const CARD = 'min-w-0 rounded-[2rem] border border-maroon-deep/15 bg-white p-5 text-maroon-deep sm:p-6';
 
 function CallUs({ children }) {
   const phone = useSite().settings?.restaurantPhone;
@@ -55,6 +59,7 @@ export default function OrderPage() {
   const { orderNumber } = useParams();
   const justPlaced = useLocation().state?.justPlaced;
   const { data: order, error, loading, refresh } = useLive(`/api/orders/${encodeURIComponent(orderNumber)}`, isFinished);
+  const wide = useWide();
   const titleRef = useRef(null);
   const cancelledHere = useRef(false);
   useEffect(() => {
@@ -66,48 +71,51 @@ export default function OrderPage() {
 
   const headline = !order ? 'Your order' : justPlaced && order.status === 'PLACED' ? 'Order placed' : TRACKING[order.status].headline;
   const finished = order && isFinished(order);
+  const tracked = order && order.status !== 'CANCELLED';
   const collected = order?.codPaymentStatus === 'COLLECTED';
   return (
     <>
       <PageMeta title={order ? `${headline}, ${orderNumber}` : `Order ${orderNumber}`} description="Your order." hidden />
       <div className="overflow-hidden">
-        <PageHeader title={headline} titleRef={titleRef}>
+        <PageHeader title={headline} titleRef={titleRef} className={tracked && !wide ? 'pb-24 text-center *:first:justify-center' : undefined}>
           <p role="status" className="sr-only">{order && headline}</p>
+          {tracked && !wide && <p className="mt-2 font-semibold">Order {orderNumber}</p>}
           {order && <Status order={order} />}
-          {order && order.status !== 'CANCELLED' && <OrderTrack order={order} />}
-          {order && !finished && <CancelOrder order={order} refresh={refresh} onCancelled={() => { cancelledHere.current = true; }} />}
+          {tracked && wide && <OrderTrack order={order} />}
           {loading && <div aria-busy="true" aria-label="Loading" className="h-64" />}
         </PageHeader>
       </div>
-      <div className="mx-auto max-w-7xl px-4 py-10 text-maroon-deep sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 py-6 text-maroon-deep sm:px-6 lg:py-10">
+        {tracked && !wide && <OrderSteps order={order} />}
         {error && <div className="mb-8"><ErrorNotice message={order ? `${error.message} What you see may be out of date.` : error.message} onRetry={() => refresh()} /></div>}
         {order?.status === 'DELIVERED' && <ReviewBox order={order} refresh={refresh} />}
         {order && (
-          <div className="grid items-start gap-10 lg:grid-cols-[1fr_26rem] lg:gap-14">
-            <div>
-              <OrderDishes order={order} title="What you ordered" />
-              <div className="mt-6 flex flex-wrap gap-3">
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-8">
+            <div className="grid grid-cols-1 gap-5 lg:col-start-2">
+              {!finished && <CancelOrder order={order} refresh={refresh} onCancelled={() => { cancelledHere.current = true; }} />}
+              <section aria-labelledby="summary" className={CARD}>
+                <h2 id="summary" className="mb-3 text-2xl leading-tight font-extrabold">Bill</h2>
+                <Totals prices={order} totalLabel={finished ? 'Total' : 'To pay in cash'} />
+                {order.status !== 'CANCELLED' && (
+                  <p className="mt-4 flex gap-2 rounded-2xl bg-turmeric-soft px-4 py-2 leading-snug font-semibold"><Banknote aria-hidden="true" className="size-6 shrink-0" /> {collected ? 'Paid in cash. Thank you!' : 'Please keep the cash ready for the rider.'}</p>
+                )}
+              </section>
+              <section aria-labelledby="deliver-to" className={CARD}>
+                <h2 id="deliver-to" className="mb-2 text-2xl leading-tight font-extrabold">Delivering to</h2>
+                <p className="text-xl font-semibold break-words">{order.customerName}</p>
+                <p className="break-words">{order.deliveryAddress}</p>
+                <p>{formatPhone(order.customerPhone)}</p>
+              </section>
+            </div>
+            <div className="lg:col-start-1 lg:row-start-1">
+              <div className={CARD}><OrderDishes order={order} title="What you ordered" titleSize="text-2xl" /></div>
+              <div className="mt-5 flex flex-wrap gap-3">
                 {finished && <OrderAgain order={order} />}
                 <ButtonLink to="/orders" variant={finished ? 'outline' : 'primary'}><ListOrdered aria-hidden="true" className="size-5 shrink-0" /> My orders</ButtonLink>
                 {order.status === 'DELIVERED' && <ButtonLink to={`/orders/${orderNumber}/bill`} variant="outline"><ReceiptText aria-hidden="true" className="size-5" /> Bill</ButtonLink>}
                 <ButtonLink to="/menu" variant="outline"><UtensilsCrossed aria-hidden="true" className="size-5 shrink-0" /> Back to the menu</ButtonLink>
               </div>
-            </div>
-            <div className="grid gap-5">
-              <section aria-labelledby="summary" className="rounded-[2rem] bg-turmeric p-6">
-                <h2 id="summary" className="mb-4 text-3xl leading-none font-extrabold">Bill</h2>
-                <Totals prices={order} totalLabel={finished ? 'Total' : 'To pay in cash'} />
-                {order.status !== 'CANCELLED' && (
-                  <p className="mt-3 flex gap-2 font-semibold"><Banknote aria-hidden="true" className="mt-0.5 size-6 shrink-0" /> {collected ? 'Paid in cash. Thank you!' : 'Please keep the cash ready for the rider.'}</p>
-                )}
-              </section>
-              <section aria-labelledby="deliver-to" className="rounded-[2rem] bg-turmeric-soft p-6">
-                <h2 id="deliver-to" className="mb-2 text-3xl leading-none font-extrabold">Delivering to</h2>
-                <p className="text-xl font-semibold break-words">{order.customerName}</p>
-                <p className="break-words">{order.deliveryAddress}</p>
-                <p>{formatPhone(order.customerPhone)}</p>
-              </section>
-              <div className="px-6">
+              <div className="mt-5">
                 <p>Order <strong className="whitespace-nowrap">{orderNumber}</strong>, placed {formatStamp(order.placedAt)}.</p>
                 {!finished && <CallUs>Need to change something? Call</CallUs>}
                 <Link to="/policies/cancellation-refund" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Cancellation policy</Link>

@@ -24,9 +24,12 @@ import { isIndianMobile, PHONE_ERROR } from '../lib/validation.js';
 
 function Group({ title, icon: Icon, children }) {
   return (
-    <fieldset className="mb-10">
-      <legend className="mb-4 flex items-center gap-3 font-display text-3xl leading-none font-extrabold"><Icon aria-hidden="true" className="size-7 shrink-0" /> {title}</legend>
-      <div className="grid gap-5 sm:grid-cols-2">{children}</div>
+    <fieldset className="min-w-0 rounded-[2rem] border border-maroon-deep/15 bg-white p-5 sm:p-7">
+      {/* A legend that floats lies inside the border rather than on it */}
+      <legend className="float-left mb-4 flex w-full items-center gap-3 font-display text-2xl leading-tight font-extrabold">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-turmeric-soft"><Icon aria-hidden="true" className="size-5" /></span> {title}
+      </legend>
+      <div className="clear-both grid gap-5 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
 }
@@ -79,6 +82,7 @@ function CheckoutForm({ addresses, onPlaced }) {
   const problems = (quote?.problems ?? []).filter(
     ({ code }) => !['PROMO_INVALID', closed?.code].includes(code) && (addressChecked || !['ADDRESS_NOT_FOUND', 'OUT_OF_RANGE'].includes(code)),
   );
+  const promoInvalid = quote?.problems.some(({ code }) => code === 'PROMO_INVALID');
   const ready = deliveryKnown && quote.problems.length === 0 && !quoteError;
 
   const isClosed = Boolean(closed);
@@ -151,7 +155,7 @@ function CheckoutForm({ addresses, onPlaced }) {
     if (placing) return 'Placing your order…';
     if (loading) return 'Checking…';
     if (closed) return slots?.length > 0 ? 'Choose a delivery time' : quote.nextOpening ? `Opens ${formatDateTime(quote.nextOpening)}` : 'Closed for now';
-    return ready ? `Place order, ${formatPaise(quote.totalPaise)} in cash` : 'Check delivery fee';
+    return ready ? `Place order, ${formatPaise(quote.totalPaise)} in cash` : deliveryKnown ? 'Check again' : 'Check delivery fee';
   };
 
   return (
@@ -159,12 +163,12 @@ function CheckoutForm({ addresses, onPlaced }) {
       ref={formRef}
       noValidate
       onSubmit={submit}
-      className="mx-auto grid max-w-7xl gap-10 px-4 py-10 text-maroon-deep sm:px-6 lg:grid-cols-[1fr_26rem] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-5"
+      className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-6 text-maroon-deep sm:px-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:py-10"
     >
-      <div className="lg:row-span-2">
-        <div role="status">
+      <div className="flex min-w-0 flex-col gap-5 lg:row-span-2">
+        <div role="status" className="empty:-mb-5">
           {closed && (
-            <p className="mb-8 rounded-3xl bg-turmeric-soft p-5 text-xl leading-snug font-semibold">
+            <p className="rounded-3xl bg-turmeric-soft p-5 text-xl leading-snug font-semibold">
               {closed.message} {slots?.length > 0 ? 'You can choose a later delivery time below.' : 'Your cart is kept until then.'}
             </p>
           )}
@@ -211,9 +215,9 @@ function CheckoutForm({ addresses, onPlaced }) {
       />
 
       {/* On phones and tablets the next step stays in reach at the bottom */}
-      <div data-next-step className="sticky bottom-0 z-30 -mx-4 -mt-5 flex items-center gap-4 border-t-2 border-maroon-deep/15 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:m-0 lg:self-start lg:border-0 lg:p-0">
+      <div data-next-step className="sticky bottom-0 z-30 -mx-4 mt-1 flex items-center gap-4 border-t-2 border-maroon-deep/15 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:m-0 lg:self-start lg:border-0 lg:p-0">
         {prices && !ready && !closed && (
-          <p className="shrink-0 leading-tight lg:hidden"><strong className="block font-display text-2xl leading-none font-extrabold">{formatPaise(prices.totalPaise)}</strong> before delivery</p>
+          <p className="shrink-0 leading-tight lg:hidden"><strong className="block font-display text-2xl leading-none font-extrabold">{formatPaise(prices.totalPaise)}</strong> {!deliveryKnown ? 'before delivery' : promoInvalid ? 'promo code not valid' : 'see your order above'}</p>
         )}
         <button type="submit" aria-disabled={placing || loading} className={`${buttonClass()} min-w-0 flex-1 cursor-pointer leading-tight aria-disabled:cursor-default aria-disabled:opacity-70`}>
           {buttonText()}

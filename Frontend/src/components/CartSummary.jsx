@@ -17,13 +17,21 @@ export function useCartLines(dishes) {
   };
 }
 
-/** The total, what is still missing, and the way to checkout, which asks the server for the exact total. `short` saves room. */
-export default function CartSummary({ lines, goneIds, subtotal, short = false, children }) {
+/** Whether the order can go to checkout now, and how much is missing to the minimum. */
+export function useCheckoutReady({ lines, goneIds, subtotal }) {
   const { settings, status } = useSite();
   const minimum = settings?.minOrderValuePaise ?? 0;
   const missing = Math.max(0, minimum - subtotal);
   const later = status?.scheduledOrdersEnabled;
   const ready = missing === 0 && goneIds.length === 0 && lines.every((dish) => dish.inStock) && (!status || status.open || later);
+  return { ready, minimum, missing, later };
+}
+
+/** The total, what is still missing, and the way to checkout, which asks the server for the exact total. `short` saves room. */
+export default function CartSummary({ short = false, children, ...cart }) {
+  const { status } = useSite();
+  const { ready, minimum, missing, later } = useCheckoutReady(cart);
+  const { subtotal } = cart;
   return (
     <>
       <p className="flex items-end justify-between gap-4 font-display font-extrabold">
@@ -45,7 +53,8 @@ export default function CartSummary({ lines, goneIds, subtotal, short = false, c
         </p>
       )}
       <div className={`grid gap-3 empty:hidden ${short ? 'mt-4' : 'mt-6'}`}>
-        {ready && <ButtonLink to="/checkout"><ShoppingBag aria-hidden="true" className="size-5 shrink-0" /> Go to checkout</ButtonLink>}
+        {/* Smaller screens have this step at the bottom */}
+        {ready && <ButtonLink to="/checkout" className="max-lg:hidden"><ShoppingBag aria-hidden="true" className="size-5 shrink-0" /> Go to checkout</ButtonLink>}
         {children}
       </div>
     </>
