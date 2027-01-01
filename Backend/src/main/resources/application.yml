@@ -31,9 +31,9 @@ server:
   port: ${PORT:8080}
   tomcat:
     max-swallow-size: 20MB   # lets clients read the "file too large" error instead of a dropped connection
-  error:
-    include-message: never
-    include-stacktrace: never
+  # error:
+  #   include-message: never
+  #   include-stacktrace: never
 
 management:
   endpoints:
