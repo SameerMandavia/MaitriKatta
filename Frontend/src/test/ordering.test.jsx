@@ -49,7 +49,8 @@ describe('menu', () => {
 
   it('groups dishes by category and filters by category, diet, price and words', async () => {
     renderApp('/menu', MENU);
-    expect(await screen.findByRole('region', { name: 'Breads' })).toHaveTextContent('Garlic Naan');
+    await click('Breads');
+    expect(screen.getByRole('region', { name: 'Breads' })).toHaveTextContent('Garlic Naan');
     await click('Starters');
     expect(names()).toEqual(['Paneer Tikka', 'Chicken Tikka']);
     await click('Non-veg');
@@ -57,6 +58,8 @@ describe('menu', () => {
     await click('Veg');
     expect(names()).toEqual(['Paneer Tikka']);
     await choose('Price', 'Up to ₹100');
+    expect(names()).toEqual(['Garlic Naan', 'Lachha Paratha']);
+    await userEvent.type(screen.getByRole('searchbox'), 'biryani');
     expect(screen.getByRole('heading', { name: 'No dish matches' })).toBeInTheDocument();
     await click('Clear filters');
     await userEvent.type(screen.getByRole('searchbox'), 'naan garlic');
@@ -73,6 +76,7 @@ describe('menu', () => {
   it('changes quantities up to the limit and keeps keyboard focus', async () => {
     renderApp('/menu', MENU);
     await screen.findByText('Free delivery today');
+    await click('Breads');
     await click('Add: Garlic Naan');
     const card = within(screen.getByRole('region', { name: 'Breads' }));
     const more = card.getByRole('button', { name: 'One more Garlic Naan' });
@@ -92,9 +96,11 @@ describe('the order next to the menu', () => {
 
   it('follows the menu, and leads to checkout once the order is large enough', async () => {
     renderApp('/menu', MENU);
+    await click('Breads');
     await click('Add: Garlic Naan');
     expect(panel().getByText(/more to reach the ₹199 minimum/)).toBeInTheDocument();
     expect(panel().queryByRole('link', { name: 'Go to checkout' })).not.toBeInTheDocument();
+    await click('Starters');
     await click('Add: Paneer Tikka');
     expect(panel().getByRole('link', { name: 'Go to checkout' })).toHaveAttribute('href', '/checkout');
   });

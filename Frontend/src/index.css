@@ -91,11 +91,13 @@
     --tabs: 0rem;
     --tabs-gap: calc(0.625rem + env(safe-area-inset-bottom)); /* `TabBar` floats this far above the edge */
     --categories: 4rem;
+    --shelf: 9.25rem; /* the categories before they shrink to that height */
   }
 
   @media (width >= 40rem) {
     :root {
       --nav: 4.5rem;
+      --shelf: 9rem;
     }
   }
 
@@ -403,6 +405,16 @@
   animation: sheet-in 0.35s ease-out backwards;
 }
 
+/* The dishes of the next category come in from the right, those of an earlier one from the left */
+@utility slide-in {
+  animation: slide-in 0.35s ease-out backwards;
+}
+
+@utility slide-in-back {
+  --from: -4rem;
+  animation: slide-in 0.35s ease-out backwards;
+}
+
 @utility bump {
   animation: bump 0.45s;
 }
@@ -452,6 +464,13 @@
 @keyframes sheet-in {
   from {
     transform: translateY(4rem);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(var(--from, 4rem));
     opacity: 0;
   }
 }

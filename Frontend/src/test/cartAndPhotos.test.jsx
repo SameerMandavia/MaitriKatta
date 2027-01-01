@@ -40,6 +40,7 @@ describe('the menu', () => {
   it('shows what is in the cart at the bottom', async () => {
     renderApp('/menu', API);
     await userEvent.click(await screen.findByRole('button', { name: 'Add: Naan' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Drinks' }));
     await userEvent.click(screen.getByRole('button', { name: 'Add: Lassi' }));
     expect(screen.getByRole('link', { name: '2 items, ₹139.50 View cart' })).toHaveAttribute('href', '/cart');
   });
