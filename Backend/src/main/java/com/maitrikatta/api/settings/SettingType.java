@@ -206,6 +206,45 @@ interface SettingType {
         }, JSON::readTree);
     }
 
+    /**
+     * {@code [{"look": "holi", "on": true, "from": "2027-03-20", "to": "2027-03-23", "greeting": "Happy Holi!"}, ...]},
+     * each look at most once. The website draws them, so which ones there are is up to it. A look that is off may lack
+     * its days, and without a greeting the website uses its own.
+     */
+    static SettingType looks() {
+        return of(input -> {
+            require(input.isArray() && input.size() <= 50, "Give a list of at most 50 looks.");
+            Set<String> seen = new HashSet<>();
+            ArrayNode result = JSON.createArrayNode();
+            for (JsonNode entry : input) {
+                String look = entry.path("look").asString("");
+                require(look.matches("[a-z][a-z-]{1,29}") && seen.add(look), "Give every look once.");
+                require(entry.path("on").isBoolean(), "Say for every look whether it is on.");
+                boolean on = entry.path("on").booleanValue();
+                LocalDate from = parseDay(entry.path("from"), on);
+                LocalDate to = parseDay(entry.path("to"), on);
+                require(from == null || to == null || !to.isBefore(from), "The last day cannot be before the first.");
+                String greeting = TextSanitizer.singleLine(entry.path("greeting").asString(""));
+                require(greeting.length() <= 70, "Use at most 70 characters for a greeting.");
+                result.addObject().put("look", look).put("on", on).put("from", from == null ? "" : from.toString())
+                        .put("to", to == null ? "" : to.toString()).put("greeting", greeting);
+            }
+            return JSON.writeValueAsString(result);
+        }, JSON::readTree);
+    }
+
+    private static LocalDate parseDay(JsonNode node, boolean needed) {
+        String day = node.asString("");
+        if (day.isEmpty() && !needed) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(day);
+        } catch (DateTimeException e) {
+            throw new InvalidSetting("Choose the first and the last day of every look that is on.");
+        }
+    }
+
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new InvalidSetting(message);

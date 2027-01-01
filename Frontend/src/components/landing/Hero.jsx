@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useSite } from '../../context/SiteContext.jsx';
 import { HERO_SIZES } from '../../lib/early.js';
@@ -7,6 +7,7 @@ import { photoOf } from '../../lib/menu.js';
 import { wordsOf } from '../../lib/website.js';
 import AddToCartButton from '../AddToCartButton.jsx';
 import ButtonLink from '../ButtonLink.jsx';
+import Ring from '../looks/Ring.jsx';
 import Photo from '../Photo.jsx';
 import VegMark from '../VegMark.jsx';
 
@@ -52,11 +53,12 @@ function DishName({ name }) {
 
 /**
  * A turntable of the popular dishes. The dish at the top of the wheel sets the colours of the page's top. Its photo
- * gets the connection to itself; the other ones follow once it is `largeLoaded`.
+ * gets the connection to itself; the other ones follow once it is `largeLoaded`. A festival `look` brings its own greeting,
+ * and things that move for as long as the page is open, so there is a button that keeps them `still`.
  */
-export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
+export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded, look, still, onStill }) {
   const { settings, error } = useSite();
-  const tagline = settings || error ? wordsOf(settings, 'tagline') : '\u00a0'; // keeps its line until the words are known
+  const tagline = look ? look.greeting : settings || error ? wordsOf(settings, 'tagline') : '\u00a0'; // keeps its line until the words are known
   // Counts turns without wrapping, so that the wheel never spins back the long way round
   const [at, setAt] = useState(0);
   const photoRef = useRef(null);
@@ -82,20 +84,20 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
       onKeyDown={dish && onKeyDown}
       onTouchStart={(event) => (touchX.current = event.touches[0].clientX)}
       onTouchEnd={onTouchEnd}
-      className="band glow relative min-h-116 overflow-hidden pb-14 sm:min-h-120 lg:h-[calc(100dvh-7.5rem)] lg:max-h-[52rem] lg:min-h-[40rem]"
+      className="band glow relative min-h-116 overflow-hidden pb-14 group-data-look/site:overflow-visible group-data-look/site:[clip-path:inset(-3rem_0_0)] sm:min-h-120 lg:h-[calc(100dvh-7.5rem)] lg:max-h-[52rem] lg:min-h-[40rem]"
     >
       <div className="relative z-10 mx-auto h-full max-w-7xl px-4 pt-5 sm:px-6 lg:pt-[4vh]">
         <div className="w-[52%] lg:w-[46%]">
           {loading && (
             <div aria-busy="true">
-              <h1 className="text-button leading-tight font-bold sm:text-2xl">{tagline}</h1>
+              <h1 className="text-button leading-tight font-bold sm:text-2xl lg:max-xl:text-xl">{tagline}</h1>
               <div className="mt-6 h-32 w-4/5 animate-pulse rounded-3xl bg-white/35 lg:h-44" />
               <div className="mt-6 h-32 w-3/5 animate-pulse rounded-3xl bg-white/35" />
             </div>
           )}
           {dish && (
             <>
-              <h1 className="text-button leading-tight font-bold sm:text-2xl">{tagline}</h1>
+              <h1 className="text-button leading-tight font-bold sm:text-2xl lg:max-xl:text-xl">{tagline}</h1>
               <div aria-live="polite" className="mt-3">
                 <DishName key={at} name={dish.name} />
                 <p className="mt-4 min-h-[3.2em] max-w-md max-lg:hidden text-xl leading-snug font-bold">{dish.description}</p>
@@ -129,7 +131,7 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
 
       <div className="absolute inset-y-0 right-0 w-1/2 lg:w-[54%]">
         <div className="wheel" style={{ '--at': at }}>
-          <div className="wheel-rim" />
+          <div className="wheel-rim group-data-look/site:hidden" />
           {[-2, -1, 0, 1, 2].map((offset) => {
             const slot = at + offset;
             const plate = plates[indexOf(slot)];
@@ -142,6 +144,7 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
                 className={`wheel-plate ${dish && offset ? 'cursor-pointer' : ''}`}
                 style={{ '--slot': slot, '--size': offset ? 0.52 : 1 }}
               >
+                {!offset && largeLoaded && look && <Ring colour={look.line} still={still} />}
                 <Photo
                   ref={offset ? undefined : photoRef}
                   url={loading || (offset && !largeLoaded) ? undefined : photoOf(plate)}
@@ -150,9 +153,9 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
                   sizes={offset ? '(min-width: 64rem) 20vw, 38vw' : HERO_SIZES}
                   fetchPriority={offset ? 'low' : 'high'}
                   draggable="false"
-                  className="plate size-full bg-white"
+                  className="plate relative size-full bg-white"
                 />
-                {!offset && largeLoaded && <span className="plate-ring" />}
+                {!offset && largeLoaded && !look && <span className="plate-ring" />}
                 {!offset && largeLoaded && dish && !COLD.includes(dish.category?.slug) && <span className="steam"><i /><i /><i /></span>}
               </div>
             );
@@ -169,6 +172,11 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
             <button type="button" aria-label="Next dish" onClick={() => turn(1)} className={ARROW}>
               <ChevronRight aria-hidden="true" strokeWidth={3} />
             </button>
+            {look && (
+              <button type="button" aria-pressed={still} aria-label="Keep the decorations still" onClick={() => onStill(!still)} className={`${ARROW} motion-reduce:hidden`}>
+                {still ? <Play aria-hidden="true" strokeWidth={3} className="size-5" /> : <Pause aria-hidden="true" strokeWidth={3} className="size-5" />}
+              </button>
+            )}
           </div>
         </div>
       )}

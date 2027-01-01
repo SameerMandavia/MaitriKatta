@@ -44,9 +44,9 @@ export default function AnnouncementBar() {
     }
   };
 
-  if (waiting) return <div aria-hidden="true" className="h-14 bg-peach sm:h-12" />;
+  if (waiting) return <div aria-hidden="true" className="h-14 bg-peach group-data-look/site:bg-transparent sm:h-12" />;
   return (
-    <section aria-label="Announcement" className="bg-peach text-coal">
+    <section aria-label="Announcement" className="bg-peach text-coal group-data-look/site:bg-transparent group-data-look/site:text-white">
       <div className="mx-auto flex max-w-7xl items-center gap-3 min-h-14 px-4 py-1 sm:min-h-12 sm:px-6">
         <p className="flex-1 text-base leading-snug font-semibold">{text}</p>
         <button

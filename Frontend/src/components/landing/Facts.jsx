@@ -10,7 +10,7 @@ export default function Facts() {
     { icon: Banknote, title: 'Pay in cash', text: 'On delivery' },
   ].filter(Boolean);
   return (
-    <section aria-label="Good to know" className="bg-orange text-coal">
+    <section aria-label="Good to know" className="bg-orange text-coal group-data-look/site:bg-transparent">
       <div className="relative z-20 mx-auto max-w-7xl px-4 sm:px-6">
         <ul className="glass -mt-10 flex rounded-3xl border border-white/80 px-2 py-4 shadow-soft sm:px-7">
           {facts.map(({ icon: Icon, title, text }) => (

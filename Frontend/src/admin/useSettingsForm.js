@@ -15,7 +15,7 @@ const isNumber = (text) => /^\d+(\.\d+)?$/.test(text.trim());
 const KINDS = {
   text: { read: (settings, name) => settings[name] ?? '', write: (text, name) => ({ [name]: text }) },
   /** Something with a control of its own, as JSON, so that it can be compared. */
-  list: { read: (settings, name) => JSON.stringify(settings[name]), write: (text, name) => ({ [name]: JSON.parse(text) }) },
+  list: { read: (settings, name) => JSON.stringify(settings[name] ?? []), write: (text, name) => ({ [name]: JSON.parse(text) }) },
   number: {
     read: (settings, name) => String(settings[name]),
     write: (text, name) => (isNumber(text) ? { [name]: Number(text) } : null),

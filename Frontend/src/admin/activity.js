@@ -1,5 +1,6 @@
 import { STATUS_LABELS } from '../components/orderStatus.jsx';
 import { APRICOT, DARK, GREEN, GREY, ORANGE, YELLOW } from '../lib/colours.js';
+import { LOOKS } from '../lib/looks.js';
 import { formatDay, formatPaise, formatStamp } from '../lib/format.js';
 import { DAYS, dayName, describeSlots } from '../lib/openingHours.js';
 import { ROLES } from '../lib/roles.js';
@@ -35,7 +36,7 @@ const SETTINGS = {
   estimatedDeliveryMinutes: 'Delivery time (minutes)', maxQuantityPerItem: 'Most portions of one dish', gstRatePercent: 'GST (%)',
   cancellationFeePercent: 'Cancellation fee (%)', scheduledOrdersEnabled: 'Orders for later',
   ordersPausedUntil: 'Pause of new orders', marathiName: 'Name in Marathi', logoImageUrl: 'Logo', tagline: 'Line above the turntable',
-  homeSections: 'Parts of the homepage', categoriesTitle: 'Heading of the categories', popularTitle: 'Heading of the top dishes', offersTitle: 'Heading of the offers',
+  festivalLooks: 'Festivals and seasons', homeSections: 'Parts of the homepage', categoriesTitle: 'Heading of the categories', popularTitle: 'Heading of the top dishes', offersTitle: 'Heading of the offers',
   storyTitle: 'Heading of the story', testimonialsTitle: 'Heading of the quotes', visitTitle: 'Heading of the opening hours', storyText: 'Story', storyImageUrl: 'Photo of the story',
   storyImageText: 'Description of the story photo', trackingPlaced: 'Order message: placed', trackingPreparing: 'Order message: cooking', trackingOutForDelivery: 'Order message: on its way',
   trackingDelivered: 'Order message: delivered', trackingThanks: 'Order message: thank you', shareTitle: 'Title for shared links', shareText: 'Text for shared links',
@@ -122,6 +123,10 @@ function settingLines(key, value) {
   try {
     if (key === 'openingHours') return DAYS.map((day) => `${dayName(day)}: ${describeSlots(JSON.parse(value)[day])}`);
     if (key === 'homeSections') return JSON.parse(value).map(({ id, shown }, i) => `${i + 1}. ${PART_NAMES[id] ?? id}${shown ? '' : ' (hidden)'}`);
+    if (key === 'festivalLooks') {
+      const looks = JSON.parse(value).map(({ look, on, from, to, greeting }) => `${LOOKS[look]?.name ?? look}: ${on ? `${formatDay(from)} to ${formatDay(to)}` : 'off'}${greeting && `, “${greeting}”`}`);
+      return looks.length ? looks : ['None'];
+    }
     if (key === 'closedDays') {
       const days = JSON.parse(value).map(({ date, reason }) => `${formatDay(date)}${reason ? `: ${reason}` : ''}`);
       return days.length ? days : ['None'];

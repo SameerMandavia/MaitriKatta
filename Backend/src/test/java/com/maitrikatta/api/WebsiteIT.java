@@ -63,6 +63,33 @@ class WebsiteIT extends IntegrationTest {
     }
 
     @Test
+    void festivalLooksHaveTheirDaysAndGreeting() throws Exception {
+        mvc.perform(get("/api/settings")).andExpect(jsonPath("$.festivalLooks").isEmpty());
+        change(looks(look("holi", true, "2027-03-20", "2027-03-23", " Happy Holi! "), look("republic", false, "", "", "")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.festivalLooks[0].look").value("holi"))
+                .andExpect(jsonPath("$.festivalLooks[0].to").value("2027-03-23"))
+                .andExpect(jsonPath("$.festivalLooks[0].greeting").value("Happy Holi!"))
+                .andExpect(jsonPath("$.festivalLooks[1].on").value(false));
+        List<String> refused = List.of(look("holi", true, "", "2027-03-23", ""), look("holi", true, "2027-03-23", "2027-03-22", ""),
+                look("holi", false, "2027-02-30", "", ""), look("../x", false, "", "", ""),
+                look("holi", false, "", "", "a".repeat(71)), look("holi", false, "", "", "") + "," + look("holi", false, "", "", ""), "1");
+        for (String entry : refused) {
+            change(looks(entry)).andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.festivalLooks").exists());
+        }
+        change("{\"festivalLooks\":[]}").andExpect(status().isOk());
+        restore(lastChange("festivalLooks")).andExpect(status().isOk()).andExpect(jsonPath("$.festivalLooks[0].look").value("holi"));
+    }
+
+    private static String looks(String... entries) {
+        return "{\"festivalLooks\":[" + String.join(",", entries) + "]}";
+    }
+
+    private static String look(String id, boolean on, String from, String to, String greeting) {
+        return "{\"look\":\"%s\",\"on\":%s,\"from\":\"%s\",\"to\":\"%s\",\"greeting\":\"%s\"}"
+                .formatted(id, on, from, to, greeting);
+    }
+
+    @Test
     void photosAreUploadedReplacedAndRemoved() throws Exception {
         String first = url(upload("storyImageUrl", "\u0089PNG\r\n\u001A\nfirst").andExpect(status().isOk()), "storyImageUrl");
         mvc.perform(get(first)).andExpect(status().isOk());

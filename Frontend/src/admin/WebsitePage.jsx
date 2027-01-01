@@ -12,6 +12,7 @@ import { api } from '../lib/api.js';
 import { cutPhoto } from '../lib/cutPhoto.js';
 import { ARROW, LINK } from './buttons.js';
 import { AddDish } from './DishLines.jsx';
+import Looks from './Looks.jsx';
 import { Failure, Loading, PhotoButton } from './parts.jsx';
 import { Panel, SaveBar, SettingsPage } from './SettingsFrame.jsx';
 import Switch from './Switch.jsx';
@@ -23,7 +24,7 @@ const TEXTS = [
   'announcementText', 'marathiName', 'tagline', 'storyText', 'storyImageText', 'trackingPlaced', 'trackingPreparing', 'trackingOutForDelivery',
   'trackingDelivered', 'trackingThanks', 'shareTitle', 'shareText', 'whatsappNumber', ...HEADINGS.map((id) => `${id}Title`),
 ];
-const FIELDS = { homeSections: 'list', ...Object.fromEntries(TEXTS.map((name) => [name, 'text'])) };
+const FIELDS = { festivalLooks: 'list', homeSections: 'list', ...Object.fromEntries(TEXTS.map((name) => [name, 'text'])) };
 const SHARE_SIZE = { width: 1200, height: 630 };
 const SHOWN_AT_MOST = 8; // on the homepage
 const MOST_TOP_DISHES = 20;
@@ -110,6 +111,9 @@ function WebsiteForm({ settings }) {
               {(url) => <span className="band grid place-items-center rounded-3xl p-4"><img src={url ?? '/favicon.svg'} alt="" className={`size-20 object-cover ${url ? 'rounded-2xl bg-white' : ''}`} /></span>}
             </OwnPhoto>
           </div>
+        </Panel>
+        <Panel title="Festivals and seasons">
+          <Looks {...field('festivalLooks')} />
         </Panel>
         <Panel title="Homepage">
           <Parts {...field('homeSections')} field={field} />

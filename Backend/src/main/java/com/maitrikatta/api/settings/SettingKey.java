@@ -19,6 +19,7 @@ public enum SettingKey {
     LOGO_IMAGE_URL("logoImageUrl", SettingType.IMAGE, ""),
     TAGLINE("tagline", SettingType.text(1, 70), "Hot Indian food, delivered to your door"),
 
+    FESTIVAL_LOOKS("festivalLooks", SettingType.looks(), "[]"),
     HOME_SECTIONS("homeSections", SettingType.sections(HomeSections.IDS), HomeSections.ALL_SHOWN),
     CATEGORIES_TITLE("categoriesTitle", SettingType.text(1, 60), "What are you hungry for?"),
     POPULAR_TITLE("popularTitle", SettingType.text(1, 60), "Popular right now"),

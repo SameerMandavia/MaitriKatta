@@ -1,6 +1,7 @@
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSite } from '../context/SiteContext.jsx';
+import { useLook } from '../hooks/useLook.js';
 import { isOffice, isStaff } from '../lib/roles.js';
 import { scrollKey } from '../lib/scrollKey.js';
 import AnnouncementBar from './AnnouncementBar.jsx';
@@ -24,9 +25,15 @@ export default function Layout() {
   const { user } = useAuth();
   const { closed } = useSite();
   const { pathname } = useLocation();
+  const look = useLook();
   if (closed && !isStaff(user) && !ALWAYS_OPEN.test(pathname)) return <ClosedSite />;
   return (
-    <div className="flex min-h-dvh flex-col">
+    // At a festival its picture lies behind everything here, so the coloured top lets it through
+    <div
+      data-look={look?.id}
+      style={look && { '--band': 'transparent', '--band-alone': look.band, '--band-action': look.band, '--glow': look.glow }}
+      className="group/site flex min-h-dvh flex-col data-look:isolate"
+    >
       <a
         href="#main"
         className="sr-only z-50 rounded-full bg-orange px-5 py-2 text-button font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -37,10 +44,10 @@ export default function Layout() {
       <div className="contents print:hidden">
         {closed && isStaff(user) && <OnlyStaff user={user} />}
         <AnnouncementBar />
-        <Navbar />
+        <Navbar look={look} />
       </div>
       <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">
-        <Outlet />
+        <Outlet context={look} />
       </main>
       <div className="print:hidden"><Footer /></div>
       <TabBar />
