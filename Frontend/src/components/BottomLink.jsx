@@ -8,11 +8,11 @@ export default function BottomLink({ show, to, icon: Icon, label, onClick, child
         <Link
           to={to}
           onClick={onClick}
-          className="toast-in pointer-events-auto flex min-h-14 items-center gap-3 rounded-full border-2 border-white/25 bg-orange py-1 pr-1.5 pl-5 font-display text-button leading-tight font-bold text-white shadow-soft"
+          className="toast-in pointer-events-auto flex min-h-14 items-center gap-3 rounded-full glass border border-white/80 py-1 pr-1.5 pl-5 font-display text-button leading-tight font-bold text-coal shadow-soft"
         >
           <Icon aria-hidden="true" className="size-5 shrink-0" />
           <span className="flex-1">{children}</span>{' '}
-          <span className="rounded-full bg-white px-5 py-2 leading-tight text-orange">{label}</span>
+          <span className="rounded-full bg-orange px-5 py-2 leading-tight text-white">{label}</span>
         </Link>
       )}
     </div>

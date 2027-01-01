@@ -19,7 +19,7 @@ export default function Footer() {
   ].filter(([, url]) => url);
 
   return (
-    <footer className="mt-12 rounded-t-[50%_3.5rem] bg-peach pt-28 pb-10 text-coal">
+    <footer className="mt-12 rounded-t-[50%_3.5rem] bg-peach pt-28 pb-[calc(2.5rem+var(--tabs))] text-coal">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-8 px-4 sm:gap-10 sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1.4fr]">
         <div className="max-sm:col-span-2">
           <Logo className="text-orange" />

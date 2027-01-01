@@ -10,7 +10,7 @@ import VegMark from '../VegMark.jsx';
 
 const TAGLINE = 'Hot Indian food, delivered to your door';
 const SWIPE_PX = 45;
-const ARROW = 'grid size-12 lg:size-14 cursor-pointer place-items-center rounded-full bg-white text-coal shadow-soft transition-transform duration-200 hover:scale-110 active:scale-95';
+const ARROW = 'grid size-12 lg:size-14 cursor-pointer place-items-center rounded-full border border-white/80 glass text-coal shadow-soft transition-transform duration-200 hover:scale-110 active:scale-95';
 /** Shown when there are no dishes to turn: the wheel still has food on it. */
 const PLACEHOLDERS = ['chicken-biryani', 'paneer-tikka', 'gulab-jamun', 'dal-makhani'].map((name) => ({
   imageUrl: `/images/dishes/${name}.jpg`,
@@ -78,7 +78,7 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
       onKeyDown={dish && onKeyDown}
       onTouchStart={(event) => (touchX.current = event.touches[0].clientX)}
       onTouchEnd={onTouchEnd}
-      className="band relative min-h-116 overflow-hidden pb-14 sm:min-h-120 lg:h-[calc(100dvh-7.5rem)] lg:max-h-[52rem] lg:min-h-[40rem]"
+      className="band glow relative min-h-116 overflow-hidden pb-14 sm:min-h-120 lg:h-[calc(100dvh-7.5rem)] lg:max-h-[52rem] lg:min-h-[40rem]"
     >
       <div className="relative z-10 mx-auto h-full max-w-7xl px-4 pt-5 sm:px-6 lg:pt-[4vh]">
         <div className="w-[52%] lg:w-[46%]">

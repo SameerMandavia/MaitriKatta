@@ -30,9 +30,9 @@ const Figure = ({ label, children }) => (
 
 function Today({ now }) {
   return (
-    <section aria-label="Today" className="relative mb-5 overflow-hidden rounded-3xl bg-orange p-5 text-white sm:p-7">
+    <section aria-label="Today" className="relative mb-5 overflow-hidden rounded-3xl bg-orange glow p-4 sm:p-5">
       <Photo url="/images/dishes/paneer-tikka.jpg" sizes="16rem" className="plate plate-in absolute -top-8 -right-8 w-64 max-md:hidden" />
-      <dl className="relative flex flex-wrap items-end gap-x-10 gap-y-4 md:pr-56">
+      <dl className="glass relative flex w-fit flex-wrap items-end gap-x-10 gap-y-4 rounded-2xl border border-white/80 p-4 text-coal max-md:w-full sm:px-6 md:max-w-[calc(100%-14rem)]">
         <div className="max-sm:w-full">
           <dt className="text-button font-bold">Sales today</dt>
           <dd className="font-display text-6xl leading-none font-extrabold tracking-tight sm:text-7xl">{formatPaise(now.salesTodayPaise)}</dd>

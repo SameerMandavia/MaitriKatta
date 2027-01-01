@@ -215,7 +215,7 @@ function CheckoutForm({ addresses, onPlaced }) {
       />
 
       {/* On phones and tablets the next step stays in reach at the bottom */}
-      <div data-next-step className="sticky bottom-0 z-30 -mx-4 mt-1 flex items-center gap-4 border-t-2 border-coal/15 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:m-0 lg:self-start lg:border-0 lg:p-0">
+      <div data-next-step className="sticky bottom-0 z-30 -mx-4 mt-1 flex items-center gap-4 border-t-2 border-coal/15 px-4 py-3 max-lg:glass sm:-mx-6 sm:px-6 lg:static lg:m-0 lg:self-start lg:border-0 lg:p-0">
         {prices && !ready && !closed && (
           <p className="shrink-0 leading-tight lg:hidden"><strong className="block font-display text-2xl leading-none font-extrabold">{formatPaise(prices.totalPaise)}</strong> {!deliveryKnown ? 'before delivery' : promoInvalid ? 'promo code not valid' : 'see your order above'}</p>
         )}

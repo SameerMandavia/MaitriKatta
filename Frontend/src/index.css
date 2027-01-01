@@ -89,6 +89,7 @@
     /* The heights of what stays in place while the page scrolls: `Navbar`, `TabBar` and the categories of the menu */
     --nav: 4rem;
     --tabs: 0rem;
+    --tabs-gap: calc(0.625rem + env(safe-area-inset-bottom)); /* `TabBar` floats this far above the edge */
     --categories: 4rem;
   }
 
@@ -100,7 +101,7 @@
 
   @media (width < 64rem) {
     :root:has([data-tabs]) {
-      --tabs: calc(4rem + 1px + env(safe-area-inset-bottom));
+      --tabs: calc(4rem + 2px + var(--tabs-gap));
     }
   }
 
@@ -239,6 +240,24 @@
   transition:
     background-color 0.7s,
     color 0.5s;
+}
+
+/* Frosted white glass, for dark text over whatever moves or lies behind it. Solid where blur is missing or not wanted. */
+@utility glass {
+  background-color: #fff;
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media not (prefers-reduced-transparency: reduce) {
+      background-color: rgb(255 255 255 / 0.76);
+      -webkit-backdrop-filter: blur(16px) saturate(1.7);
+      backdrop-filter: blur(16px) saturate(1.7);
+    }
+  }
+}
+
+/* A soft light behind the plate on the right. It is gone before the edges above and below, and before the white text. */
+@utility glow {
+  background-image: radial-gradient(38% 50% at 84% 50%, #ffa066, rgb(255 160 102 / 0.55) 45%, rgb(255 160 102 / 0.15) 78%, transparent);
 }
 
 /* A wheel of plates. Its hub is below the hero, or on small screens to the right of it, so only the nearest plates are seen. */

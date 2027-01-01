@@ -109,7 +109,7 @@ export default function SideMenu() {
       onPointerLeave={() => setTip(null)}
       onFocus={point}
       onBlur={() => setTip(null)}
-      className={`fixed inset-x-0 bottom-0 z-40 grid h-18 grid-cols-4 gap-1 border-t border-coal/15 bg-white p-1.5 text-coal xl:sticky xl:border-0 xl:bg-orange xl:text-white xl:top-0 xl:flex xl:h-dvh ${small ? 'xl:w-18' : 'xl:w-60'} xl:shrink-0 xl:flex-col xl:self-start xl:overflow-y-auto xl:p-3 print:hidden`}
+      className={`fixed inset-x-0 bottom-0 z-40 grid h-18 grid-cols-4 gap-1 border-t border-coal/15 p-1.5 max-xl:glass text-coal xl:sticky xl:border-0 xl:bg-orange xl:text-white xl:top-0 xl:flex xl:h-dvh ${small ? 'xl:w-18' : 'xl:w-60'} xl:shrink-0 xl:flex-col xl:self-start xl:overflow-y-auto xl:p-3 print:hidden`}
     >
       <div className={`mb-2 flex items-start max-xl:hidden ${small ? 'justify-center' : 'justify-between'}`}>
         {!small && <Logo className="pt-1 pl-1 text-white" />}
