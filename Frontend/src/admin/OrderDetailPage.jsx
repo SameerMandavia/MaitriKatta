@@ -67,7 +67,7 @@ function Journey({ order, history }) {
           <li key={status} aria-current={here ? 'step' : undefined} className={`relative flex items-center gap-4 sm:block ${entry ? '' : 'opacity-80'}`}>
             {index < steps.length - 1 && <span aria-hidden="true" className="absolute top-1/2 left-8 h-full border-l-3 border-dashed border-current opacity-50 sm:top-8 sm:h-0 sm:w-full sm:border-t-3 sm:border-l-0" />}
             <span aria-hidden="true" className="relative grid size-16 shrink-0 place-items-center">
-              {here ? <DishPlate key={status} dish={order.items[0]} className="plate-in size-16" /> : <span className={`grid size-11 place-items-center rounded-full border-3 ${entry ? 'border-maroon-deep bg-maroon-deep text-cream' : 'border-current bg-white'}`}><Icon className="size-6" /></span>}
+              {here ? <DishPlate key={status} dish={order.items[0]} className="plate-in size-16" /> : <span className={`grid size-11 place-items-center rounded-full border-3 ${entry ? 'border-coal bg-coal text-cream' : 'border-current bg-white'}`}><Icon className="size-6" /></span>}
             </span>
             <div className="sm:mt-2 sm:pr-4">
               <p className="font-display text-xl leading-tight font-bold">{status === 'PLACED' ? 'Placed' : STATUS_LABELS[status]}</p>
@@ -104,7 +104,7 @@ function OrderDetail({ data, refresh }) {
       >
         <section aria-label="Progress" className={`${CARD} p-5 sm:p-6`}>
         <Journey order={order} history={history} />
-        <div className="mt-6 flex flex-wrap gap-3 border-t border-maroon-deep/12 pt-5">
+        <div className="mt-6 flex flex-wrap gap-3 border-t border-coal/12 pt-5">
           <NextStepButton order={order} actions={actions} />
           {onItsWay && !collected && (
             <button type="button" aria-disabled={actions.busy} onClick={() => actions.moveTo('DELIVERED')} className={OUTLINE}><Check aria-hidden="true" className="size-5 shrink-0" /> Delivered, cash still due</button>
@@ -163,7 +163,7 @@ export default function OrderDetailPage() {
       {!data && (
         <Body>
           {BACK}
-          {loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-[2rem] bg-turmeric-soft" />}
+          {loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-[2rem] bg-peach" />}
         </Body>
       )}
       {error && <Body><ErrorNotice message={error.message} onRetry={() => refresh()} /></Body>}

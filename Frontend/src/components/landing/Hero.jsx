@@ -1,7 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { useDishColours } from '../../hooks/useDishColours.js';
-import { dishTheme } from '../../lib/dishThemes.js';
 import { HERO_SIZES } from '../../lib/early.js';
 import { formatPaise } from '../../lib/format.js';
 import { photoOf } from '../../lib/menu.js';
@@ -12,7 +10,7 @@ import VegMark from '../VegMark.jsx';
 
 const TAGLINE = 'Hot Indian food, delivered to your door';
 const SWIPE_PX = 45;
-const ARROW = 'grid size-12 lg:size-14 cursor-pointer place-items-center rounded-full bg-white text-maroon-deep shadow-soft transition-transform duration-200 hover:scale-110 active:scale-95';
+const ARROW = 'grid size-12 lg:size-14 cursor-pointer place-items-center rounded-full bg-white text-coal shadow-soft transition-transform duration-200 hover:scale-110 active:scale-95';
 /** Shown when there are no dishes to turn: the wheel still has food on it. */
 const PLACEHOLDERS = ['chicken-biryani', 'paneer-tikka', 'gulab-jamun', 'dal-makhani'].map((name) => ({
   imageUrl: `/images/dishes/${name}.jpg`,
@@ -63,7 +61,6 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
   const plates = dishes.length > 0 ? dishes : PLACEHOLDERS;
   const indexOf = (slot) => ((slot % plates.length) + plates.length) % plates.length;
   const dish = dishes[indexOf(at)];
-  useDishColours(dishTheme(indexOf(at)));
 
   const turn = (step) => setAt((n) => n + step);
   const onKeyDown = (event) => {
@@ -81,24 +78,24 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
       onKeyDown={dish && onKeyDown}
       onTouchStart={(event) => (touchX.current = event.touches[0].clientX)}
       onTouchEnd={onTouchEnd}
-      className="dish-colours relative min-h-116 overflow-hidden pb-14 sm:min-h-120 lg:h-[calc(100dvh-7.5rem)] lg:max-h-[52rem] lg:min-h-[40rem]"
+      className="band relative min-h-116 overflow-hidden pb-14 sm:min-h-120 lg:h-[calc(100dvh-7.5rem)] lg:max-h-[52rem] lg:min-h-[40rem]"
     >
       <div className="relative z-10 mx-auto h-full max-w-7xl px-4 pt-5 sm:px-6 lg:pt-[4vh]">
         <div className="w-[52%] lg:w-[46%]">
           {loading && (
             <div aria-busy="true">
-              <h1 className="text-base leading-tight font-bold sm:text-2xl">{TAGLINE}</h1>
+              <h1 className="text-base text-(--band-ink) leading-tight font-bold sm:text-2xl">{TAGLINE}</h1>
               <div className="mt-6 h-32 w-4/5 animate-pulse rounded-3xl bg-white/35 lg:h-44" />
               <div className="mt-6 h-32 w-3/5 animate-pulse rounded-3xl bg-white/35" />
             </div>
           )}
           {dish && (
             <>
-              <h1 className="text-base leading-tight font-bold sm:text-2xl">{TAGLINE}</h1>
+              <h1 className="text-base text-(--band-ink) leading-tight font-bold sm:text-2xl">{TAGLINE}</h1>
               <div aria-live="polite" className="mt-3">
                 <DishName key={at} name={dish.name} />
                 <p className="mt-4 min-h-[3.2em] max-w-md max-lg:hidden text-lg leading-snug lg:text-xl">{dish.description}</p>
-                <p className="mt-3 flex items-center gap-3 font-display text-4xl leading-none font-extrabold">
+                <p className="mt-3 flex items-center gap-3 font-display text-4xl text-(--title) leading-none font-extrabold">
                   {formatPaise(dish.pricePaise)}
                   <VegMark veg={dish.veg} className="mb-1.5" />
                 </p>
@@ -108,7 +105,7 @@ export default function Hero({ dishes, loading, largeLoaded, onLargeLoaded }) {
                   dish={dish}
                   label="Add to cart"
                   getImage={() => photoRef.current}
-                  className="bg-(--dish-ink) text-(--dish-bg) max-sm:px-4"
+                  className="bg-(--button) text-(--button-ink) max-sm:px-4"
                 />
                 <ButtonLink to="/menu" variant="outline" className="max-lg:hidden">View Menu</ButtonLink>
               </div>

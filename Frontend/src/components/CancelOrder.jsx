@@ -39,7 +39,7 @@ export default function CancelOrder({ order, refresh, onCancelled }) {
     <div className="empty:hidden">
       {failure && <p ref={failureRef} tabIndex={-1} role="alert" className="mb-3 w-fit outline-none rounded-2xl border-2 border-chilli bg-white px-4 py-2 font-semibold text-chilli">{failure}</p>}
       {order.status === 'PLACED' && (asking ? (
-        <div role="group" aria-labelledby="cancel-question" onKeyDown={(event) => event.key === 'Escape' && !busy && keep()} className="rounded-[2rem] bg-turmeric-soft p-6 text-maroon-deep">
+        <div role="group" aria-labelledby="cancel-question" onKeyDown={(event) => event.key === 'Escape' && !busy && keep()} className="rounded-[2rem] bg-peach p-6 text-coal">
           <h2 id="cancel-question" ref={questionRef} tabIndex={-1} className="text-2xl leading-tight font-extrabold outline-none">Cancel this order?</h2>
           <p className="mt-1 mb-4">We have not started on it yet, so there is nothing to pay.</p>
           <div className="flex flex-wrap gap-3">

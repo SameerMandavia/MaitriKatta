@@ -18,17 +18,17 @@ export default function TabBar() {
   const { pathname } = useLocation();
   if (pathname === '/checkout') return null;
   return (
-    <nav data-tabs aria-label="Main pages" className="sticky bottom-0 z-40 border-t border-maroon-deep/15 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
+    <nav data-tabs aria-label="Main pages" className="sticky bottom-0 z-40 border-t border-coal/15 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
       <ul className="mx-auto flex h-16 max-w-xl">
         {[HOME, MENU, ...account(user)].map(({ to, label, icon: Icon }) => (
           <li key={to} className="flex-1">
             <NavLink
-              to={to}
-              className={({ isActive }) => `flex h-full flex-col items-center justify-center gap-0.5 font-display text-base leading-none ${isActive ? 'font-extrabold text-maroon' : 'font-semibold text-ink-soft'}`}
+              to={to === '/login' && pathname === '/signup' ? pathname : to}
+              className={({ isActive }) => `flex h-full flex-col items-center justify-center gap-0.5 font-display text-base leading-none ${isActive ? 'font-extrabold text-coal' : 'font-semibold text-ink-soft'}`}
             >
               {({ isActive }) => (
                 <>
-                  <span className={`grid h-8 w-14 place-items-center rounded-full transition-colors duration-300 ${isActive ? 'bg-turmeric text-maroon-deep' : ''}`}>
+                  <span className={`grid h-8 w-14 place-items-center rounded-full transition-colors duration-300 ${isActive ? 'bg-orange text-white' : ''}`}>
                     <Icon aria-hidden="true" className="size-5" />
                   </span>
                   {label}

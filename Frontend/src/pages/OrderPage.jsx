@@ -13,14 +13,14 @@ import PageMeta from '../components/PageMeta.jsx';
 import ReviewBox from '../components/ReviewBox.jsx';
 import Totals from '../components/Totals.jsx';
 import { useSite } from '../context/SiteContext.jsx';
-import { useDishColours } from '../hooks/useDishColours.js';
+import { useBandColours } from '../hooks/useBandColours.js';
 import { useLive } from '../hooks/useLive.js';
 import { useWide } from '../hooks/useWide.js';
 import { formatPhone, formatStamp } from '../lib/format.js';
 import { arrival, isFinished, TRACKING } from '../lib/tracking.js';
 import NotFoundPage from './NotFoundPage.jsx';
 
-const CARD = 'min-w-0 rounded-[2rem] border border-maroon-deep/15 bg-white p-5 text-maroon-deep sm:p-6';
+const CARD = 'min-w-0 rounded-[2rem] border border-coal/15 bg-white p-5 text-coal sm:p-6';
 
 function CallUs({ children }) {
   const phone = useSite().settings?.restaurantPhone;
@@ -66,7 +66,7 @@ export default function OrderPage() {
     // The button that was pressed is gone, so go on from what replaced it
     if (order?.status === 'CANCELLED' && cancelledHere.current) titleRef.current?.focus();
   }, [order?.status]);
-  useDishColours(TRACKING[order?.status ?? 'PLACED'].theme);
+  useBandColours(TRACKING[order?.status ?? 'PLACED'].theme);
   if (error?.status === 404) return <NotFoundPage />;
 
   const headline = !order ? 'Your order' : justPlaced && order.status === 'PLACED' ? 'Order placed' : TRACKING[order.status].headline;
@@ -85,7 +85,7 @@ export default function OrderPage() {
           {loading && <div aria-busy="true" aria-label="Loading" className="h-64" />}
         </PageHeader>
       </div>
-      <div className="mx-auto max-w-7xl px-4 py-6 text-maroon-deep sm:px-6 lg:py-10">
+      <div className="mx-auto max-w-7xl px-4 py-6 text-coal sm:px-6 lg:py-10">
         {tracked && !wide && <OrderSteps order={order} />}
         {error && <div className="mb-8"><ErrorNotice message={order ? `${error.message} What you see may be out of date.` : error.message} onRetry={() => refresh()} /></div>}
         {order?.status === 'DELIVERED' && <ReviewBox order={order} refresh={refresh} />}
@@ -97,7 +97,7 @@ export default function OrderPage() {
                 <h2 id="summary" className="mb-3 text-2xl leading-tight font-extrabold">Bill</h2>
                 <Totals prices={order} totalLabel={finished ? 'Total' : 'To pay in cash'} />
                 {order.status !== 'CANCELLED' && (
-                  <p className="mt-4 flex gap-2 rounded-2xl bg-turmeric-soft px-4 py-2 leading-snug font-semibold"><Banknote aria-hidden="true" className="size-6 shrink-0" /> {collected ? 'Paid in cash. Thank you!' : 'Please keep the cash ready for the rider.'}</p>
+                  <p className="mt-4 flex gap-2 rounded-2xl bg-peach px-4 py-2 leading-snug font-semibold"><Banknote aria-hidden="true" className="size-6 shrink-0" /> {collected ? 'Paid in cash. Thank you!' : 'Please keep the cash ready for the rider.'}</p>
                 )}
               </section>
               <section aria-labelledby="deliver-to" className={CARD}>

@@ -1,9 +1,11 @@
 import { useApi } from '../../hooks/useApi.js';
-import { dishTheme } from '../../lib/dishThemes.js';
+import { APRICOT, ORANGE, TANGERINE } from '../../lib/colours.js';
 import { offerDish } from '../../lib/offerDish.js';
 import ButtonLink from '../ButtonLink.jsx';
 import OfferTile from '../OfferTile.jsx';
 import Section from './Section.jsx';
+
+const THEMES = [ORANGE, TANGERINE, APRICOT];
 
 /** Left out completely when no offer is running or the list cannot be loaded. */
 export default function Offers({ dishes }) {
@@ -16,8 +18,8 @@ export default function Offers({ dishes }) {
         {data.items.map((offer, i) => {
           const dish = offerDish(offer, withPhoto);
           return (
-            // Starts with colours the first dish on the wheel does not use. Offers about no dish of ours show a few plates.
-            <OfferTile key={offer.id} offer={offer} theme={dishTheme(i + 2)} photos={(dish ? [dish] : withPhoto.slice(0, 3)).map(({ imageUrl }) => imageUrl)}>
+            // Offers about no dish of ours show a few plates.
+            <OfferTile key={offer.id} offer={offer} theme={THEMES[i % THEMES.length]} photos={(dish ? [dish] : withPhoto.slice(0, 3)).map(({ imageUrl }) => imageUrl)}>
               <ButtonLink to={dish?.category ? `/menu?category=${dish.category.slug}` : '/menu'} variant="light" className="mt-4 whitespace-nowrap">See the menu</ButtonLink>
             </OfferTile>
           );

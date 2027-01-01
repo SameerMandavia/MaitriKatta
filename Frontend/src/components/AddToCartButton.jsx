@@ -19,7 +19,7 @@ export default function AddToCartButton({ dish, getImage, label = 'Add', cartSho
         if (!cartShown) showToast({ about: 'cart', text: `${dish.name} is in your cart`, imageUrl: dish.imageUrl, link: { to: '/cart', label: 'View cart' } });
       }}
       {...props}
-      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-full px-6 py-1 font-display text-lg font-bold transition-transform duration-200 enabled:hover:scale-105 enabled:active:scale-95 disabled:cursor-not-allowed ${className}`}
+      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-full px-6 py-1 font-display text-button font-bold transition-transform duration-200 enabled:hover:scale-105 enabled:active:scale-95 disabled:cursor-not-allowed ${className}`}
     >
       {dish.inStock && !full && <Plus aria-hidden="true" className="size-5 shrink-0" />}
       {text}

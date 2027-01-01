@@ -52,15 +52,15 @@ export default function SalesChart({ bars, label }) {
         onKeyDown={onKeyDown}
         className="relative h-56 touch-pan-y sm:h-64"
       >
-        {lines.map((line) => <div key={line} style={{ bottom: `${height(line)}%` }} className={`absolute inset-x-0 border-t ${line ? 'border-maroon-deep/12' : 'border-maroon-deep/50'}`} />)}
+        {lines.map((line) => <div key={line} style={{ bottom: `${height(line)}%` }} className={`absolute inset-x-0 border-t ${line ? 'border-coal/12' : 'border-coal/50'}`} />)}
         <div className="absolute inset-0 flex">
           {bars.map((bar, i) => (
             <div key={bar.key} className="flex h-full min-w-0 flex-1 items-end justify-center px-px">
-              <div style={{ height: `${height(bar.salesPaise)}%` }} className={`w-full max-w-6 rounded-t-[4px] bg-leaf transition-[height,opacity] duration-500 ${active !== null && active !== i ? 'opacity-45' : ''}`} />
+              <div style={{ height: `${height(bar.salesPaise)}%` }} className={`w-full max-w-6 rounded-t-[4px] bg-orange transition-[height,opacity] duration-500 ${active !== null && active !== i ? 'opacity-45' : ''}`} />
             </div>
           ))}
         </div>
-        <div style={over} className={`pointer-events-none absolute w-max max-w-full ${active === null ? 'bg-white px-1 font-display text-lg leading-none font-bold' : 'z-10 rounded-2xl bg-maroon-deep px-4 py-2 text-cream shadow-soft'}`}>
+        <div style={over} className={`pointer-events-none absolute w-max max-w-full ${active === null ? 'bg-white px-1 font-display text-lg leading-none font-bold' : 'z-10 rounded-2xl bg-coal px-4 py-2 text-cream shadow-soft'}`}>
           {active === null ? formatPaise(bars[best].salesPaise) : (
             <>
               <strong className="block font-display text-2xl leading-tight font-extrabold">{formatPaise(bars[active].salesPaise)}</strong>

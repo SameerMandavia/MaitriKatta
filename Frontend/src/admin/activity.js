@@ -1,12 +1,12 @@
 import { STATUS_LABELS } from '../components/orderStatus.jsx';
-import { DARK, GREEN, GREY, PINK, RED, YELLOW } from '../lib/colours.js';
+import { APRICOT, DARK, GREEN, GREY, ORANGE, YELLOW } from '../lib/colours.js';
 import { formatDay, formatPaise, formatStamp } from '../lib/format.js';
 import { DAYS, dayName, describeSlots } from '../lib/openingHours.js';
 import { REASONS } from './stock.js';
 
 /** What the log can be narrowed down to. The server is asked for the actions of a group. */
 export const GROUPS = {
-  orders: { label: 'Orders', theme: RED, actions: ['ORDER_STATUS_CHANGED', 'ORDER_CASH_CHANGED', 'ORDER_CANCELLED'] },
+  orders: { label: 'Orders', theme: ORANGE, actions: ['ORDER_STATUS_CHANGED', 'ORDER_CASH_CHANGED', 'ORDER_CANCELLED'] },
   menu: {
     label: 'Menu and stock',
     theme: YELLOW,
@@ -15,7 +15,7 @@ export const GROUPS = {
   offers: { label: 'Offers', theme: GREEN, actions: ['PROMO_CODE_CREATED', 'PROMO_CODE_UPDATED', 'OFFER_CREATED', 'OFFER_UPDATED', 'OFFER_DELETED'] },
   customers: {
     label: 'Customers',
-    theme: PINK,
+    theme: APRICOT,
     actions: ['CUSTOMER_PHONE_REVEALED', 'CONTACT_MESSAGE_HANDLED', 'CONTACT_MESSAGE_REOPENED', 'CONTACT_MESSAGE_DELETED', 'REVIEW_STATUS_CHANGED',
       'TESTIMONIAL_CREATED', 'TESTIMONIAL_UPDATED', 'TESTIMONIAL_DELETED', 'TESTIMONIALS_REORDERED'],
   },

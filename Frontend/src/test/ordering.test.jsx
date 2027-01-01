@@ -153,12 +153,53 @@ describe('accounts', () => {
     expect(await screen.findByRole('heading', { name: 'Checkout' })).toBeInTheDocument();
   });
 
+  it('lets a visitor log in over the cart and goes on to checkout', async () => {
+    cart({ 1: 2 });
+    const fetchMock = renderApp('/cart', { ...API, '/api/auth/me': reply(401, {}), 'POST /api/auth/login': customer });
+    await userEvent.click((await screen.findAllByRole('link', { name: /Go to checkout/ }))[0]);
+    const sheet = within(await screen.findByRole('dialog', { name: 'Almost there' }));
+    expect(sheet.getByText('Your 2 dishes (₹498) are waiting.')).toBeInTheDocument();
+    await userEvent.click(sheet.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Your cart' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getAllByRole('link', { name: /Go to checkout/ })[0]);
+    await userEvent.click(screen.getByRole('radio', { name: 'Sign up' }));
+    expect(screen.getByRole('textbox', { name: 'Your name' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: 'Log in' }));
+    await type('Mobile number', '9800000001');
+    await userEvent.type(screen.getByLabelText('Password'), 'long-password');
+    await click('Log in');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Checkout' })).toBeInTheDocument();
+    expect(JSON.parse(sent(fetchMock, '/login')[0][1].body)).toEqual({ login: '9800000001', password: 'long-password' });
+  });
+
+  it('keeps where the customer was going when they change to signing up', async () => {
+    cart({ 1: 1 });
+    renderApp('/checkout', { ...API, '/api/auth/me': reply(401, {}), 'POST /api/auth/register': customer });
+    await userEvent.click(await screen.findByRole('link', { name: 'Sign up' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Join the table' })).toBeInTheDocument();
+    await type('Your name', 'Asha');
+    await userEvent.click(screen.getByRole('textbox', { name: 'Mobile number' }));
+    await userEvent.paste('+91 98000 00001');
+    expect(screen.getByRole('textbox', { name: 'Mobile number' })).toHaveValue('98000 00001');
+    const password = screen.getByLabelText('Password');
+    await userEvent.type(password, 'long-password');
+    expect(password).toHaveAttribute('type', 'password');
+    await click('Show password');
+    expect(password).toHaveAttribute('type', 'text');
+    expect(password).toHaveValue('long-password');
+    await userEvent.click(screen.getByRole('checkbox'));
+    await click('Create account');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Checkout' })).toBeInTheDocument();
+  });
+
   it('needs consent to sign up and shows what the server refuses', async () => {
     const fetchMock = renderApp('/signup', {
       'POST /api/auth/register': reply(409, { code: 'PHONE_TAKEN', message: 'Taken.', fieldErrors: { phone: 'This number already has an account.' } }),
     });
-    await screen.findByRole('textbox', { name: 'Name' });
-    await type('Name', 'Asha');
+    await screen.findByRole('textbox', { name: 'Your name' });
+    await type('Your name', 'Asha');
     await type('Mobile number', '9800000001');
     await userEvent.type(screen.getByLabelText(/^Password/), 'long-password');
     await click('Create account');
@@ -321,7 +362,7 @@ describe('checkout', () => {
 
   it('asks to log in again when the session has ended', async () => {
     renderApp('/checkout', { ...API, 'POST /api/checkout/quote': reply(401, { message: 'Please log in to continue.' }) });
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });
 });
 

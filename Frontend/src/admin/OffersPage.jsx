@@ -33,7 +33,7 @@ function Row({ big, name, to, text, state, active, save, refresh }) {
   const { busy, failure, run } = useRequest();
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 py-3.5 md:grid-cols-[9rem_minmax(0,1fr)_10rem_auto]">
-      <p className="font-display text-2xl leading-none font-extrabold break-words text-maroon max-md:col-span-2">{big}</p>
+      <p className="font-display text-2xl leading-none font-extrabold break-words text-orange max-md:col-span-2">{big}</p>
       <div className="min-w-0">
         <h3 className="text-xl leading-tight font-bold break-words"><Link to={to} aria-label={`Edit: ${name}`} className="inline-block py-1 underline-offset-4 hover:underline">{name}</Link></h3>
         <p className="leading-snug text-ink-soft">{text}</p>
@@ -59,7 +59,7 @@ function List({ id, title, text, add, live, sorted, empty, noun, children }) {
       </div>
       {live.loading && <div className="mt-4"><Loading /></div>}
       {live.data && sorted.length === 0 && <p className="mt-4">{empty}</p>}
-      <ul className="mt-3 divide-y divide-maroon-deep/12">{shown.items.map(children)}</ul>
+      <ul className="mt-3 divide-y divide-coal/12">{shown.items.map(children)}</ul>
       <Pages data={shown} noun={noun} onChange={setPage} />
     </section>
   );

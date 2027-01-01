@@ -11,7 +11,7 @@ const two = (number) => String(number).padStart(2, '0');
 
 function Choice({ checked, className = '', children, ...props }) {
   return (
-    <label className={`relative grid cursor-pointer place-items-center rounded-full font-display leading-none font-bold transition-colors hover:bg-turmeric has-checked:bg-maroon-deep has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-2 ${className}`} style={props.style}>
+    <label className={`relative grid cursor-pointer place-items-center rounded-full font-display leading-none font-bold transition-colors hover:bg-apricot has-checked:bg-coal has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-2 ${className}`} style={props.style}>
       <input type="radio" name={props.name} checked={checked} onChange={props.onChange} aria-label={props['aria-label']} className="sr-only" />
       {children}
     </label>
@@ -36,7 +36,7 @@ function ClockPlate({ value, onChange, onDone }) {
         onDone();
       }}
     >
-      <div className="plate relative mx-auto size-64 border-turmeric! bg-turmeric-soft">
+      <div className="plate relative mx-auto size-64 border-orange! bg-peach">
         <div role="radiogroup" aria-label="Hour">
           {HOURS.map((hour, i) => (
             <Choice

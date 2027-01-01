@@ -16,7 +16,7 @@ export default function PickerButton({ icon: Icon, turn, popup, popupId, open, t
       type="button"
     >
       <span className={`min-w-0 truncate ${text ? '' : 'text-ink-soft'}`}>{text || placeholder}</span>
-      <span aria-hidden="true" className={`-my-1 -mr-2.5 grid size-8 shrink-0 place-items-center rounded-full bg-turmeric text-maroon-deep transition-transform duration-500 ease-bounce ${open ? turn : ''}`}>
+      <span aria-hidden="true" className={`-my-1 -mr-2.5 grid size-8 shrink-0 place-items-center rounded-full bg-melon text-coal transition-transform duration-500 ease-bounce ${open ? turn : ''}`}>
         <Icon className="size-5" />
       </span>
     </button>

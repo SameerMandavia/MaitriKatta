@@ -6,11 +6,11 @@ import { formatClock } from '../lib/format.js';
 import { OUTLINE } from './buttons.js';
 import { usePause } from './usePause.js';
 
-const CHOICE = 'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-1.5 text-left font-display leading-tight font-bold hover:bg-turmeric aria-disabled:cursor-wait aria-disabled:opacity-60';
+const CHOICE = 'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-1.5 text-left font-display leading-tight font-bold hover:bg-apricot aria-disabled:cursor-wait aria-disabled:opacity-60';
 
 function describe(status) {
   if (status.open) return ['Taking orders', 'bg-fresh'];
-  if (onShortBreak(status)) return [`Paused until ${formatClock(status.pausedUntil)}`, 'bg-turmeric'];
+  if (onShortBreak(status)) return [`Paused until ${formatClock(status.pausedUntil)}`, 'bg-amber'];
   return [status.pausedUntil ? 'Closed for today' : 'Closed now', 'bg-chilli'];
 }
 

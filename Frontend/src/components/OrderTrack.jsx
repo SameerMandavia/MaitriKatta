@@ -26,8 +26,8 @@ export default function OrderTrack({ order }) {
           const Icon = STATUS_ICONS[status];
           return (
             <li key={status} aria-current={index === step ? 'step' : undefined} style={{ '--stop': index }} className="track-stop">
-              <span aria-hidden="true" className={`track-dot ${index <= at ? 'bg-current' : 'dish-colours'}`}>
-                <Icon className={`size-5 ${index <= at ? 'text-(--dish-bg)' : ''}`} />
+              <span aria-hidden="true" className={`track-dot ${index <= at ? 'bg-current' : 'band'}`}>
+                <Icon className={`size-5 ${index <= at ? 'text-(--band)' : ''}`} />
               </span>
               <p className="font-display text-base leading-tight font-bold sm:text-2xl">{TRACKING[status].label}</p>
               {time && <p className="text-base leading-tight">{formatClock(time)}</p>}

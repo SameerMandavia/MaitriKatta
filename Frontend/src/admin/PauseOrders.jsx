@@ -12,7 +12,7 @@ function BreakPlate({ until }) {
   const left = `${Math.min(100, (minutes / HALF_HOUR) * 100)}%`;
   return (
     <div className="plate plate-in grid size-22 shrink-0 place-items-center border-[4px]!" style={{ background: `conic-gradient(var(--color-chilli) ${left}, var(--color-cream) ${left})` }}>
-      <p className="grid size-15 place-content-center rounded-full bg-white text-center font-display leading-none font-extrabold text-maroon-deep">
+      <p className="grid size-15 place-content-center rounded-full bg-white text-center font-display leading-none font-extrabold text-coal">
         <span className="text-3xl leading-none">{minutes}</span>
         <span className="text-sm leading-none">min</span>
       </p>
@@ -29,7 +29,7 @@ export default function PauseNote() {
     <>
       <p role="status" className="sr-only">{paused && 'New orders are paused.'}</p>
       {paused && (
-        <section aria-labelledby="pause" className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-turmeric p-4 sm:px-6">
+        <section aria-labelledby="pause" className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-amber p-4 sm:px-6">
           {short && <BreakPlate until={paused} />}
           <div className="min-w-0 flex-1 basis-64">
             <h2 id="pause" className="text-2xl leading-tight font-extrabold">New orders are paused</h2>

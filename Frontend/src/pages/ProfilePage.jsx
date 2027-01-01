@@ -1,4 +1,4 @@
-import { LogOut, MapPin, Pencil, Plus, ReceiptText, Trash2 } from 'lucide-react';
+import { LogOut, MapPin, Pencil, Plus, ReceiptText, Trash2, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AddressFields from '../components/AddressFields.jsx';
@@ -10,19 +10,18 @@ import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
-import { useDishColours } from '../hooks/useDishColours.js';
 import { useForm } from '../hooks/useForm.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { addressLine, addressOf, EMPTY_ADDRESS, toFormErrors, validateAddress } from '../lib/address.js';
 import { api } from '../lib/api.js';
-import { PINK } from '../lib/colours.js';
-import { dishTheme } from '../lib/dishThemes.js';
 import { formatPhone } from '../lib/format.js';
 
 const MAX_ADDRESSES = 10;
-const LINK = 'inline-flex min-h-11 cursor-pointer items-center py-1 font-bold underline underline-offset-4';
+const CARD = 'rounded-[2rem] border border-coal/15 bg-white p-5 sm:p-6';
+const LINK = 'inline-flex min-h-11 cursor-pointer items-center gap-1.5 py-1 font-bold underline underline-offset-4';
 const BUTTON = `${buttonClass()} cursor-pointer aria-disabled:cursor-wait aria-disabled:opacity-60`;
 const OUTLINE = `${buttonClass('outline')} cursor-pointer`;
+const Round = ({ icon: Icon }) => <span className="grid size-10 shrink-0 place-items-center rounded-full bg-peach"><Icon aria-hidden="true" className="size-5" /></span>;
 const Failure = ({ children }) => children && <p role="alert" className="font-semibold text-chilli">{children}</p>;
 
 function Details() {
@@ -39,8 +38,8 @@ function Details() {
   };
 
   return (
-    <section aria-labelledby="details" className="rounded-[2rem] bg-turmeric p-6">
-      <h2 id="details" className="mb-4 text-3xl leading-none font-extrabold">Your details</h2>
+    <section aria-labelledby="details" className={CARD}>
+      <h2 id="details" className="mb-4 flex items-center gap-3 text-2xl leading-tight font-extrabold"><Round icon={UserRound} /> Your details</h2>
       <form ref={formRef} noValidate onSubmit={submit} className="grid gap-4">
         <Field label="Name" autoComplete="name" maxLength={100} {...field('name')} />
         <div>
@@ -75,8 +74,8 @@ function AddressForm({ saved, onSave, onClose }) {
   };
 
   return (
-    <form ref={formRef} noValidate onSubmit={submit} className="grid gap-5 rounded-[2rem] bg-turmeric-soft p-6 sm:grid-cols-2">
-      <h3 className="text-3xl leading-none font-extrabold sm:col-span-2">{saved ? 'Change address' : 'New address'}</h3>
+    <form ref={formRef} noValidate onSubmit={submit} className="grid gap-5 rounded-[2rem] bg-peach p-5 sm:grid-cols-2 sm:p-6">
+      <h3 className="text-2xl leading-tight font-extrabold sm:col-span-2">{saved ? 'Change address' : 'New address'}</h3>
       <div className="sm:col-span-2">
         <Field label="What do you call it? (such as Home or Work)" autoFocus maxLength={50} {...field('label')} />
       </div>
@@ -93,20 +92,19 @@ function AddressForm({ saved, onSave, onClose }) {
   );
 }
 
-function AddressCard({ saved, index, onEdit, onPrefer, onDelete }) {
+function AddressCard({ saved, onEdit, onPrefer, onDelete }) {
   const [asking, setAsking] = useState(false);
   const { busy, failure, run } = useRequest();
-  const { bg, ink } = dishTheme(index);
   const name = saved.label ?? saved.address.line1;
   return (
-    <li style={{ backgroundColor: bg, color: ink }} className="flex flex-col rounded-[2rem] p-6">
-      <div className="mb-2 flex items-start justify-between gap-3">
-        <h3 className="min-w-0 text-3xl leading-none font-extrabold break-words">{name}</h3>
-        <MapPin aria-hidden="true" className="size-8 shrink-0" />
+    <li className={`flex flex-col ${CARD}`}>
+      <div className="mb-3 flex items-center gap-3">
+        <Round icon={MapPin} />
+        <h3 className="min-w-0 text-2xl leading-tight font-extrabold break-words">{name}</h3>
       </div>
       <p className="leading-snug break-words">{addressLine(saved.address)}</p>
-      {saved.preferred && <p className="mt-1 font-semibold">Offered first at checkout</p>}
-      {failure && <p role="alert" className="mt-2 rounded-2xl bg-white px-3 py-2 font-semibold text-chilli">{failure}</p>}
+      {saved.preferred && <p className="mt-3 w-fit rounded-full bg-apricot px-3 font-display font-bold">Offered first at checkout</p>}
+      {failure && <p role="alert" className="mt-2 font-semibold text-chilli">{failure}</p>}
       <div className="mt-auto flex flex-wrap gap-x-5 pt-4">
         {asking ? (
           <>
@@ -140,14 +138,16 @@ function Addresses() {
   const close = () => setEditing(null);
   return (
     <section aria-labelledby="addresses">
-      <h2 id="addresses" className="mb-5 text-4xl leading-none font-extrabold">Saved addresses</h2>
+      <h2 id="addresses" className="mb-4 text-3xl leading-none font-extrabold sm:text-4xl">Saved addresses</h2>
       {error && <ErrorNotice message={error.message} onRetry={retry} />}
-      {loading && <div aria-busy="true" aria-label="Loading" className="h-48 animate-pulse rounded-[2rem] bg-turmeric-soft" />}
-      {list?.length === 0 && editing === null && <p className="mb-5 text-xl">Save an address and checkout takes one tap less.</p>}
+      {loading && <div aria-busy="true" aria-label="Loading" className="h-48 animate-pulse rounded-[2rem] bg-peach" />}
+      {list?.length === 0 && editing === null && (
+        <p className="flex items-center gap-3 rounded-[2rem] border-2 border-dashed border-coal/30 p-5 text-xl leading-snug sm:p-6"><Round icon={MapPin} /> Save an address and checkout takes one tap less.</p>
+      )}
       {list && (
         <>
           <ul className="grid gap-5 sm:grid-cols-2">
-            {list.map((saved, index) =>
+            {list.map((saved) =>
               editing === saved.id ? (
                 <li key={saved.id} className="sm:col-span-2">
                   <AddressForm saved={saved} onClose={close} onSave={async (body) => setChanged(await api.put(path(saved.id), body))} />
@@ -156,7 +156,6 @@ function Addresses() {
                 <AddressCard
                   key={saved.id}
                   saved={saved}
-                  index={index}
                   onEdit={() => setEditing(saved.id)}
                   onPrefer={async () => setChanged(await api.put(path(saved.id), { label: saved.label, address: saved.address, preferred: true }))}
                   onDelete={async () => setChanged(await api.delete(path(saved.id)))}
@@ -193,8 +192,8 @@ function DeleteAccount() {
   };
 
   return (
-    <section aria-labelledby="delete" className="mt-16 max-w-2xl border-t-3 border-dashed border-maroon-deep/20 pt-8">
-      <h2 id="delete" className="mb-2 text-3xl leading-none font-extrabold">Delete my account</h2>
+    <section aria-labelledby="delete" className="mt-10 max-w-3xl border-t border-coal/15 pt-6 lg:mt-14">
+      <h2 id="delete" className="mb-2 text-2xl leading-tight font-extrabold">Delete my account</h2>
       <p>
         We remove your name, number, addresses, messages and review comments. Your past orders stay in our accounts without
         them. This cannot be undone.
@@ -217,18 +216,17 @@ function DeleteAccount() {
 
 export default function ProfilePage() {
   const { user, logOut } = useAuth();
-  useDishColours(PINK);
   return (
     <>
       <PageMeta title="Profile" description="Your details and saved addresses." hidden />
       <PageHeader title={`Hello, ${user.name.split(' ')[0]}`}>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-wrap gap-3">
           <ButtonLink to="/orders" variant="light"><ReceiptText aria-hidden="true" className="size-5 shrink-0" /> My orders</ButtonLink>
           <button type="button" onClick={logOut} className={OUTLINE}><LogOut aria-hidden="true" className="size-5 shrink-0" /> Log out</button>
         </div>
       </PageHeader>
-      <div className="mx-auto max-w-7xl px-4 py-10 text-maroon-deep sm:px-6">
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
+      <div className="mx-auto max-w-7xl px-4 py-6 text-coal sm:px-6 lg:py-10">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <Addresses />
           <Details />
         </div>

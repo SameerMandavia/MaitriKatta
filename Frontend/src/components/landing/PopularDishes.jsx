@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import { dishTheme } from '../../lib/dishThemes.js';
 import { formatPaise } from '../../lib/format.js';
 import { photoOf } from '../../lib/menu.js';
 import ButtonLink from '../ButtonLink.jsx';
@@ -13,11 +12,11 @@ const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(max(8rem,40%),1fr))] gap-3
 const PLATE = 'mx-auto w-30 lg:w-40';
 
 /** A white card with a plate on the edge of a coloured cloth. */
-function DishTile({ dish, index, showPhoto }) {
+function DishTile({ dish, showPhoto }) {
   const photoRef = useRef(null);
   return (
-    <li className="group relative flex flex-col overflow-hidden rounded-3xl border border-maroon-deep/15 bg-white px-3 pt-4 pb-4 text-center lg:px-5">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-22 lg:h-28" style={{ backgroundColor: dishTheme(index).bg }} />
+    <li className="group relative flex flex-col overflow-hidden rounded-3xl border border-coal/15 bg-white px-3 pt-4 pb-4 text-center lg:px-5">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-22 bg-apricot lg:h-28" />
       <div className={`roll-in relative ${PLATE}`}>
         <Photo
           ref={photoRef}
@@ -48,8 +47,8 @@ export default function PopularDishes({ dishes, loading, error, retry, showPhoto
       ) : (
         <ul aria-busy={loading} className={GRID}>
           {loading
-            ? Array.from({ length: 8 }, (_, i) => <li key={i} className="h-72 animate-pulse rounded-3xl bg-turmeric-soft" />)
-            : dishes.map((dish, i) => <DishTile key={dish.id} dish={dish} index={i} showPhoto={showPhotos} />)}
+            ? Array.from({ length: 8 }, (_, i) => <li key={i} className="h-72 animate-pulse rounded-3xl bg-peach" />)
+            : dishes.map((dish) => <DishTile key={dish.id} dish={dish} showPhoto={showPhotos} />)}
         </ul>
       )}
     </Section>

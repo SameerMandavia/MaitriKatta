@@ -63,7 +63,7 @@ function AddStock({ dish, refresh }) {
   const id = `stock-${dish.id}`;
   return (
     <>
-      <button ref={button} type="button" aria-label={`Add stock: ${dish.name}`} aria-expanded={open} aria-controls={id} onClick={() => (open ? close() : setOpen(true))} className="ml-auto flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full font-display font-bold whitespace-nowrap hover:bg-turmeric-soft md:px-4 md:ring-2 md:ring-maroon-deep/25">
+      <button ref={button} type="button" aria-label={`Add stock: ${dish.name}`} aria-expanded={open} aria-controls={id} onClick={() => (open ? close() : setOpen(true))} className="ml-auto flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full font-display font-bold whitespace-nowrap hover:bg-peach md:px-4 md:ring-2 md:ring-coal/25">
         <PackagePlus aria-hidden="true" className="size-5 shrink-0" /> <span className="max-md:sr-only">Add stock</span>
       </button>
       {open && (
@@ -72,7 +72,7 @@ function AddStock({ dish, refresh }) {
             <Field label="Portions that arrived" inputMode="numeric" autoFocus autoComplete="off" maxLength={6} value={quantity} error={error} onChange={(event) => setQuantity(event.target.value)} />
             <div className="flex gap-2">
               {QUICK.map((number) => (
-                <button key={number} type="button" onClick={() => setQuantity(String(number))} className="min-h-11 flex-1 cursor-pointer rounded-full bg-turmeric-soft font-display font-bold hover:bg-turmeric">{number}</button>
+                <button key={number} type="button" onClick={() => setQuantity(String(number))} className="min-h-11 flex-1 cursor-pointer rounded-full bg-peach font-display font-bold hover:bg-apricot">{number}</button>
               ))}
             </div>
             <Failure>{failure}</Failure>
@@ -91,7 +91,7 @@ function DishRow({ dish, refresh }) {
     if (await run(() => api.patch(`/api/admin/dishes/${dish.id}/active`, { active }))) await refresh();
   };
   return (
-    <tr className="border-t border-maroon-deep/12">
+    <tr className="border-t border-coal/12">
       <th scope="row" className={`${CELL} text-left font-normal`}>
         <div className="flex items-center gap-3">
           <Photo url={photoOf(dish)} sizes="4rem" loading="lazy" className={`plate size-14 shrink-0 border-[3px]! bg-white max-sm:size-12 ${['OUT', 'HIDDEN'].includes(state) ? 'grayscale' : ''}`} />
@@ -182,7 +182,7 @@ export default function MenuBoardPage() {
               </thead>
               {visible.map(({ category, dishes: own }) => (
                 <tbody key={category.id}>
-                  <tr className="border-t border-maroon-deep/12 bg-linen">
+                  <tr className="border-t border-coal/12 bg-linen">
                     <th scope="rowgroup" colSpan={5} className="px-4 py-2 text-left font-normal">
                       <h2 className="text-xl leading-tight font-extrabold">{category.name}</h2>
                       {!category.active && <p className="font-semibold">This category is hidden, so customers see none of its dishes.</p>}

@@ -23,36 +23,69 @@
   unicode-range: U+20B9;
 }
 
+/* Figtree has no Marathi letters. These load only when somebody writes some, such as in a name or an address. */
+@font-face {
+  font-family: 'Mukta';
+  src: url('@fontsource/mukta/files/mukta-devanagari-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+900-97F, U+1CD0-1CF4, U+200C-200D, U+25CC, U+A8FB;
+}
+
+@font-face {
+  font-family: 'Mukta';
+  src: url('@fontsource/mukta/files/mukta-devanagari-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+900-97F, U+1CD0-1CF4, U+200C-200D, U+25CC, U+A8FB;
+}
+
+@font-face {
+  font-family: 'Mukta';
+  src: url('@fontsource/mukta/files/mukta-devanagari-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+900-97F, U+1CD0-1CF4, U+200C-200D, U+25CC, U+A8FB;
+}
+
 @theme static {
   --font-katta: 'Katta', 'Baloo 2 Variable', system-ui, sans-serif;
-  --font-katta-text: 'Katta Text', 'Mukta', system-ui, sans-serif;
-  --color-turmeric: #f7b51d;
-  --color-turmeric-soft: #ffe8ad;
-  --color-rose: #f7a3b5;
-  --color-chilli: #c9252d;
-  --color-maroon: #7b1023;
-  --color-maroon-deep: #48111b;
-  --color-cream: #fff3d6;
-  --color-leaf: #0f6b4f;
-  --color-leaf-deep: #0b4a38; /* the side menu of the dashboard */
+  --font-katta-text: 'Katta Text', 'Figtree Variable', 'Mukta', system-ui, sans-serif;
+  /* Orange with its lighter tints, on white. Green only says that something is good. */
+  --color-orange: #ff5200;
+  --color-orange-deep: #d94600; /* a button that is pointed at */
+  --color-tangerine: #f58b55;
+  --color-melon: #f8ae88;
+  --color-apricot: #fad2bb;
+  --color-peach: #ffede3;
+  --color-leaf: #0f7442;
+  --color-amber: #ffc247; /* asks for attention */
+  --color-chilli: #c9252d; /* something is wrong, or cannot be undone */
   --color-fresh: #1fa35b;
-  --color-wine: #5a0c26; /* text on rose */
-  --color-ink: #35121a;
-  --color-ink-soft: #6f4a50;
-  --color-linen: #f9f4f1; /* behind the white panels of the dashboard */
+  --color-coal: #241209; /* text on orange and its tints */
+  --color-ink: #2b1d16;
+  --color-ink-soft: #665a53;
+  --color-cream: #fdf5ee;
+  --color-linen: #faf6f3; /* behind the white panels of the dashboard */
+
+  /* White on orange is only readable when it is large and bold: no button may have smaller letters */
+  --text-button: 1.1875rem;
 
   --font-display: 'Baloo 2 Variable', system-ui, sans-serif;
-  --font-sans: 'Mukta', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', 'Mukta', system-ui, sans-serif;
 
-  --shadow-soft: 0 18px 40px -16px rgb(72 17 27 / 0.35);
+  --shadow-soft: 0 18px 40px -16px rgb(36 18 9 / 0.35);
   --ease-bounce: cubic-bezier(0.3, 1.3, 0.45, 1);
 }
 
 @layer base {
   :root {
-    /* The hero replaces these with the colours of the dish on show; the navigation follows. */
-    --dish-bg: var(--color-turmeric);
-    --dish-ink: var(--color-maroon-deep);
+    /* The coloured top of a page, and the navigation with it. An order replaces them with the colours of its status. */
+    --band: var(--color-orange);
+    --band-ink: var(--color-coal);
+    --button: var(--color-orange);
+    --button-ink: #fff;
+    --button-hover: var(--color-orange-deep);
     /* The heights of what stays in place while the page scrolls: `Navbar`, `TabBar` and the categories of the menu */
     --nav: 4rem;
     --tabs: 0rem;
@@ -91,6 +124,7 @@
   h2,
   h3 {
     @apply font-display;
+    color: var(--title, inherit); /* white on colour; smaller text there is dark */
     text-wrap: balance;
   }
 
@@ -106,18 +140,18 @@
   }
 
   ::selection {
-    background-color: var(--color-maroon-deep);
-    color: var(--color-turmeric);
+    background-color: var(--color-coal);
+    color: var(--color-orange);
   }
 
   input,
   textarea {
-    caret-color: var(--color-maroon);
+    caret-color: var(--color-orange);
   }
 
   input:autofill,
   input:autofill:focus {
-    box-shadow: inset 0 0 0 100px var(--color-turmeric-soft);
+    box-shadow: inset 0 0 0 100px var(--color-peach);
     -webkit-text-fill-color: var(--color-ink);
   }
 
@@ -165,25 +199,25 @@
     }
 
     input[type='checkbox']::before {
-      background-color: var(--color-turmeric);
+      background-color: #fff;
       clip-path: polygon(13% 45%, 0 60%, 38% 95%, 100% 21%, 86% 7%, 37% 66%);
     }
 
     input[type='radio']::before {
       border-radius: 50%;
-      background-color: var(--color-maroon);
+      background-color: var(--color-orange);
     }
 
     input:is([type='checkbox'], [type='radio']):hover {
-      background-color: var(--color-turmeric-soft);
+      background-color: var(--color-peach);
     }
 
     input:is([type='checkbox'], [type='radio']):checked {
-      border-color: var(--color-maroon);
+      border-color: var(--color-orange);
     }
 
     input[type='checkbox']:checked {
-      background-color: var(--color-maroon);
+      background-color: var(--color-orange);
     }
 
     input:is([type='checkbox'], [type='radio']):checked::before {
@@ -196,10 +230,14 @@
   }
 }
 
-/* Coloured by the dish on show */
-@utility dish-colours {
-  background-color: var(--dish-bg);
-  color: var(--dish-ink);
+/* On colour the main button is the other way round */
+@utility band {
+  --button: #fff;
+  --button-ink: var(--color-orange);
+  --button-hover: var(--color-cream);
+  --title: #fff;
+  background-color: var(--band);
+  color: var(--band-ink);
   transition:
     background-color 0.7s,
     color 0.5s;
@@ -230,7 +268,7 @@
   position: absolute;
   inset: calc(var(--radius) * -1);
   border-radius: 50%;
-  border: 3px dashed color-mix(in srgb, var(--dish-ink) 40%, transparent);
+  border: 3px dashed color-mix(in srgb, var(--band-ink) 40%, transparent);
 }
 
 @utility wheel-plate {
@@ -343,6 +381,11 @@
   animation: pop-in 0.3s var(--ease-bounce) backwards;
 }
 
+/* A dialog that comes up from the bottom edge */
+@utility sheet-in {
+  animation: sheet-in 0.35s ease-out backwards;
+}
+
 @utility bump {
   animation: bump 0.45s;
 }
@@ -385,6 +428,13 @@
 @keyframes pop-in {
   from {
     transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(4rem);
     opacity: 0;
   }
 }

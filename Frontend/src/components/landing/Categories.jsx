@@ -16,7 +16,7 @@ export default function Categories({ ready }) {
     <Section id="categories" title="What are you hungry for?">
       <ul aria-busy={!data} className={LIST}>
         {!data && Array.from({ length: 6 }, (_, i) => (
-          <li key={i} className="grid animate-pulse justify-items-center gap-2"><div className={`plate bg-turmeric-soft ${PLATE}`} /><div className="h-6 w-20 rounded-full bg-turmeric-soft" /></li>
+          <li key={i} className="grid animate-pulse justify-items-center gap-2"><div className={`plate bg-peach ${PLATE}`} /><div className="h-6 w-20 rounded-full bg-peach" /></li>
         ))}
         {categories.map(({ slug, name, imageUrl }) => (
           <li key={slug}>

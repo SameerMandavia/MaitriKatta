@@ -16,7 +16,7 @@ export default function SearchField({ value, onChange, className = FIELD, ...pro
             onChange({ target: { value: '' } });
             input.current.focus();
           }}
-          className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-maroon-deep hover:bg-turmeric"
+          className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-coal hover:bg-apricot"
         >
           <X aria-hidden="true" className="size-5" />
         </button>

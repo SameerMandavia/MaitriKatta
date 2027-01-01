@@ -65,7 +65,7 @@ export const routes = [
       { path: 'menu', element: <MenuPage /> },
       { path: 'cart', element: <CartPage /> },
       { path: 'login', lazy: page(() => import('./pages/LoginPage.jsx')) },
-      { path: 'signup', lazy: page(() => import('./pages/SignUpPage.jsx')) },
+      { path: 'signup', lazy: page(() => import('./pages/LoginPage.jsx')) },
       { path: 'reset-password', lazy: page(() => import('./pages/ResetPasswordPage.jsx')) },
       {
         element: <RequireCustomer />,

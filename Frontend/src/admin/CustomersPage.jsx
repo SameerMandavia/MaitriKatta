@@ -22,7 +22,7 @@ export const orderCount = ({ orders, cancelledOrders: cancelled }) =>
 
 function CustomerRow({ customer }) {
   return (
-    <li className="relative grid grid-cols-[auto_1fr_auto] items-center gap-x-4 py-3 hover:bg-turmeric-soft md:grid-cols-[auto_1.5fr_1.5fr_7rem] md:px-3">
+    <li className="relative grid grid-cols-[auto_1fr_auto] items-center gap-x-4 py-3 hover:bg-peach md:grid-cols-[auto_1.5fr_1.5fr_7rem] md:px-3">
       <DishPlate dish={customer} className="size-12 text-xl! max-md:row-span-2" />
       <div className="min-w-0">
         {/* The link covers the whole row */}
@@ -62,7 +62,7 @@ export default function CustomersPage() {
           <div aria-busy={loading} className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
             {data.totalItems === 0 ? <p className="py-10 text-center text-xl">{search ? 'Nobody matches.' : 'Nobody has made an account yet.'}</p> : (
               <>
-                <ul aria-label="Customers" className={`${CARD} divide-y divide-maroon-deep/12 px-4 sm:px-5`}>
+                <ul aria-label="Customers" className={`${CARD} divide-y divide-coal/12 px-4 sm:px-5`}>
                   {data.items.map((customer) => <CustomerRow key={customer.id} customer={customer} />)}
                 </ul>
                 <Pages data={data} noun="customer" onChange={setPage} />

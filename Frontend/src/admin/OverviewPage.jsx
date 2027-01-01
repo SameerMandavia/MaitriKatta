@@ -24,18 +24,18 @@ const waiting = (now) => [
 const Figure = ({ label, children }) => (
   <div>
     <dt className="font-semibold">{label}</dt>
-    <dd className="font-display text-3xl leading-none font-extrabold sm:text-4xl">{children}</dd>
+    <dd className="font-display text-3xl text-white leading-none font-extrabold sm:text-4xl">{children}</dd>
   </div>
 );
 
 function Today({ now }) {
   return (
-    <section aria-label="Today" className="relative mb-5 overflow-hidden rounded-3xl bg-turmeric p-5 sm:p-7">
+    <section aria-label="Today" className="relative mb-5 overflow-hidden rounded-3xl bg-orange p-5 sm:p-7">
       <Photo url="/images/dishes/paneer-tikka.jpg" sizes="16rem" className="plate plate-in absolute -top-8 -right-8 w-64 max-md:hidden" />
       <dl className="relative flex flex-wrap items-end gap-x-10 gap-y-4 md:pr-56">
         <div className="max-sm:w-full">
           <dt className="font-semibold">Sales today</dt>
-          <dd className="font-display text-6xl leading-none font-extrabold tracking-tight sm:text-7xl">{formatPaise(now.salesTodayPaise)}</dd>
+          <dd className="font-display text-6xl text-white leading-none font-extrabold tracking-tight sm:text-7xl">{formatPaise(now.salesTodayPaise)}</dd>
         </div>
         <Figure label="Delivered">{now.deliveredToday}</Figure>
         <Figure label="Still open">{now.openOrders}</Figure>
@@ -53,8 +53,8 @@ function Waiting({ jobs }) {
         <ul className="mt-3 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
           {jobs.map(([count, one, many, to, Icon]) => (
             <li key={to}>
-              <Link to={to} className="flex min-h-16 items-center gap-4 rounded-2xl bg-linen px-4 py-2 hover:bg-turmeric-soft">
-                <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-turmeric-soft"><Icon className="size-6" /></span>
+              <Link to={to} className="flex min-h-16 items-center gap-4 rounded-2xl bg-linen px-4 py-2 hover:bg-peach">
+                <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-peach"><Icon className="size-6" /></span>
                 <strong className="font-display text-3xl leading-none font-extrabold">{count}</strong>
                 <span className="min-w-0 flex-1 leading-tight font-semibold">{count === 1 ? one : many}</span>
                 <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
@@ -74,7 +74,7 @@ export default function OverviewPage() {
       <PageMeta title="Overview" description="How the restaurant is doing." />
       <Top title="Overview" text={formatDay(indiaDay())}>
         {error && <div className="mb-5"><ErrorNotice message={error.message} onRetry={() => refresh()} /></div>}
-        {data ? <><Today now={data} /><Waiting jobs={waiting(data)} /></> : !error && <div aria-busy="true" aria-label="Loading" className="mb-5 h-44 animate-pulse rounded-3xl bg-turmeric-soft" />}
+        {data ? <><Today now={data} /><Waiting jobs={waiting(data)} /></> : !error && <div aria-busy="true" aria-label="Loading" className="mb-5 h-44 animate-pulse rounded-3xl bg-peach" />}
         <BeforeOpening />
         <Sales />
       </Top>

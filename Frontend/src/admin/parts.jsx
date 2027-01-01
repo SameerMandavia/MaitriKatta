@@ -11,10 +11,10 @@ export const BackLink = ({ to, children }) => (
 
 export const Failure = ({ children }) => children && <p role="alert" className="font-semibold text-chilli">{children}</p>;
 
-export const Loading = () => <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-[2rem] bg-turmeric-soft" />;
+export const Loading = () => <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-[2rem] bg-peach" />;
 
 /** What just happened on the page the user came from. */
-export const Message = ({ children }) => children && <p role="status" className="mb-6 rounded-3xl bg-turmeric-soft px-5 py-3 text-xl font-semibold">{children}</p>;
+export const Message = ({ children }) => children && <p role="status" className="mb-6 rounded-3xl bg-peach px-5 py-3 text-xl font-semibold">{children}</p>;
 
 export const PhotoButton = ({ hasPhoto, onChange }) => (
   <label className={`${buttonClass('outline')} cursor-pointer has-focus-visible:outline-3`}>
@@ -39,7 +39,7 @@ export function DeleteBox({ title, note, name, onDelete, className }) {
             <button type="button" onClick={() => setAsking(false)} className={OUTLINE}>Keep it</button>
           </>
         ) : (
-          <button type="button" onClick={() => setAsking(true)} className={`${OUTLINE} text-chilli`}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Delete…</button>
+          <button type="button" onClick={() => setAsking(true)} className={`${OUTLINE} text-chilli!`}><Trash2 aria-hidden="true" className="size-5 shrink-0" /> Delete…</button>
         )}
       </div>
     </section>

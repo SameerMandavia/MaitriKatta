@@ -67,7 +67,7 @@ export default function Popup({ anchor, onClose, whole = false, className = '', 
     <div
       ref={ref}
       popover="manual"
-      className={`pop-in fixed inset-auto m-0 overflow-y-auto overscroll-contain rounded-3xl border-3 border-maroon-deep bg-white p-2 font-sans text-lg font-normal text-ink shadow-soft ${className}`}
+      className={`pop-in fixed inset-auto m-0 overflow-y-auto overscroll-contain rounded-3xl border-3 border-coal bg-white p-2 font-sans text-lg font-normal text-ink shadow-soft ${className}`}
       {...props}
     >
       {children}

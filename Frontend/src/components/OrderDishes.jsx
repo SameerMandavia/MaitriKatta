@@ -9,11 +9,11 @@ export default function OrderDishes({ order, title, titleSize = 'text-4xl' }) {
     <section aria-labelledby="dishes">
       <h2 id="dishes" className={`mb-3 leading-none font-extrabold ${titleSize}`}>{title}</h2>
       {order.notes && (
-        <p className="mb-3 flex gap-3 rounded-3xl bg-turmeric-soft px-5 py-3 text-xl leading-snug font-semibold whitespace-pre-line">
+        <p className="mb-3 flex gap-3 rounded-3xl bg-peach px-5 py-3 text-xl leading-snug font-semibold whitespace-pre-line">
           <StickyNote aria-label="Note" className="shrink-0" /> <span className="min-w-0 break-words">{order.notes}</span>
         </p>
       )}
-      <ul className="divide-y-3 divide-dashed divide-maroon-deep/20">
+      <ul className="divide-y-3 divide-dashed divide-coal/20">
         {order.items.map((item) => (
           <li key={item.dishId} className="flex items-center gap-4 py-4">
             <DishPlate dish={item} className="size-20 sm:size-28" />

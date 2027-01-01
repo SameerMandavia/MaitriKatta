@@ -11,7 +11,7 @@ import { usePhoto } from '../hooks/usePhoto.js';
 import { useRequest } from '../hooks/useRequest.js';
 import { useUnsaved } from '../hooks/useUnsaved.js';
 import { api } from '../lib/api.js';
-import { PINK } from '../lib/colours.js';
+import { ORANGE } from '../lib/colours.js';
 import { endOfDay, indiaDay, isDay, startOfDay } from '../lib/indiaDays.js';
 import { paise, rupees } from '../lib/money.js';
 import { CARD, LINK, SAVE } from './buttons.js';
@@ -129,7 +129,7 @@ function OfferEditor({ offer: loaded }) {
           </div>
           <section aria-labelledby="preview" className={`${CARD} grid gap-4 p-5 sm:p-6`}>
             <h2 id="preview" className="text-2xl leading-tight font-extrabold">How visitors see it</h2>
-            <OfferTile as="div" theme={PINK} offer={{ ...body, title: values.title.trim() || 'Title', imageUrl }} />
+            <OfferTile as="div" theme={ORANGE} offer={{ ...body, title: values.title.trim() || 'Title', imageUrl }} />
             <div className="flex flex-wrap items-center gap-4">
               <PhotoButton hasPhoto={imageUrl} onChange={(event) => { setSaved(false); photo.choose(event); }} />
               {photo.url && <p className="font-semibold">Photo not saved yet</p>}

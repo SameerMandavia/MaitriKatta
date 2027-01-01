@@ -86,7 +86,7 @@ describe('codes by text message', () => {
       'POST /api/auth/register': ({ code }) => (code === '123456' ? customer : reply(400, { message: 'Check.', fieldErrors: { code: 'This code is not correct.' } })),
     });
     await screen.findByRole('button', { name: 'Text me a code' });
-    await type('Name', 'Asha');
+    await type('Your name', 'Asha');
     await type('Mobile number', '98000 00001');
     await type(/^Password/, 'long-enough');
     await userEvent.click(screen.getByRole('checkbox'));
@@ -110,7 +110,7 @@ describe('codes by text message', () => {
 
   const fill = async (password) => {
     await screen.findByRole('button', { name: 'Text me a code' });
-    await type('Name', 'Asha');
+    await type('Your name', 'Asha');
     await type('Mobile number', '9800000001');
     await type(/^Password/, password);
     await userEvent.click(screen.getByRole('checkbox'));

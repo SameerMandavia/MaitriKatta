@@ -1,13 +1,13 @@
-import { GREEN, GREY, PINK, RED, YELLOW } from './colours.js';
+import { GREEN, GREY, ORANGE } from './colours.js';
 import { formatClock, formatDateTime } from './format.js';
 
 /** The steps of an order as its customer sees them, with the colours of the page at each step. */
 export const STEPS = ['PLACED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
 
 export const TRACKING = {
-  PLACED: { headline: 'We have your order', label: 'Placed', theme: YELLOW },
-  PREPARING: { headline: 'Your food is being cooked', label: 'Cooking', theme: RED },
-  OUT_FOR_DELIVERY: { headline: 'On its way to you', label: 'On its way', theme: PINK },
+  PLACED: { headline: 'We have your order', label: 'Placed', theme: ORANGE },
+  PREPARING: { headline: 'Your food is being cooked', label: 'Cooking', theme: ORANGE },
+  OUT_FOR_DELIVERY: { headline: 'On its way to you', label: 'On its way', theme: ORANGE },
   DELIVERED: { headline: 'Enjoy your food', label: 'Delivered', theme: GREEN },
   CANCELLED: { headline: 'Order cancelled', label: 'Cancelled', theme: GREY },
 };

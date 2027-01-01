@@ -18,9 +18,9 @@ export default function Navbar() {
   const { user, logOut } = useAuth();
   const links = user ? [...LINKS, ...OWN_LINKS[user.role]] : LINKS;
   return (
-    <header className="dish-colours sticky top-0 z-40">
+    <header className="band sticky top-0 z-40">
       <div className="mx-auto flex min-h-(--nav) max-w-7xl items-center gap-3 px-4 py-1 sm:gap-6 sm:px-6">
-        <Logo />
+        <Logo className="text-white" />
         <div className="text-base leading-tight max-[22rem]:hidden">
           <OpenStatus />
         </div>
@@ -37,7 +37,7 @@ export default function Navbar() {
           to="/cart"
           data-cart
           aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}
-          className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-(--dish-ink) px-4 font-display text-lg font-bold text-(--dish-bg) transition-colors duration-500 max-lg:ml-auto ${count ? 'bump' : ''}`}
+          className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-(--button) px-4 font-display text-button font-bold text-(--button-ink) transition-colors duration-500 max-lg:ml-auto ${count ? 'bump' : ''}`}
         >
           <ShoppingBag aria-hidden="true" className="size-5" />
           <span aria-hidden="true">{count}</span>

@@ -6,7 +6,7 @@ const LINK = 'inline-flex min-h-11 cursor-pointer items-center py-1 font-display
 export default function PhoneCodeField({ code, intro, onAgain, ...field }) {
   return (
     <div>
-      <p role="status" className="mb-5 rounded-3xl bg-turmeric-soft px-5 py-4 text-xl leading-snug font-semibold">{intro}</p>
+      <p role="status" className="mb-5 rounded-3xl bg-peach px-5 py-4 text-xl leading-snug font-semibold">{intro}</p>
       <Field label="Code from the message" hint="6 digits. It works for 10 minutes." inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={8} {...field} />
       <div className="mt-1 flex flex-wrap gap-x-6">
         <button type="button" aria-disabled={code.wait > 0} onClick={() => code.wait === 0 && onAgain()} className={LINK}>

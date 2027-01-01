@@ -1,5 +1,5 @@
 import { Bike, Check, ChefHat, ReceiptText, X } from 'lucide-react';
-import { GREEN, GREY, PINK, RED, YELLOW } from '../lib/colours.js';
+import { DARK, GREEN, GREY, ORANGE, YELLOW } from '../lib/colours.js';
 
 export const STATUS_LABELS = {
   PLACED: 'New',
@@ -20,9 +20,9 @@ export const STATUS_ICONS = {
 
 /** The colours of a status, everywhere in the dashboard. */
 export const STATUS_THEMES = {
-  PLACED: RED,
+  PLACED: ORANGE,
   PREPARING: YELLOW,
-  OUT_FOR_DELIVERY: PINK,
+  OUT_FOR_DELIVERY: DARK,
   DELIVERED: GREEN,
   CANCELLED: GREY,
 };

@@ -28,7 +28,7 @@ function Problem({ problem, refresh }) {
       <p className="mt-2">
         {problem.times === 1 ? 'Once' : `${problem.times} times`}, {problem.times > 1 && 'the last '}on {formatStamp(problem.lastSeen)}. Page: <span className="wrap-anywhere">{problem.place}</span>
       </p>
-      <More label="Details for the developer"><pre className="mt-2 max-h-72 overflow-auto rounded-2xl bg-linen p-4 text-base leading-snug whitespace-pre-wrap text-maroon-deep wrap-anywhere">{problem.details}</pre></More>
+      <More label="Details for the developer"><pre className="mt-2 max-h-72 overflow-auto rounded-2xl bg-linen p-4 text-base leading-snug whitespace-pre-wrap text-coal wrap-anywhere">{problem.details}</pre></More>
       {failure && <p role="alert" className="mt-3 font-semibold text-chilli">{failure}</p>}
       <button type="button" aria-disabled={busy} onClick={solve} className={`${OUTLINE} mt-4`}><Check aria-hidden="true" className="size-5 shrink-0" /> It is solved</button>
     </li>

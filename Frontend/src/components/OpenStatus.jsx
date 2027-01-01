@@ -19,7 +19,7 @@ export default function OpenStatus({ detailed = false }) {
         className={`size-3.5 shrink-0 rounded-full border-2 border-white ${status.open ? 'bg-fresh' : 'bg-chilli'}`}
       />
       <span>
-        {status.open ? (closing ? `Open until ${closing}` : 'Open now') : pause ? 'On a short break' : 'Closed'}
+        {status.open ? (closing ? <>Open until <span className="whitespace-nowrap">{closing}</span></> : 'Open now') : pause ? 'On a short break' : 'Closed'}
         {detailed && next}
       </span>
     </span>

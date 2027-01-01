@@ -19,7 +19,7 @@ function RestaurantForm({ settings }) {
   return (
         <form ref={formRef} noValidate onSubmit={submit} className="max-w-5xl">
           <div className="grid gap-5">
-          {!values.restaurantLatitude.trim() && <p className="rounded-3xl bg-rose px-5 py-3 font-semibold text-wine">Customers cannot order yet: the location below is empty.</p>}
+          {!values.restaurantLatitude.trim() && <p className="rounded-3xl bg-apricot px-5 py-3 font-semibold text-coal">Customers cannot order yet: the location below is empty.</p>}
           <Panel title="On the website">
           <Field label="Announcement at the top of the website" hint="Leave it empty to show none." maxLength={200} {...field('announcementText')} />
           </Panel>

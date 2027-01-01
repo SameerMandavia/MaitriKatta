@@ -65,7 +65,7 @@ function Customer({ customer }) {
         {data?.totalItems === 0 && <p className="mt-2">Nothing ordered so far.</p>}
         {data?.totalItems > 0 && (
           <div aria-busy={loading} className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
-            <ul aria-label="Orders" className="divide-y divide-maroon-deep/12">
+            <ul aria-label="Orders" className="divide-y divide-coal/12">
               {data.items.map((order) => <OrderRow key={order.orderNumber} order={order} to={`/admin/orders/${order.orderNumber}`} subtitle={formatStamp(order.placedAt)} />)}
             </ul>
             <Pages data={data} noun="order" onChange={setPage} />

@@ -1,9 +1,11 @@
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import AuthPage, { WITH_AN_ACCOUNT } from '../components/AuthPage.jsx';
 import { buttonClass } from '../components/ButtonLink.jsx';
 import Field from '../components/Field.jsx';
-import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
+import PasswordLength from '../components/PasswordLength.jsx';
 import PhoneCodeField from '../components/PhoneCodeField.jsx';
+import PhoneInput from '../components/PhoneInput.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useForm } from '../hooks/useForm.js';
 import { usePhoneCode } from '../hooks/usePhoneCode.js';
@@ -37,18 +39,20 @@ export default function ResetPasswordPage() {
   return (
     <>
       <PageMeta title="New password" description="Choose a new password." hidden />
-      <PageHeader title={code.sentTo ? 'Check your phone' : 'Forgot your password?'}>
-        {!code.sentTo && <p className="mt-3 text-xl">We send a code to your mobile number. With it you choose a new password.</p>}
-      </PageHeader>
-      <div className="mx-auto max-w-xl px-4 py-10 text-maroon-deep sm:px-6">
+      <AuthPage
+        title={code.sentTo ? 'Check your phone' : 'Forgot your password?'}
+        intro={!code.sentTo && 'We send a code to your mobile number. With it you choose a new password.'}
+        reasons={WITH_AN_ACCOUNT}
+        below={<Link to="/login" state={state} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Back to log in</Link>}
+      >
         <form ref={formRef} noValidate onSubmit={submit} className="grid gap-5">
           {code.sentTo ? (
             <>
               <PhoneCodeField code={code} intro={`If ${code.sentTo} has an account, a code is on its way.`} onAgain={send} {...field('code')} />
-              <Field label="New password (at least 8 characters)" type="password" autoComplete="new-password" maxLength={72} {...field('password')} />
+              <Field label="New password" hint={<PasswordLength password={values.password} />} type="password" autoComplete="new-password" maxLength={72} {...field('password')} />
             </>
           ) : (
-            <Field label="Mobile number" type="tel" autoComplete="tel" maxLength={20} {...field('phone')} />
+            <Field label="Mobile number" as={PhoneInput} autoComplete="tel-national" maxLength={20} {...field('phone')} />
           )}
           <div ref={code.robotRef} className="empty:hidden" />
           {failure && <p role="alert" className="font-semibold text-chilli">{failure}</p>}
@@ -56,10 +60,7 @@ export default function ResetPasswordPage() {
             {busy ? 'One moment…' : code.sentTo ? 'Save and log in' : 'Text me a code'}
           </button>
         </form>
-        <p className="mt-6 text-xl">
-          <Link to="/login" state={state} className="font-bold underline underline-offset-4">Back to log in</Link>
-        </p>
-      </div>
+      </AuthPage>
     </>
   );
 }

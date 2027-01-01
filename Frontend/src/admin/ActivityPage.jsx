@@ -111,7 +111,7 @@ export default function ActivityPage() {
                 {byDay(data.items).map(({ day, entries }) => (
                   <section key={day} aria-labelledby={`day-${day}`} className={`${CARD} mb-5 p-5`}>
                     <h2 id={`day-${day}`} className="mb-1 text-2xl leading-tight font-extrabold">{day === today ? 'Today' : formatDay(day)}</h2>
-                    <ul className="divide-y divide-maroon-deep/12">
+                    <ul className="divide-y divide-coal/12">
                       {entries.map((entry) => <Entry key={entry.id} entry={entry} />)}
                     </ul>
                   </section>

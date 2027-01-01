@@ -14,7 +14,7 @@ export default function PolicyPage() {
     <article>
       <PageHeader title={data?.title ?? 'Policy'} />
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        {loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-[2rem] bg-turmeric-soft" />}
+        {loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-[2rem] bg-peach" />}
         {error && <ErrorNotice message={error.message} onRetry={retry} />}
         {data && (
           <div className="max-w-3xl">

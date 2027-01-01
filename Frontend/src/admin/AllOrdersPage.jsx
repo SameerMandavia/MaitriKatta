@@ -71,11 +71,11 @@ export default function AllOrdersPage() {
           </div>
         </div>
       {error && <ErrorNotice message={error.message} onRetry={() => refresh()} />}
-      {!data && loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-3xl bg-turmeric-soft" />}
+      {!data && loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-3xl bg-peach" />}
       {data?.totalItems === 0 && <p className="py-10 text-center text-xl">No orders match.</p>}
       {data?.totalItems > 0 && (
         <div aria-busy={loading} className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
-          <ul aria-label="Orders" className={`${CARD} px-4 sm:px-5 divide-y divide-maroon-deep/12`}>
+          <ul aria-label="Orders" className={`${CARD} px-4 sm:px-5 divide-y divide-coal/12`}>
             {data.items.map((order) => (
               <OrderRow key={order.orderNumber} order={order} to={`/admin/orders/${order.orderNumber}`} subtitle={`${formatStamp(order.placedAt)}, ${order.customerName}`}>
                 <span className="text-base">{CASH_LABELS[order.codPaymentStatus]}</span>

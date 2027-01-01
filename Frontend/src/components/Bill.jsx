@@ -9,7 +9,7 @@ export default function Bill({ order, children }) {
   const delivered = order.statusHistory.find(({ status }) => status === 'DELIVERED')?.at;
   if (!delivered) {
     return (
-      <div className="text-maroon-deep">
+      <div className="text-coal">
         <p className="mb-6 text-xl">The bill is ready once the order has been delivered.</p>
         {children}
       </div>
@@ -23,12 +23,12 @@ export default function Bill({ order, children }) {
   ].filter(Boolean);
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center gap-3 text-maroon-deep print:hidden">
+      <div className="mb-6 flex flex-wrap items-center gap-3 text-coal print:hidden">
         <button type="button" disabled={!settings} onClick={() => window.print()} className={`${buttonClass()} cursor-pointer disabled:opacity-60`}><Printer aria-hidden="true" className="size-5 shrink-0" /> Print or save as PDF</button>
         {children}
       </div>
       {settings && (
-        <article aria-label="Bill" className="max-w-[190mm] rounded-3xl border-2 border-maroon-deep/20 bg-white p-6 text-base leading-snug text-black sm:p-10 print:max-w-none print:border-0 print:p-0">
+        <article aria-label="Bill" className="max-w-[190mm] rounded-3xl border-2 border-coal/20 bg-white p-6 text-base leading-snug text-black sm:p-10 print:max-w-none print:border-0 print:p-0">
           <header className="flex flex-wrap justify-between gap-x-10 gap-y-4 border-b-3 border-black pb-5">
             <div className="max-w-sm">
               <h2 className="text-3xl leading-none font-extrabold">{settings.restaurantName}</h2>

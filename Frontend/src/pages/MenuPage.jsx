@@ -14,16 +14,14 @@ import SearchField from '../components/SearchField.jsx';
 import VegMark from '../components/VegMark.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { useApi } from '../hooks/useApi.js';
-import { useDishColours } from '../hooks/useDishColours.js';
 import { useWide } from '../hooks/useWide.js';
-import { dishTheme } from '../lib/dishThemes.js';
 import { formatPaise } from '../lib/format.js';
 import { groupByCategory, loadAll, matches, photoOf } from '../lib/menu.js';
 import { searchDishes } from '../lib/search.js';
 
 const CONTROL = 'min-h-12 w-full rounded-full bg-white px-5 text-ink';
 const GRID = 'grid sm:gap-4 md:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]';
-const CARD = 'grid grid-cols-[minmax(0,1fr)_7.5rem] gap-x-4 border-b border-maroon-deep/15 py-5 sm:rounded-3xl sm:border sm:p-5';
+const CARD = 'grid grid-cols-[minmax(0,1fr)_7.5rem] gap-x-4 border-b border-coal/15 py-5 sm:rounded-3xl sm:border sm:p-5';
 const MAX_PRICES = [100, 200, 300];
 const DIETS = [['veg', 'Veg', true], ['nonveg', 'Non-veg', false]];
 
@@ -65,7 +63,7 @@ function DietButtons({ diet, onChange }) {
             type="button"
             aria-pressed={on}
             onClick={() => onChange(on ? null : value)}
-            className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-4 font-display font-bold whitespace-nowrap transition-colors duration-200 ${on ? 'bg-maroon-deep text-white' : 'bg-white text-maroon-deep hover:bg-cream'}`}
+            className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-4 font-display font-bold whitespace-nowrap transition-colors duration-200 ${on ? 'bg-coal text-white' : 'bg-white text-coal hover:bg-cream'}`}
           >
             <span aria-hidden="true" className="contents"><VegMark veg={veg} /></span>
             {label}
@@ -82,7 +80,7 @@ function CategoryButton({ name, imageUrl, selected, onClick }) {
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-full p-1 pr-4 font-display font-bold whitespace-nowrap transition-colors duration-300 ${selected ? 'bg-(--dish-ink) text-(--dish-bg)' : 'hover:bg-black/10'}`}
+      className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-full p-1 pr-4 font-display font-bold whitespace-nowrap transition-colors duration-300 ${selected ? 'bg-white text-coal' : 'hover:bg-black/10'}`}
     >
       <Photo url={photoOf({ imageUrl })} sizes="2.5rem" className={`plate size-10 border-[3px]! bg-white transition-transform duration-700 ease-bounce ${selected ? 'rotate-[360deg]' : ''}`} />
       {name}
@@ -107,14 +105,14 @@ function Categories({ categories, chosen, loading, searchRef, onChoose }) {
   const searchGone = useGone(searchRef);
   if (!loading && categories.length === 0) return null;
   return (
-    <div data-categories className="dish-colours sticky top-[calc(var(--nav)-1px)] z-30">
+    <div data-categories className="band sticky top-[calc(var(--nav)-1px)] z-30">
       <div className="mx-auto flex max-w-7xl items-center">
         {searchGone && (
           <button
             type="button"
             aria-label="Go to the search"
             onClick={() => searchRef.current.querySelector('input').focus()}
-            className="ml-3 grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-maroon-deep sm:ml-6"
+            className="ml-3 grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-coal sm:ml-6"
           >
             <Search aria-hidden="true" className="size-5" />
           </button>
@@ -151,7 +149,6 @@ export default function MenuPage() {
 
   const categories = useMemo(() => groupByCategory(data ?? []), [data]);
   const chosen = categories.find(({ slug }) => slug === params.get('category'));
-  useDishColours(dishTheme(chosen ? chosen.index : 1));
 
   const searchRef = useRef(null);
   const listRef = useRef(null);
@@ -174,7 +171,7 @@ export default function MenuPage() {
   return (
     <>
       <PageMeta title="Menu" description="Starters, curries, breads, biryani, desserts and drinks. Choose your dishes and pay in cash on delivery." />
-      <header className="dish-colours">
+      <header className="band">
         <div ref={searchRef} role="search" className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-3 px-4 pt-3 pb-2 sm:px-6 lg:pt-5">
           <h1 className="text-4xl leading-none font-extrabold tracking-tight wrap-break-word sm:text-5xl">{chosen?.name ?? 'Menu'}</h1>
           {status && !status.open && <p className="text-xl leading-tight max-lg:w-full lg:order-1"><OpenStatus detailed /></p>}
@@ -189,12 +186,12 @@ export default function MenuPage() {
       </header>
       <Categories categories={categories} chosen={chosen} loading={loading} searchRef={searchRef} onChoose={choose} />
 
-      <div className="mx-auto flex max-w-7xl gap-8 px-4 pt-6 pb-10 text-maroon-deep sm:px-6 md:pt-8">
+      <div className="mx-auto flex max-w-7xl gap-8 px-4 pt-6 pb-10 text-coal sm:px-6 md:pt-8">
         <div ref={listRef} className="min-w-0 flex-1">
         {error && <ErrorNotice message={error.message} onRetry={retry} />}
         {loading && (
           <ul aria-busy="true" aria-label="Loading the menu" className={GRID}>
-            {Array.from({ length: 9 }, (_, i) => <li key={i} className="h-48 animate-pulse rounded-3xl bg-turmeric-soft max-sm:mb-3" />)}
+            {Array.from({ length: 9 }, (_, i) => <li key={i} className="h-48 animate-pulse rounded-3xl bg-peach max-sm:mb-3" />)}
           </ul>
         )}
         <p role="status" className="sr-only">{data && `${found} ${found === 1 ? 'dish' : 'dishes'} shown`}</p>

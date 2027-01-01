@@ -22,14 +22,14 @@ export default function StockHistory({ dishId, reason }) {
   }, [error, sessionEnded]);
 
   if (error) return <ErrorNotice message={error.message} onRetry={retry} />;
-  if (!data) return <div aria-busy="true" aria-label="Loading" className="h-64 animate-pulse rounded-[2rem] bg-turmeric-soft" />;
+  if (!data) return <div aria-busy="true" aria-label="Loading" className="h-64 animate-pulse rounded-[2rem] bg-peach" />;
   if (data.totalItems === 0) return <p>No changes yet.</p>;
   return (
     <div aria-busy={loading} className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
-      <ul aria-label="Stock changes" className="divide-y divide-maroon-deep/12">
+      <ul aria-label="Stock changes" className="divide-y divide-coal/12">
         {data.items.map((entry) => (
           <li key={entry.id} className="flex items-center gap-4 py-2.5">
-            <strong className={`w-16 shrink-0 rounded-full py-0.5 text-center font-display text-xl leading-tight font-extrabold ${entry.quantityChange > 0 ? 'bg-leaf text-cream' : 'bg-rose text-wine'}`}>
+            <strong className={`w-16 shrink-0 rounded-full py-0.5 text-center font-display text-xl leading-tight font-extrabold ${entry.quantityChange > 0 ? 'bg-leaf text-cream' : 'bg-apricot text-coal'}`}>
               {entry.quantityChange > 0 ? '+' : '−'}{Math.abs(entry.quantityChange)}
             </strong>
             <div className="min-w-0 flex-1 leading-snug">

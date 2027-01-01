@@ -155,7 +155,7 @@ function DishEditor({ dish, categories, onChanged }) {
       <Top
         back={<BackLink to="/admin/menu">Back to the menu</BackLink>}
         title={values.name.trim() || (isNew ? 'New dish' : dish.name)}
-        text={<p className="flex min-h-8 items-center gap-2 font-display text-xl font-bold text-maroon-deep">{price > 0 && formatPaise(price)} {values.diet && <VegMark veg={values.diet === 'veg'} />}</p>}
+        text={<p className="flex min-h-8 items-center gap-2 font-display text-xl font-bold text-coal">{price > 0 && formatPaise(price)} {values.diet && <VegMark veg={values.diet === 'veg'} />}</p>}
       >
         <div className={`grid grid-cols-[minmax(0,1fr)] items-start gap-5 ${dish ? 'lg:grid-cols-[minmax(0,1fr)_26rem]' : 'max-w-4xl'}`}>
           <div className="grid min-w-0 gap-5">

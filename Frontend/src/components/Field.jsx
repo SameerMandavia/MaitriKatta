@@ -1,9 +1,10 @@
 import { useId } from 'react';
 import DateField from './DateField.jsx';
 import { FIELD } from './fieldStyle.js';
+import PasswordInput from './PasswordInput.jsx';
 import SearchField from './SearchField.jsx';
 
-const OWN_CONTROLS = { date: DateField, search: SearchField };
+const OWN_CONTROLS = { date: DateField, password: PasswordInput, search: SearchField };
 
 /** A labelled control with its hint and error. `as` is an input unless it says otherwise, such as "textarea" or Dropdown. */
 export default function Field({ label, hint, error, as, type, ...props }) {

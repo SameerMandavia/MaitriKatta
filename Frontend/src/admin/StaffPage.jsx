@@ -137,7 +137,7 @@ function AddPerson({ onAdded, onClose }) {
     if (valid) await run(async () => onAdded(await api.post(URL, { name: name.trim(), email: email.trim(), password, yourPassword })));
   };
   return (
-    <form ref={formRef} noValidate onSubmit={submit} aria-labelledby="add" className="mt-5 grid max-w-4xl gap-5 rounded-3xl border border-maroon-deep/12 bg-white p-5 sm:grid-cols-2 sm:p-6">
+    <form ref={formRef} noValidate onSubmit={submit} aria-labelledby="add" className="mt-5 grid max-w-4xl gap-5 rounded-3xl border border-coal/12 bg-white p-5 sm:grid-cols-2 sm:p-6">
       <div className="sm:col-span-2">
         <h2 id="add" className="text-2xl leading-tight font-extrabold">New staff account</h2>
         <p className="mt-2 max-w-2xl">This person can do everything you can: orders, menu, prices, settings, and staff accounts too.</p>

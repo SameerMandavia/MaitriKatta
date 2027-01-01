@@ -94,10 +94,10 @@ export default function Dropdown({ options, value, onChange, ...props }) {
               onPointerMove={() => i !== active && setActive(i)}
               onMouseDown={(event) => event.preventDefault()} // the focus stays on the control
               onClick={() => choose(i)}
-              className={`flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-2xl px-4 py-1.5 font-display leading-tight font-bold ${i === active ? 'bg-turmeric text-maroon-deep' : ''}`}
+              className={`flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-2xl px-4 py-1.5 font-display leading-tight font-bold ${i === active ? 'bg-apricot text-coal' : ''}`}
             >
               <span className="min-w-0 break-words">{label}</span>
-              {i === chosen && <span aria-hidden="true" className="-mr-1 grid size-7 shrink-0 place-items-center rounded-full bg-maroon-deep text-cream"><Check className="size-4" strokeWidth={3} /></span>}
+              {i === chosen && <span aria-hidden="true" className="-mr-1 grid size-7 shrink-0 place-items-center rounded-full bg-coal text-cream"><Check className="size-4" strokeWidth={3} /></span>}
             </div>
           ))}
         </Popup>

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^6.0.2",
+    "@fontsource-variable/figtree": "^6.0.1",
     "@fontsource/mukta": "^6.0.0",
     "lucide-react": "^1.98.0",
     "react": "^19.3.1",

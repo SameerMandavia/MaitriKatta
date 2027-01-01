@@ -113,7 +113,7 @@ function HoursForm({ settings }) {
                 <p>{title}{slots.length > 0 && !problemOf(slots) && `, ${describeSlots(slots)}`}</p>
                 <button type="button" onClick={() => change({ openingHours: Object.fromEntries(DAYS.map((day) => [day, openingHours.MONDAY])) })} className={LINK}>Use Monday’s hours for every day</button>
               </div>
-              <ul className="mt-2 divide-y divide-maroon-deep/12">
+              <ul className="mt-2 divide-y divide-coal/12">
                 {DAYS.map((day) => <DayRow key={day} day={day} slots={openingHours[day]} onChange={(next) => setDay(day, next)} />)}
               </ul>
             </Panel>

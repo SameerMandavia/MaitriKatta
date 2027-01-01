@@ -1,5 +1,5 @@
 /** A part of the homepage with its heading. `action` goes next to the heading. */
-export default function Section({ id, title, action, className = 'text-maroon-deep', children }) {
+export default function Section({ id, title, action, className = 'text-coal', children }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={className}>
       <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:pt-14">

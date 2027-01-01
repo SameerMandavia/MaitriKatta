@@ -1,6 +1,7 @@
-import { RotateCw } from 'lucide-react';
+import { LogOut, RotateCw } from 'lucide-react';
 import { useEffect } from 'react';
 import { Outlet, ScrollRestoration, useNavigate } from 'react-router-dom';
+import AuthPage from '../components/AuthPage.jsx';
 import { buttonClass } from '../components/ButtonLink.jsx';
 import { DishPhotosProvider } from '../components/DishPlate.jsx';
 import LoginForm from '../components/LoginForm.jsx';
@@ -8,12 +9,19 @@ import Logo from '../components/Logo.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import PlatePage from '../components/PlatePage.jsx';
 import AskDialog from '../components/AskDialog.jsx';
-import Photo from '../components/Photo.jsx';
 import Toasts, { OfflineBar } from '../components/Toasts.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { scrollKey } from '../lib/scrollKey.js';
 import { OpenOrdersProvider } from './OpenOrders.jsx';
 import SideMenu from './SideMenu.jsx';
+
+const IN_THE_DASHBOARD = ['In the dashboard you see', 'New orders as they come in', 'What to cook now', 'How today is going'];
+
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour >= 4 && hour < 12) return 'Good morning';
+  return hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening';
+}
 
 /** Hides the dashboard from others. The server checks every request by itself. */
 function Gate() {
@@ -31,24 +39,18 @@ function Gate() {
     );
   }
   return (
-    <div className="dish-colours relative grid min-h-[calc(100dvh-4rem)] items-center overflow-hidden">
-      <Photo url="/images/dishes/paneer-tikka.jpg" sizes="58vw" className="plate plate-in absolute -right-[12vw] w-[min(58vw,54rem)] max-lg:hidden" />
-      <div className="relative mx-4 my-8 max-w-md rounded-[2rem] bg-white p-6 text-maroon-deep sm:mx-auto sm:w-full sm:p-9 lg:mx-[8vw]">
+    <>
       <PageMeta title="Admin" description="For restaurant staff." />
       {user ? (
-        <>
-          <h1 className="mb-3 text-4xl leading-none font-extrabold">This page is for staff</h1>
-          <p className="mb-6">You are logged in as a customer.</p>
-          <button type="button" onClick={logOut} className={`${buttonClass()} cursor-pointer`}>Log out</button>
-        </>
+        <AuthPage title="This page is for staff" intro="You are logged in as a customer." reasons={IN_THE_DASHBOARD}>
+          <button type="button" onClick={logOut} className={`${buttonClass()} w-full cursor-pointer`}><LogOut aria-hidden="true" className="size-5 shrink-0" /> Log out</button>
+        </AuthPage>
       ) : (
-        <>
-          <h1 className="mb-6 text-4xl leading-none font-extrabold">Staff log in</h1>
-          <LoginForm loginLabel="Email" loginType="email" />
-        </>
+        <AuthPage title={greeting()} intro="Log in to see today’s orders." reasons={IN_THE_DASHBOARD} below="New here? The owner makes your account.">
+          <LoginForm staff />
+        </AuthPage>
       )}
-      </div>
-    </div>
+    </>
   );
 }
 
@@ -68,14 +70,14 @@ function Frame({ isAdmin }) {
     return () => navigator.serviceWorker?.removeEventListener('message', follow);
   }, [navigate]);
   return (
-    <div className="min-h-dvh bg-linen text-maroon-deep print:bg-white">
+    <div className="min-h-dvh bg-linen text-coal print:bg-white">
       <meta name="robots" content="noindex" />
       <link rel="manifest" href="/admin.webmanifest" />
       <OfflineBar />
       <div className={isAdmin ? 'xl:flex' : ''}>
         {isAdmin && <SideMenu />}
         <div className={isAdmin ? 'min-w-0 flex-1 max-xl:pb-18 print:pb-0' : ''}>
-          <header className={`${isAdmin ? 'bg-leaf-deep text-turmeric xl:hidden' : 'dish-colours'} px-4 py-2 sm:px-6 print:hidden`}><Logo /></header>
+          <header className={`${isAdmin ? 'bg-orange text-coal xl:hidden' : 'band'} px-4 py-2 sm:px-6 print:hidden`}><Logo className="text-white" /></header>
           <main>
             <Gate />
           </main>

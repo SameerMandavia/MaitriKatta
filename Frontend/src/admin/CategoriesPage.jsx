@@ -124,7 +124,7 @@ export default function CategoriesPage() {
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
           {loading && <Loading />}
           {data && (
-            <ol ref={listRef} aria-label="Categories" className={`${CARD} divide-y divide-maroon-deep/12 overflow-hidden`}>
+            <ol ref={listRef} aria-label="Categories" className={`${CARD} divide-y divide-coal/12 overflow-hidden`}>
               {categories.map((category, index) => (
                 <CategoryRow key={category.id} category={category} index={index} last={index === categories.length - 1} move={move} refresh={refresh} />
               ))}

@@ -25,7 +25,7 @@ export function SettingsFrame({ title, text, children }) {
           <ul className="grid gap-1">
             {PAGES.map(([path, label, Icon]) => (
               <li key={path}>
-                <NavLink to={`/admin/settings/${path}`} className="flex min-h-11 items-center gap-3 rounded-2xl px-3 font-display leading-tight font-semibold hover:bg-linen aria-[current=page]:bg-turmeric-soft aria-[current=page]:font-bold">
+                <NavLink to={`/admin/settings/${path}`} className="flex min-h-11 items-center gap-3 rounded-2xl px-3 font-display leading-tight font-semibold hover:bg-linen aria-[current=page]:bg-peach aria-[current=page]:font-bold">
                   <Icon aria-hidden="true" className="size-5 shrink-0" />
                   {label}
                 </NavLink>
@@ -60,7 +60,7 @@ export const SettingsPage = ({ title, text, form: Form }) => (
 /** Stays in sight while there is something to save. */
 export function SaveBar({ dirty, busy, saved, failure }) {
   return (
-    <div className={`${dirty ? 'sticky bottom-22 z-10 xl:bottom-4 shadow-soft' : ''} mt-5 flex w-fit max-w-full flex-wrap items-center gap-x-5 gap-y-2 rounded-[2rem] bg-turmeric-soft p-3 sm:pr-6`}>
+    <div className={`${dirty ? 'sticky bottom-22 z-10 xl:bottom-4 shadow-soft' : ''} mt-5 flex w-fit max-w-full flex-wrap items-center gap-x-5 gap-y-2 rounded-[2rem] bg-peach p-3 sm:pr-6`}>
       <button type="submit" aria-disabled={busy} className={SAVE}><Save aria-hidden="true" className="size-5 shrink-0" /> {busy ? 'Saving…' : 'Save changes'}</button>
       <p role="status" className="font-semibold">{dirty ? 'Not saved yet' : saved && 'Saved. Customers see it now.'}</p>
       <Failure>{failure}</Failure>

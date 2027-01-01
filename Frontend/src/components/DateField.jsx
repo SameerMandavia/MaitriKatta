@@ -7,7 +7,7 @@ import Popup from './Popup.jsx';
 
 const WEEKDAYS = [['Mon', 'Monday'], ['Tue', 'Tuesday'], ['Wed', 'Wednesday'], ['Thu', 'Thursday'], ['Fri', 'Friday'], ['Sat', 'Saturday'], ['Sun', 'Sunday']];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const ROUND = 'grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-turmeric-soft aria-disabled:cursor-not-allowed aria-disabled:opacity-30';
+const ROUND = 'grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-peach aria-disabled:cursor-not-allowed aria-disabled:opacity-30';
 const FOOT = 'min-h-11 cursor-pointer px-3 font-display font-bold underline underline-offset-4';
 
 const monthOf = (day) => day.slice(0, 7);
@@ -61,7 +61,7 @@ function Calendar({ value, min, max, clearable, onChoose }) {
     <>
       <div className="flex items-center justify-between gap-1">
         <button type="button" aria-label={`Previous ${unit}`} aria-disabled={isFirst} onClick={() => !isFirst && step(-1)} className={ROUND}><ChevronLeft aria-hidden="true" /></button>
-        <button type="button" id={titleId} aria-expanded={byMonth} aria-live="polite" onClick={() => setByMonth(!byMonth)} className="min-h-11 cursor-pointer rounded-full px-4 font-display text-xl font-extrabold underline decoration-dashed decoration-2 underline-offset-4 hover:bg-turmeric-soft">
+        <button type="button" id={titleId} aria-expanded={byMonth} aria-live="polite" onClick={() => setByMonth(!byMonth)} className="min-h-11 cursor-pointer rounded-full px-4 font-display text-xl font-extrabold underline decoration-dashed decoration-2 underline-offset-4 hover:bg-peach">
           {byMonth ? day.slice(0, 4) : `${monthName(day)} ${day.slice(0, 4)}`}
         </button>
         <button type="button" aria-label={`Next ${unit}`} aria-disabled={isLast} onClick={() => !isLast && step(1)} className={ROUND}><ChevronRight aria-hidden="true" /></button>
@@ -85,7 +85,7 @@ function Calendar({ value, min, max, clearable, onChoose }) {
                     setByMonth(false);
                     go(addMonths(day, i + 1 - Number(day.slice(5, 7))));
                   }}
-                  className="cursor-pointer rounded-2xl font-display font-bold hover:bg-turmeric-soft aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-pressed:bg-maroon-deep aria-pressed:text-cream"
+                  className="cursor-pointer rounded-2xl font-display font-bold hover:bg-peach aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-pressed:bg-coal aria-pressed:text-cream"
                 >
                   {name.slice(0, 3)}
                 </button>
@@ -114,7 +114,7 @@ function Calendar({ value, min, max, clearable, onChoose }) {
                           tabIndex={one === day ? 0 : -1}
                           onClick={() => !out && onChoose(one)}
                           className={`mx-auto grid size-10 max-w-full place-items-center rounded-full border-3 font-display leading-none font-bold transition-transform duration-300 ease-bounce -outline-offset-2! ${
-                            one === value ? 'scale-105 border-turmeric bg-maroon-deep text-cream' : `${one === today ? 'border-dashed border-maroon-deep/60' : 'border-transparent'} ${out ? '' : 'hover:bg-turmeric'}`
+                            one === value ? 'scale-105 border-orange bg-coal text-cream' : `${one === today ? 'border-dashed border-coal/60' : 'border-transparent'} ${out ? '' : 'hover:bg-apricot'}`
                           } ${out ? 'cursor-not-allowed text-ink-soft/50 line-through' : 'cursor-pointer'}`}
                         >
                           {Number(one.slice(8))}

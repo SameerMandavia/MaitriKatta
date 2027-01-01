@@ -22,7 +22,7 @@ const orderCount = (number) => `${number} ${number === 1 ? 'order' : 'orders'}`;
 
 function TopDishes({ dishes }) {
   return (
-    <section aria-labelledby="top-dishes" className="mt-7 border-t border-maroon-deep/12 pt-5">
+    <section aria-labelledby="top-dishes" className="mt-7 border-t border-coal/12 pt-5">
       <h3 id="top-dishes" className="mb-3 text-2xl leading-tight font-extrabold">Ordered most</h3>
       <ol className="grid gap-x-8 gap-y-3 sm:grid-cols-2 2xl:grid-cols-3">
         {dishes.map((dish) => (
@@ -49,7 +49,7 @@ function AddsUp({ totals }) {
         {rows.filter(([name, paise]) => paise || name === 'Dishes').map(([name, paise]) => (
           <div key={name} className="flex justify-between gap-4"><dt>{name}</dt><dd className="font-semibold">{formatPaise(paise)}</dd></div>
         ))}
-        <div className="flex items-baseline justify-between gap-4 border-t-3 border-dashed border-maroon-deep/40 pt-2 font-display text-2xl font-extrabold"><dt>Sales</dt><dd>{formatPaise(totals.salesPaise)}</dd></div>
+        <div className="flex items-baseline justify-between gap-4 border-t-3 border-dashed border-coal/40 pt-2 font-display text-2xl font-extrabold"><dt>Sales</dt><dd>{formatPaise(totals.salesPaise)}</dd></div>
       </dl>
       <dl className="mt-4 space-y-1">
         <div className="flex justify-between gap-4"><dt>Cash collected</dt><dd className="font-semibold">{formatPaise(totals.salesPaise - totals.cashDuePaise)}</dd></div>
@@ -92,7 +92,7 @@ function Figures({ from, to }) {
               <More label={`Show the numbers per ${unit}`} className="w-full sm:w-auto sm:flex-1">
                 <table className="mt-2 w-full max-w-lg text-left tabular-nums">
                   <thead className="font-display"><tr><th scope="col" className="py-1.5 capitalize">{unit}</th><th scope="col" className="text-right">Orders</th><th scope="col" className="text-right">Sales</th></tr></thead>
-                  <tbody className="divide-y-2 divide-dashed divide-maroon-deep/20">
+                  <tbody className="divide-y-2 divide-dashed divide-coal/20">
                     {bars.map((bar) => <tr key={bar.key}><th scope="row" className="py-1.5 font-normal">{bar.name}</th><td className="text-right">{bar.orders}</td><td className="text-right">{formatPaise(bar.salesPaise)}</td></tr>)}
                   </tbody>
                 </table>

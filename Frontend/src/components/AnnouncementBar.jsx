@@ -44,16 +44,16 @@ export default function AnnouncementBar() {
     }
   };
 
-  if (waiting) return <div aria-hidden="true" className="h-14 bg-maroon-deep sm:h-12" />;
+  if (waiting) return <div aria-hidden="true" className="h-14 bg-peach sm:h-12" />;
   return (
-    <section aria-label="Announcement" className="bg-maroon-deep text-cream">
+    <section aria-label="Announcement" className="bg-peach text-coal">
       <div className="mx-auto flex max-w-7xl items-center gap-3 min-h-14 px-4 py-1 sm:min-h-12 sm:px-6">
         <p className="flex-1 text-base leading-snug font-semibold">{text}</p>
         <button
           type="button"
           onClick={dismiss}
           aria-label="Dismiss announcement"
-          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-white/10"
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-black/10"
         >
           <X aria-hidden="true" className="size-5" />
         </button>

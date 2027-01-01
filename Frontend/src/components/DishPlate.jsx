@@ -18,7 +18,7 @@ export function DishPlate({ dish, className = '' }) {
   return photo ? (
     <Photo url={photo} sizes="8rem" className={look} />
   ) : (
-    <span aria-hidden="true" className={`${look} grid place-items-center bg-turmeric-soft! font-display text-2xl font-extrabold text-maroon-deep`}>
+    <span aria-hidden="true" className={`${look} grid place-items-center bg-peach! font-display text-2xl font-extrabold text-coal`}>
       {dish.name[0]}
     </span>
   );

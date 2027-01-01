@@ -3,6 +3,7 @@ import { useCart } from '../context/CartContext.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { formatPaise } from '../lib/format.js';
 import ButtonLink from './ButtonLink.jsx';
+import CheckoutLink from './CheckoutLink.jsx';
 import OpenStatus from './OpenStatus.jsx';
 
 /** What is in the cart, from the dishes of the menu. `goneIds` are of dishes that left the menu. */
@@ -43,7 +44,7 @@ export default function CartSummary({ short = false, children, ...cart }) {
         <div className="mt-4">
           <p className="font-bold">Add {formatPaise(missing)} more to reach the {formatPaise(minimum)} minimum.</p>
           <div aria-hidden="true" className="mt-2 h-3 overflow-hidden rounded-full bg-white">
-            <div className="h-full rounded-full bg-leaf transition-[width] duration-700 ease-bounce" style={{ width: `${(subtotal / minimum) * 100}%` }} />
+            <div className="h-full rounded-full bg-orange transition-[width] duration-700 ease-bounce" style={{ width: `${(subtotal / minimum) * 100}%` }} />
           </div>
         </div>
       )}
@@ -54,7 +55,7 @@ export default function CartSummary({ short = false, children, ...cart }) {
       )}
       <div className={`grid gap-3 empty:hidden ${short ? 'mt-4' : 'mt-6'}`}>
         {/* Smaller screens have this step at the bottom */}
-        {ready && <ButtonLink to="/checkout" className="max-lg:hidden"><ShoppingBag aria-hidden="true" className="size-5 shrink-0" /> Go to checkout</ButtonLink>}
+        {ready && <CheckoutLink as={ButtonLink} subtotal={subtotal} className="max-lg:hidden"><ShoppingBag aria-hidden="true" className="size-5 shrink-0" /> Go to checkout</CheckoutLink>}
         {children}
       </div>
     </>

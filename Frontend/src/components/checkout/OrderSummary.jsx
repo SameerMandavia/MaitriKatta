@@ -12,7 +12,7 @@ export default function OrderSummary({ quote, prices, loading, deliveryKnown, sc
   const failureRef = useRef(null);
   useEffect(() => failureRef.current?.focus(), [failure]);
   return (
-    <section aria-labelledby="summary" className="self-start rounded-[2rem] bg-turmeric p-5 sm:p-6">
+    <section aria-labelledby="summary" className="self-start rounded-[2rem] bg-peach p-5 sm:p-6">
       <h2 id="summary" className="mb-4 text-2xl leading-tight font-extrabold">Your order</h2>
       {!quote && loading && <div aria-busy="true" className="h-48 animate-pulse rounded-3xl bg-white/50" />}
       {quote && (
@@ -20,7 +20,7 @@ export default function OrderSummary({ quote, prices, loading, deliveryKnown, sc
           <OrderLines items={quote.items} />
           <p className="mt-2"><Link to="/cart" className="inline-flex items-center gap-1.5 font-bold underline underline-offset-4"><Pencil aria-hidden="true" className="size-4 shrink-0" /> Change dishes</Link></p>
           <PromoCode applied={promoCode} problem={promoProblem?.message} loading={loading} onApply={onPromoCode} />
-          <div className="mt-5 border-t-2 border-maroon-deep/20 pt-5"><Totals prices={prices} totalLabel="To pay in cash" /></div>
+          <div className="mt-5 border-t-2 border-coal/20 pt-5"><Totals prices={prices} totalLabel="To pay in cash" /></div>
           {deliveryKnown && (
             <p className="mt-3 text-base">
               {quote.distanceApproximate ? 'We found your area but not the exact address, so the distance is approximate. ' : ''}

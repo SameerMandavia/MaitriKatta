@@ -24,10 +24,10 @@ import { isIndianMobile, PHONE_ERROR } from '../lib/validation.js';
 
 function Group({ title, icon: Icon, children }) {
   return (
-    <fieldset className="min-w-0 rounded-[2rem] border border-maroon-deep/15 bg-white p-5 sm:p-7">
+    <fieldset className="min-w-0 rounded-[2rem] border border-coal/15 bg-white p-5 sm:p-7">
       {/* A legend that floats lies inside the border rather than on it */}
       <legend className="float-left mb-4 flex w-full items-center gap-3 font-display text-2xl leading-tight font-extrabold">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-turmeric-soft"><Icon aria-hidden="true" className="size-5" /></span> {title}
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-peach"><Icon aria-hidden="true" className="size-5" /></span> {title}
       </legend>
       <div className="clear-both grid gap-5 sm:grid-cols-2">{children}</div>
     </fieldset>
@@ -163,12 +163,12 @@ function CheckoutForm({ addresses, onPlaced }) {
       ref={formRef}
       noValidate
       onSubmit={submit}
-      className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-6 text-maroon-deep sm:px-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:py-10"
+      className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-6 text-coal sm:px-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:py-10"
     >
       <div className="flex min-w-0 flex-col gap-5 lg:row-span-2">
         <div role="status" className="empty:-mb-5">
           {closed && (
-            <p className="rounded-3xl bg-turmeric-soft p-5 text-xl leading-snug font-semibold">
+            <p className="rounded-3xl bg-peach p-5 text-xl leading-snug font-semibold">
               {closed.message} {slots?.length > 0 ? 'You can choose a later delivery time below.' : 'Your cart is kept until then.'}
             </p>
           )}
@@ -215,7 +215,7 @@ function CheckoutForm({ addresses, onPlaced }) {
       />
 
       {/* On phones and tablets the next step stays in reach at the bottom */}
-      <div data-next-step className="sticky bottom-0 z-30 -mx-4 mt-1 flex items-center gap-4 border-t-2 border-maroon-deep/15 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:m-0 lg:self-start lg:border-0 lg:p-0">
+      <div data-next-step className="sticky bottom-0 z-30 -mx-4 mt-1 flex items-center gap-4 border-t-2 border-coal/15 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:static lg:m-0 lg:self-start lg:border-0 lg:p-0">
         {prices && !ready && !closed && (
           <p className="shrink-0 leading-tight lg:hidden"><strong className="block font-display text-2xl leading-none font-extrabold">{formatPaise(prices.totalPaise)}</strong> {!deliveryKnown ? 'before delivery' : promoInvalid ? 'promo code not valid' : 'see your order above'}</p>
         )}

@@ -38,7 +38,7 @@ function DeliveryForm({ settings }) {
             <ol aria-labelledby="steps" className="mt-2 mb-6 flex flex-wrap gap-x-4 gap-y-3">
               {steps.map(({ km, fee }) => (
                 <li key={km} className="text-center font-semibold">
-                  <span key={fee} className="plate bump mb-1 mx-auto grid size-20 place-items-center bg-turmeric-soft font-display text-xl font-extrabold">{fee ? formatPaise(fee) : 'Free'}</span>
+                  <span key={fee} className="plate bump mb-1 mx-auto grid size-20 place-items-center bg-peach font-display text-xl font-extrabold">{fee ? formatPaise(fee) : 'Free'}</span>
                   up to {Number(km.toFixed(2))} km
                 </li>
               ))}

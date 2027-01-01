@@ -2,7 +2,7 @@ import Photo from '../Photo.jsx';
 
 export default function Story() {
   return (
-    <section id="story" aria-labelledby="story-title" className="mt-14 overflow-hidden bg-turmeric text-maroon-deep lg:mt-20">
+    <section id="story" aria-labelledby="story-title" className="mt-14 overflow-hidden bg-peach text-coal lg:mt-20">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-x-16 gap-y-8 px-4 py-10 sm:px-6 md:flex-row lg:py-14">
         <Photo
           url="/images/story-chai.jpg"

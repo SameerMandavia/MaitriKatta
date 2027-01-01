@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { pageNumbers } from '../lib/paginate.js';
 
-const BUTTON = 'grid size-11 cursor-pointer place-items-center rounded-full font-display font-bold max-sm:size-10 hover:bg-turmeric-soft aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:opacity-30 aria-[current=page]:bg-maroon aria-[current=page]:text-white';
+const BUTTON = 'grid size-11 cursor-pointer place-items-center rounded-full font-display text-button font-bold max-sm:size-10 hover:bg-peach aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:opacity-30 aria-[current=page]:bg-orange aria-[current=page]:text-white';
 
 /** Under a list: which part of it is shown, and buttons to the other pages. `data` is a page from the server or from `paginate`. */
 export default function Pages({ data, noun, plural = `${noun}s`, onChange }) {

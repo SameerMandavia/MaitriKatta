@@ -81,7 +81,7 @@ function Clock({ order }) {
           ? <strong className="rounded-full bg-chilli px-3 font-display text-white">Late by {duration(late)}</strong>
           : <strong className="font-display">{duration(-late)} left</strong>}
       </p>
-      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-maroon-deep/12">
+      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-coal/12">
         <div className={`h-full rounded-full transition-[width] duration-700 ${late > 0 ? 'bg-chilli' : 'bg-leaf'}`} style={{ width: `${Math.min(100, (minutes / order.estimatedMinutes) * 100)}%` }} />
       </div>
     </div>
@@ -93,7 +93,7 @@ function OrderCard({ order, isNew, refresh }) {
   const placed = order.status === 'PLACED';
   return (
     // New orders are tinted, so that they can be seen from across the kitchen
-    <li data-glide={order.orderNumber} className={`relative rounded-3xl border p-4 ${placed ? 'border-chilli/50 bg-[color-mix(in_srgb,var(--color-chilli)_10%,white)]' : 'border-maroon-deep/12 bg-white'}`}>
+    <li data-glide={order.orderNumber} className={`relative rounded-3xl border p-4 ${placed ? 'border-orange/50 bg-peach' : 'border-coal/12 bg-white'}`}>
       <div className="flex items-start gap-3">
         <div className="flex -space-x-5">
           {order.items.slice(0, 3).map((dish) => <DishPlate key={dish.dishId} dish={dish} className={`size-13 ${isNew ? 'plate-in' : ''}`} />)}
@@ -111,7 +111,7 @@ function OrderCard({ order, isNew, refresh }) {
         ))}
       </ul>
       {order.notes && (
-        <p className="mb-3 flex gap-2 rounded-2xl bg-turmeric-soft px-3 py-2 leading-snug font-semibold whitespace-pre-line">
+        <p className="mb-3 flex gap-2 rounded-2xl bg-peach px-3 py-2 leading-snug font-semibold whitespace-pre-line">
           <StickyNote aria-label="Note" className="size-5 shrink-0" /> <span className="min-w-0 break-words">{order.notes}</span>
         </p>
       )}
@@ -153,7 +153,7 @@ function ColumnTabs({ shown, count, onChange }) {
           aria-pressed={shown === status}
           onClick={() => onChange(status)}
           style={shown === status ? statusStyle(status) : undefined}
-          className="flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-maroon-deep/20 bg-white px-1 font-display leading-none font-bold aria-pressed:border-transparent"
+          className="flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-coal/20 bg-white px-1 font-display leading-none font-bold aria-pressed:border-transparent"
         >
           <span key={count(status)} className="bump text-2xl font-extrabold">{count(status) ?? '…'}</span>
           {status === 'OUT_FOR_DELIVERY' ? 'On the way' : STATUS_LABELS[status]}
@@ -184,7 +184,7 @@ export default function LiveOrdersPage() {
         actions={(
           <>
             {/* Without sound an order is easily missed, so then this button stands out */}
-            <button type="button" data-sound aria-pressed={sound} onClick={toggleSound} className={`${OUTLINE} ${sound ? 'bg-white' : 'bg-turmeric'}`}>
+            <button type="button" data-sound aria-pressed={sound} onClick={toggleSound} className={`${OUTLINE} ${sound ? 'bg-white' : 'bg-amber'}`}>
               {sound ? <Bell aria-hidden="true" className="size-5 shrink-0" /> : <BellOff aria-hidden="true" className="size-5 shrink-0" />}
               {sound ? 'Sound is on' : 'Turn on sound for new orders'}
             </button>
@@ -225,9 +225,9 @@ export default function LiveOrdersPage() {
                     <span className="flex items-center gap-2.5"><Icon aria-hidden="true" className="size-6 shrink-0" /> {STATUS_LABELS[status]}</span>{' '}
                     {!loading && <span key={column.length} style={statusStyle(status)} className="bump grid h-9 min-w-9 place-items-center rounded-full px-2 text-xl">{column.length}</span>}
                   </h2>
-                  {loading && <div className="mt-4 h-64 animate-pulse rounded-[2rem] bg-turmeric-soft" />}
+                  {loading && <div className="mt-4 h-64 animate-pulse rounded-[2rem] bg-peach" />}
                   {!loading && column.length === 0 && (
-                    <p className="mx-auto mt-8 grid aspect-square w-44 place-items-center rounded-full border-3 border-dashed border-maroon-deep/25 p-6 text-center leading-snug">{EMPTY[status]}</p>
+                    <p className="mx-auto mt-8 grid aspect-square w-44 place-items-center rounded-full border-3 border-dashed border-coal/25 p-6 text-center leading-snug">{EMPTY[status]}</p>
                   )}
                   <ul className="space-y-4 lg:mt-4">
                     {column.map((order) => (

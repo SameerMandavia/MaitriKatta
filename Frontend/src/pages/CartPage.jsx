@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import BottomLink from '../components/BottomLink.jsx';
 import ButtonLink from '../components/ButtonLink.jsx';
 import CartSummary, { useCartLines, useCheckoutReady } from '../components/CartSummary.jsx';
+import CheckoutLink from '../components/CheckoutLink.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
@@ -18,8 +19,8 @@ import { suggest } from '../lib/suggest.js';
 
 function EmptyCart() {
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center px-4 py-14 text-center text-maroon-deep">
-      <div aria-hidden="true" className="plate mb-8 grid w-56 max-w-full place-items-center bg-turmeric-soft">
+    <div className="mx-auto flex max-w-md flex-col items-center px-4 py-14 text-center text-coal">
+      <div aria-hidden="true" className="plate mb-8 grid w-56 max-w-full place-items-center bg-peach">
         <div className="size-32 rounded-full border-4 border-white" />
       </div>
       <h2 className="text-4xl leading-none font-extrabold">Nothing on your plate yet</h2>
@@ -31,7 +32,7 @@ function EmptyCart() {
 
 function Remove({ name, onClick }) {
   return (
-    <button type="button" aria-label={`Remove ${name}`} onClick={onClick} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-turmeric-soft">
+    <button type="button" aria-label={`Remove ${name}`} onClick={onClick} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-peach">
       <Trash2 aria-hidden="true" className="size-5" />
     </button>
   );
@@ -42,8 +43,8 @@ const list = new Intl.ListFormat('en-IN', { style: 'long', type: 'conjunction' }
 /** Shown after "Order again": what could not be put into the cart as it was. */
 function AgainNotice({ missing, fewer, maxQuantity }) {
   return (
-    <div role="status" className="mx-auto mt-8 -mb-2 max-w-7xl px-4 text-maroon-deep sm:px-6">
-      <div className="rounded-[2rem] bg-rose px-6 py-5 text-wine">
+    <div role="status" className="mx-auto mt-8 -mb-2 max-w-7xl px-4 text-coal sm:px-6">
+      <div className="rounded-[2rem] bg-apricot px-6 py-5 text-coal">
         <p className="font-display text-2xl leading-tight font-extrabold">Your earlier order is in the cart</p>
         <p>These are today’s prices.</p>
         {missing.length > 0 && <p className="font-semibold">Not available right now, so left out: {list.format(missing)}.</p>}
@@ -71,7 +72,7 @@ function Suggestions({ dishes }) {
 function Suggestion({ dish }) {
   const photoRef = useRef(null);
   return (
-    <li className="flex w-40 shrink-0 lg:w-auto snap-start scroll-mx-4 sm:scroll-mx-6 flex-col items-center rounded-3xl border border-maroon-deep/15 p-3 text-center">
+    <li className="flex w-40 shrink-0 lg:w-auto snap-start scroll-mx-4 sm:scroll-mx-6 flex-col items-center rounded-3xl border border-coal/15 p-3 text-center">
       <Photo ref={photoRef} url={photoOf(dish)} sizes="5rem" loading="lazy" className="plate size-20 border-[4px]! bg-white" />
       <h3 className="mt-2 text-lg leading-tight font-bold">{dish.name}</h3>
       <p className="mt-auto flex items-center gap-2 py-2"><VegMark veg={dish.veg} /> {formatPaise(dish.pricePaise)}</p>
@@ -87,9 +88,9 @@ function CartContents({ dishes }) {
   const { ready } = useCheckoutReady(cart);
   return (
     <>
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-6 text-maroon-deep sm:px-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:py-10">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-6 text-coal sm:px-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:py-10">
         <div>
-          <ul className="divide-y divide-maroon-deep/15 sm:rounded-[2rem] sm:border sm:border-maroon-deep/15 sm:px-6 sm:py-1">
+          <ul className="divide-y divide-coal/15 sm:rounded-[2rem] sm:border sm:border-coal/15 sm:px-6 sm:py-1">
             {cart.lines.map((dish) => (
               <li key={dish.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-4 sm:gap-x-4">
                 <Photo url={photoOf(dish)} sizes="5rem" className={`plate size-16 border-[4px]! bg-white sm:size-20 ${dish.inStock ? '' : 'grayscale'}`} />
@@ -116,14 +117,14 @@ function CartContents({ dishes }) {
           <Suggestions dishes={dishes} />
         </div>
 
-        <section aria-labelledby="summary" className="self-start rounded-[2rem] bg-turmeric p-6 lg:sticky lg:top-24">
+        <section aria-labelledby="summary" className="self-start rounded-[2rem] bg-peach p-6 lg:sticky lg:top-24">
           <h2 id="summary" className="sr-only">Summary</h2>
           <CartSummary {...cart}>
             <ButtonLink to="/menu" variant="outline"><Plus aria-hidden="true" className="size-5 shrink-0" /> Add more dishes</ButtonLink>
           </CartSummary>
         </section>
       </div>
-      <BottomLink show={ready} to="/checkout" icon={ShoppingBag} label="Go to checkout">{formatPaise(cart.subtotal)}</BottomLink>
+      <CheckoutLink as={BottomLink} subtotal={cart.subtotal} show={ready} icon={ShoppingBag} label="Go to checkout">{formatPaise(cart.subtotal)}</CheckoutLink>
     </>
   );
 }
@@ -140,7 +141,7 @@ export default function CartPage() {
         <EmptyCart />
       ) : (
         <>
-          {loading && <div aria-busy="true" aria-label="Loading" className="mx-auto my-10 h-72 max-w-7xl animate-pulse rounded-[2rem] bg-turmeric-soft" />}
+          {loading && <div aria-busy="true" aria-label="Loading" className="mx-auto my-10 h-72 max-w-7xl animate-pulse rounded-[2rem] bg-peach" />}
           {error && <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6"><ErrorNotice message={error.message} onRetry={retry} /></div>}
           {again && <AgainNotice {...again} maxQuantity={maxQuantity} />}
           {data && <CartContents dishes={data} />}

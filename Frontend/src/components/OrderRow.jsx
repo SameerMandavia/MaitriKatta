@@ -6,7 +6,7 @@ import { StatusBadge } from './orderStatus.jsx';
 /** One order in a list. `subtitle` goes under its number and `children` under its status. */
 export default function OrderRow({ order, to, subtitle, children }) {
   return (
-    <li className="relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-3 hover:bg-turmeric-soft md:grid-cols-[9rem_1.5fr_1.5fr_1fr_6rem] md:px-3">
+    <li className="relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-3 hover:bg-peach md:grid-cols-[9rem_1.5fr_1.5fr_1fr_6rem] md:px-3">
       <div className={`max-md:row-start-3 ${order.status === 'CANCELLED' ? 'grayscale' : ''}`}><PlateStack items={order.items} /></div>
       <div className="min-w-0">
         {/* The link covers the whole row */}

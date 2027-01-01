@@ -137,7 +137,7 @@ export default function QuotesPage() {
           {loading && <Loading />}
           {data && quotes.length === 0 && <p className="text-xl">No quotes yet. The homepage leaves this part out until there is one.</p>}
           {quotes.length > 0 && (
-            <ol ref={listRef} aria-label="Quotes" className={`${CARD} min-w-0 divide-y divide-maroon-deep/12 overflow-hidden`}>
+            <ol ref={listRef} aria-label="Quotes" className={`${CARD} min-w-0 divide-y divide-coal/12 overflow-hidden`}>
               {quotes.map((quote, index) => (
                 <QuoteRow
                   key={quote.id}

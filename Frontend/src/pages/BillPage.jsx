@@ -22,7 +22,7 @@ export default function BillPage() {
       <PageMeta title={`Bill ${orderNumber}`} description="The bill of an order." hidden />
       <div className="print:hidden"><PageHeader title="Your bill" /></div>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 print:p-0">
-        {loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-[2rem] bg-turmeric-soft" />}
+        {loading && <div aria-busy="true" aria-label="Loading" className="h-96 animate-pulse rounded-[2rem] bg-peach" />}
         {error && <ErrorNotice message={error.message} onRetry={retry} />}
         {order && <Bill order={order}><ButtonLink to={`/orders/${orderNumber}`} variant="outline">Back to the order</ButtonLink></Bill>}
       </div>

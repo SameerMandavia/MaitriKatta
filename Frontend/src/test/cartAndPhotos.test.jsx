@@ -73,6 +73,6 @@ describe('announcement', () => {
 
   it('does not keep an empty bar when the settings cannot be loaded', async () => {
     renderApp('/cart', { ...API, '/api/settings': reply(500, {}) });
-    await vi.waitFor(() => expect(document.querySelector('.h-14.bg-maroon-deep')).toBeNull());
+    await vi.waitFor(() => expect(document.querySelector('.h-14.bg-peach')).toBeNull());
   });
 });

@@ -32,7 +32,7 @@ function Hours({ settings }) {
           {groupDays(settings.openingHours).map(([first, last, slots]) => {
             const isToday = DAYS.indexOf(first) <= today && today <= DAYS.indexOf(last);
             return (
-              <tr key={first} className={`align-top ${isToday ? 'bg-turmeric-soft' : ''}`}>
+              <tr key={first} className={`align-top ${isToday ? 'bg-peach' : ''}`}>
                 <th scope="row" className="rounded-l-xl py-1.5 pr-5 pl-3 font-semibold">{daysText(first, last)}{isToday && first !== last && <span className="sr-only"> (includes today)</span>}</th>
                 <td className="rounded-r-xl py-1.5 pr-3">{describeSlots(slots)}</td>
               </tr>
@@ -52,7 +52,7 @@ function Hours({ settings }) {
 function PlaceholderMap() {
   return (
     // Until a real map is chosen
-    <div role="img" aria-label="Map placeholder" className="relative min-h-64 flex-[1_1_22rem] bg-turmeric-soft">
+    <div role="img" aria-label="Map placeholder" className="relative min-h-64 flex-[1_1_22rem] bg-peach">
       <svg aria-hidden="true" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">
         <path d="M-20 90L640 40M-20 260L640 210M120-20L170 400M420-20L390 400" stroke="#fff" strokeWidth="26" />
         <path d="M-20 180L640 120M270-20L290 400" stroke="#fff" strokeWidth="12" />
@@ -84,8 +84,8 @@ export default function Visit() {
   return (
     <Section id="visit" title="Visit us">
       {error && <ErrorNotice message={error.message} onRetry={retry} />}
-      {!settings && !error && <div aria-busy="true" className="h-96 animate-pulse rounded-[2rem] bg-turmeric-soft" />}
-      <div className={`overflow-hidden rounded-[2rem] border border-maroon-deep/15 bg-white ${settings || error ? '' : 'hidden'} ${error ? 'mt-5' : ''}`}>
+      {!settings && !error && <div aria-busy="true" className="h-96 animate-pulse rounded-[2rem] bg-peach" />}
+      <div className={`overflow-hidden rounded-[2rem] border border-coal/15 bg-white ${settings || error ? '' : 'hidden'} ${error ? 'mt-5' : ''}`}>
         <div className="flex flex-wrap">
           <div className="min-w-0 flex-[1_1_22rem] p-6 sm:p-9">
             {settings && (
@@ -125,7 +125,7 @@ export default function Visit() {
           </div>
           {settings && <PlaceholderMap />}
         </div>
-        <div id="contact" ref={formRef} className={writing ? 'border-t border-maroon-deep/15 bg-cream p-6 sm:p-9' : ''}>
+        <div id="contact" ref={formRef} className={writing ? 'border-t border-coal/15 bg-cream p-6 sm:p-9' : ''}>
           {writing && <ContactForm />}
         </div>
       </div>
